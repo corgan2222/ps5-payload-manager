@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseCandidates, fetchReleaseNotes } from '../src/utils/releaseNotes.js';
+import { releaseCandidates, fetchReleaseNotes, fetchRepoStats } from '../src/utils/releaseNotes.js';
 
 test('release lookup follows the catalog artifact tag and repository, including encoded tags', () => {
   const candidates = releaseCandidates({ version: '1.7beta5-fix1', source: 'https://github.com/old/alias/releases',
@@ -38,4 +38,17 @@ test('release failures, empty notes, cancellation and mismatched tags stay scope
     assert.equal(options.signal, controller.signal);
     options.signal.throwIfAborted();
   }), { name: 'AbortError' });
+});
+
+test('repository stats come from the GitHub repo API and ignore non-GitHub sources', async () => {
+  const requests = [];
+  const stats = await fetchRepoStats('https://github.com/owner/repo/releases', {}, async url => {
+    requests.push(url);
+    return { ok: true, json: async () => ({ stargazers_count: 5, forks_count: 2, open_issues_count: 1,
+      pushed_at: '2026-01-02T00:00:00Z', license: { spdx_id: 'NOASSERTION' }, archived: true }) };
+  });
+  assert.deepEqual(requests, ['https://api.github.com/repos/owner/repo']);
+  assert.deepEqual(stats, { stars: 5, forks: 2, issues: 1, pushedAt: '2026-01-02T00:00:00Z', license: null, archived: true });
+  assert.equal(await fetchRepoStats('https://example.com/x', {}, async () => assert.fail()), null);
+  assert.equal(await fetchRepoStats('https://github.com/o/r', {}, async () => ({ ok: false })), null);
 });

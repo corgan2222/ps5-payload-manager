@@ -263,5 +263,11 @@
   "settings.autoload_return_title": "Ritorno dopo il caricamento automatico",
   "settings.autoload_return_desc": "Torna automaticamente alla dashboard 3 secondi dopo il caricamento riuscito di tutti i payload.",
   "settings.autoload_home_title": "Home dopo il caricamento automatico",
-  "settings.autoload_home_desc": "Vai alla schermata Home della PS5 3 secondi dopo il caricamento riuscito di tutti i payload, chiudendo il browser. Si applica solo se il browser è stato aperto da Payload Manager."
+  "settings.autoload_home_desc": "Vai alla schermata Home della PS5 3 secondi dopo il caricamento riuscito di tutti i payload, chiudendo il browser. Si applica solo se il browser è stato aperto da Payload Manager.",
+  "payload_detail.stars": "Stars",
+  "payload_detail.forks": "Forks",
+  "payload_detail.open_issues": "Open issues",
+  "payload_detail.last_commit": "Last commit {{date}}",
+  "payload_detail.license": "License",
+  "payload_detail.archived": "Archived"
 }

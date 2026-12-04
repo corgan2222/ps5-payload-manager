@@ -259,5 +259,11 @@
   "settings.autoload_return_title": "自動読み込み後に戻る",
   "settings.autoload_return_desc": "すべてのペイロードの読み込みに成功したら、3秒後にダッシュボードに自動的に戻ります。",
   "settings.autoload_home_title": "自動読み込み後にホームへ",
-  "settings.autoload_home_desc": "すべてのペイロードの読み込みに成功したら、3秒後にPS5のホーム画面に移動し、ブラウザを閉じます。Payload Managerがブラウザを開いた場合のみ有効です。"
+  "settings.autoload_home_desc": "すべてのペイロードの読み込みに成功したら、3秒後にPS5のホーム画面に移動し、ブラウザを閉じます。Payload Managerがブラウザを開いた場合のみ有効です。",
+  "payload_detail.stars": "Stars",
+  "payload_detail.forks": "Forks",
+  "payload_detail.open_issues": "Open issues",
+  "payload_detail.last_commit": "Last commit {{date}}",
+  "payload_detail.license": "License",
+  "payload_detail.archived": "Archived"
 }
