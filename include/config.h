@@ -64,6 +64,8 @@ int config_get_favorites_csv(char *out_buf, size_t max_size, int *out_file_exist
 /* USB files whose name contains one of these entries (case-insensitive) are hidden.
  * Set with USB_BLACKLIST in /set_config; USB_BLACKLIST_DEFAULT until first saved. */
 int config_get_usb_blacklist_csv(char *out_buf, size_t max_size);
+/* Autoload groups file as CSV (see AUTOLOAD_GROUPS_PATH); set with AUTOLOAD_GROUPS in /set_config. */
+int config_get_autoload_groups_csv(char *out_buf, size_t max_size);
 int config_save_favorites_csv(const char *csv);
 int pldmgr_favorites_update_entry(const char *old_key, const char *new_key);
 

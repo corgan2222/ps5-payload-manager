@@ -1120,6 +1120,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         char blacklist_escaped[6 * 4096];
         pldmgr_json_escape(blacklist_buf, blacklist_escaped, sizeof(blacklist_escaped));
 
+        char groups_buf[4096] = {0};
+        if (config_get_autoload_groups_csv(groups_buf, sizeof(groups_buf)) != 0)
+            return send_request_error(conn, MHD_HTTP_INTERNAL_SERVER_ERROR, "Autoload groups are unreadable or exceed the size limit");
+        char groups_escaped[6 * 4096];
+        pldmgr_json_escape(groups_buf, groups_escaped, sizeof(groups_escaped));
+
         char *resp_buf;
         if (!alloc_response_buffer_small(&resp_buf))
             return send_out_of_memory(conn);
@@ -1128,7 +1134,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                  "REPOSITORY_UPDATE\":%ld,"
                  "\"AUTO_BROWSER_OPEN\":%s,\"AUTOLOAD_DELAY\":%d,\"KILL_DISC_PLAYER_ON_STARTUP\":%s,"
                  "\"SCAN_USB_PAYLOADS\":%s,\"AUTO_INSTALL_APP\":%s,"
-                 "\"AUTOLOAD_RETURN_TO_DASHBOARD\":%s,\"AUTOLOAD_RETURN_HOME\":%s,\"SHOW_DASHBOARD_ICONS\":%s,\"MULTI_SOURCES_ENABLED\":%s,\"PAYLOAD_API_ENABLED\":%s,\"FAVORITES\":\"%s\",\"FAVORITES_INITIALIZED\":%s,\"USB_BLACKLIST\":\"%s\"}",
+                 "\"AUTOLOAD_RETURN_TO_DASHBOARD\":%s,\"AUTOLOAD_RETURN_HOME\":%s,\"SHOW_DASHBOARD_ICONS\":%s,\"MULTI_SOURCES_ENABLED\":%s,\"PAYLOAD_API_ENABLED\":%s,\"FAVORITES\":\"%s\",\"FAVORITES_INITIALIZED\":%s,\"USB_BLACKLIST\":\"%s\",\"AUTOLOAD_GROUPS\":\"%s\"}",
                  cfg.autoload_enabled ? "true" : "false", list_escaped, cfg.last_repository_update,
                  cfg.auto_browser_open ? "true" : "false", cfg.autoload_delay,
                  cfg.kill_disc_player ? "true" : "false",
@@ -1139,7 +1145,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                  cfg.show_dashboard_icons ? "true" : "false",
                  cfg.multi_sources_enabled ? "true" : "false",
                  cfg.payload_api_enabled ? "true" : "false",
-                 fav_escaped, fav_exists ? "true" : "false", blacklist_escaped);
+                 fav_escaped, fav_exists ? "true" : "false", blacklist_escaped, groups_escaped);
         if (!resp_buf[0]) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(strlen(resp_buf),
                                                (void *)resp_buf,

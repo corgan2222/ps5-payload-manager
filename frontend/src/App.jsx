@@ -53,6 +53,7 @@ import MoveFromUsbView from './components/views/MoveFromUsbView'
 import LogViewer from './components/views/LogViewer'
 import ManageSourcesView from './components/views/ManageSourcesView'
 import ActiveProcessesView from './components/views/ActiveProcessesView'
+import AutoloadGroups from './components/views/AutoloadGroups'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
@@ -611,6 +612,21 @@ function App() {
       setInstallingPayloadId(null)
     }
     setTimeout(() => setDownloadModal({ show: false }), 800)
+  }
+
+  // Load a group by hand: its entries one after another, honouring "!<ms>" delays.
+  const [runningGroup, setRunningGroup] = useState(null)
+  const runGroup = async (group) => {
+    setRunningGroup(group.name)
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+    try {
+      for (const entry of group.entries) {
+        if (entry.startsWith('!')) await pause(Number(entry.slice(1)) || 0)
+        else { await loadPayload(entry); await pause(1600) } // loadPayload shows its own progress for 1.5 s
+      }
+    } finally {
+      setRunningGroup(null)
+    }
   }
 
   const handleImportFromUsb = (path) => {
@@ -1204,6 +1220,15 @@ function App() {
               }}
               delayModal={autoloadDelayModal}
               setDelayModal={setAutoloadDelayModal}
+            />
+          )}
+          {view === 'autoload' && (
+            <AutoloadGroups
+              config={config}
+              onSaveConfig={handleSaveConfig}
+              options={dashboardItems.map((d) => ({ key: d.isUsb ? d.path : d.slot, label: d.name || d.filename }))}
+              onRun={runGroup}
+              runningGroup={runningGroup}
             />
           )}
 

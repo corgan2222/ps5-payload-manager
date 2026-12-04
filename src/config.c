@@ -19,7 +19,7 @@ static const char *setting_keys[] = {"AUTOLOAD_ENABLED", "AUTO_BROWSER_OPEN",
     "AUTOLOAD_DELAY", "SCAN_USB_PAYLOADS", "AUTO_INSTALL_APP", "MULTI_SOURCES_ENABLED", "KILL_DISC_PLAYER_ON_STARTUP", "SHOW_DASHBOARD_ICONS", "AUTOLOAD_RETURN_TO_DASHBOARD", "AUTOLOAD_RETURN_HOME", "PAYLOAD_API_ENABLED"};
 enum { SETTING_COUNT = sizeof(setting_keys) / sizeof(setting_keys[0]),
     AUTOLOAD_LIST_INDEX = SETTING_COUNT, FAVORITES_INDEX = SETTING_COUNT + 1,
-    USB_BLACKLIST_INDEX = SETTING_COUNT + 2 };
+    USB_BLACKLIST_INDEX = SETTING_COUNT + 2, AUTOLOAD_GROUPS_INDEX = SETTING_COUNT + 3 };
 
 static void defaults(PldmgrConfig *cfg) {
     *cfg = (PldmgrConfig){.auto_browser_open=1, .autoload_delay=5, .auto_install_app=1, .kill_disc_player=1, .show_dashboard_icons=1, .payload_api_enabled=1};
@@ -168,7 +168,7 @@ static int save_csv(const char *path, const char *csv) {
     if (csv_lines(csv, lines, sizeof(lines)) || ensure_dir_recursive(BASE_DATA_DIR)) return -1;
     return write_file_text(path, lines, strlen(lines));
 }
-typedef struct { unsigned seen; int values[SETTING_COUNT]; char autoload[LIST_CAPACITY], favorites[LIST_CAPACITY], blacklist[LIST_CAPACITY]; } Update;
+typedef struct { unsigned seen; int values[SETTING_COUNT]; char autoload[LIST_CAPACITY], favorites[LIST_CAPACITY], blacklist[LIST_CAPACITY], groups[LIST_CAPACITY]; } Update;
 static int favorite_item(const char *start, const char *end, void *context) {
     Update *update = context;
     char item[LIST_CAPACITY];
@@ -185,6 +185,7 @@ static int update_member(const char *key, const char *start, const char *end, vo
     if (!strcmp(key, "AUTOLOAD_LIST")) index = AUTOLOAD_LIST_INDEX;
     else if (!strcmp(key, "FAVORITES")) index = FAVORITES_INDEX;
     else if (!strcmp(key, "USB_BLACKLIST")) index = USB_BLACKLIST_INDEX;
+    else if (!strcmp(key, "AUTOLOAD_GROUPS")) index = AUTOLOAD_GROUPS_INDEX;
     if (index == AUTOLOAD_LIST_INDEX && strcmp(key, "AUTOLOAD_LIST")) return 0; /* read-only/unknown fields */
     unsigned bit = 1u << index;
     if (update->seen & bit) return -1;
@@ -202,7 +203,8 @@ static int update_member(const char *key, const char *start, const char *end, vo
         else return -1;
     } else {
         char *csv = index == AUTOLOAD_LIST_INDEX ? update->autoload :
-                    index == USB_BLACKLIST_INDEX ? update->blacklist : update->favorites;
+                    index == USB_BLACKLIST_INDEX ? update->blacklist :
+                    index == AUTOLOAD_GROUPS_INDEX ? update->groups : update->favorites;
         if (index == FAVORITES_INDEX && *start == '[') {
             if (json_visit_array(start, end, favorite_item, update)) return -1;
         } else if (json_decode_string(start, end, csv, LIST_CAPACITY)) return -1;
@@ -226,6 +228,7 @@ int config_handle_set_json(const char *json) {
     if (!result && (update.seen & (1u << AUTOLOAD_LIST_INDEX))) result = save_csv(AUTOLOAD_CONFIG_PATH, update.autoload);
     if (!result && (update.seen & (1u << FAVORITES_INDEX))) result = save_csv(FAVORITES_CONFIG_PATH, update.favorites);
     if (!result && (update.seen & (1u << USB_BLACKLIST_INDEX))) result = save_csv(USB_BLACKLIST_PATH, update.blacklist);
+    if (!result && (update.seen & (1u << AUTOLOAD_GROUPS_INDEX))) result = save_csv(AUTOLOAD_GROUPS_PATH, update.groups);
     if (!result && (update.seen & ((1u << SETTING_COUNT) - 1))) result = write_config(&cfg);
     pthread_mutex_unlock(&config_mutex);
     if (!result && (update.seen & 1) && !update.values[0]) pldmgr_autoload_abort();
@@ -241,6 +244,9 @@ int config_get_usb_blacklist_csv(char *out_buf, size_t max_size) {
     if (read_list_csv(USB_BLACKLIST_PATH, out_buf, max_size, &exists)) return -1;
     if (!exists) snprintf(out_buf, max_size, "%s", USB_BLACKLIST_DEFAULT);
     return 0;
+}
+int config_get_autoload_groups_csv(char *out_buf, size_t max_size) {
+    return read_list_csv(AUTOLOAD_GROUPS_PATH, out_buf, max_size, NULL);
 }
 static int read_list_csv(const char *path, char *out_buf, size_t max_size, int *out_file_exists) {
     if (!out_buf || !max_size) return -1;

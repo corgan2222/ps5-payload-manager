@@ -55,6 +55,9 @@
 #define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"
 #define FAVORITES_CONFIG_PATH PLDMGR_DATA_DIR "/favorites.txt"
 #define USB_BLACKLIST_PATH PLDMGR_DATA_DIR "/usb_blacklist.txt"
+/* Autoload groups, one line each: "[Name]" starts a group, "[Name]*" one that
+ * loads at startup after the base list; the following lines are its entries. */
+#define AUTOLOAD_GROUPS_PATH PLDMGR_DATA_DIR "/autoload_groups.txt"
 #define USB_BLACKLIST_DEFAULT "$RECYCLE"
 #define PLDMGR_CONFIG_PATH PLDMGR_DATA_DIR "/pldmgr_config.txt"
 #define REPOSITORY_CACHE_PATH PLDMGR_DATA_DIR "/repository_cache.json"
