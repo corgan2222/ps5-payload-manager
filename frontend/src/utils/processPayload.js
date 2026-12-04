@@ -1,6 +1,6 @@
 import { getBaseName, parsePayloadName } from './helpers.js';
 
-const norm = (file) => getBaseName(file).replace(/[^a-z0-9]/g, '');
+export const norm = (file) => getBaseName(file).replace(/[^a-z0-9]/g, '');
 
 // Which payload does a running "<name>.elf" process belong to? Payloads often run
 // helper processes under other names (OnionHEN -> onion_daemon.elf), so after an
@@ -16,7 +16,7 @@ export function resolveProcessPayload(procName, entries = [], history = []) {
   if (launched) {
     const file = launched.split('/').pop();
     const payload = entries.find((e) => e.filename === file) || entries.find((e) => norm(e.filename) === norm(file)) || null;
-    return { payload, name: payload?.name || parsePayloadName(file).displayName };
+    return { payload, file, name: payload?.name || parsePayloadName(file).displayName };
   }
 
   let payload = entries.find((e) => norm(e.filename) === full);
@@ -25,5 +25,36 @@ export function resolveProcessPayload(procName, entries = [], history = []) {
     // Only an unambiguous prefix counts: "kstuff" must not pick one of several kstuff variants.
     if (new Set(candidates.map((e) => norm(e.filename))).size === 1) payload = candidates[0];
   }
-  return payload ? { payload, name: payload.name || parsePayloadName(payload.filename).displayName } : null;
+  return payload ? { payload, file: payload.filename, name: payload.name || parsePayloadName(payload.filename).displayName } : null;
+}
+
+// Port a payload listens on: reported by the backend for well-known payloads,
+// otherwise read from the catalog description ("... on port 2121").
+export function payloadPort(proc, payload) {
+  if (proc?.port > 0) return proc.port;
+  const found = /\bport\s+(\d{2,5})\b/i.exec(payload?.description || '');
+  return found ? Number(found[1]) : 0;
+}
+
+// Loaders take whatever is sent to them as a payload, so their port is never a link.
+export function portHref(port, host) {
+  if (!port || port === 9021) return null;
+  const scheme = port === 2121 ? 'ftp' : port === 2323 || port === 3232 ? 'telnet' : 'http';
+  return `${scheme}://${host}:${port}`;
+}
+
+// Which dashboard files are running: key = normalized payload file, value = pids and port.
+export function runningPayloads(processes = [], entries = [], history = []) {
+  const map = new Map();
+  for (const proc of processes) {
+    if (!proc.is_daemon) continue;
+    const match = resolveProcessPayload(proc.name, entries, history);
+    const key = norm(match?.file || proc.name);
+    const info = map.get(key) || { pids: [], names: [], port: 0 };
+    info.pids.push(proc.pid);
+    info.names.push(proc.name);
+    info.port = info.port || payloadPort(proc, match?.payload);
+    map.set(key, info);
+  }
+  return map;
 }

@@ -5,7 +5,7 @@ import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info
 import { useTranslation, Trans } from 'react-i18next'
 import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
-import { resolveProcessPayload } from '../../utils/processPayload'
+import { resolveProcessPayload, payloadPort, portHref } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadIcon from '../ui/PayloadIcon'
 
@@ -270,16 +270,11 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
   )
 }
 
-// Loaders take whatever is sent to them as a payload, so their port is never a link.
-const portHref = (name, port) => {
-  if (/^elfldr|^pldmgr/.test(name) && port === 9021) return null
-  const scheme = port === 2121 ? 'ftp' : port === 2323 || port === 3232 ? 'telnet' : 'http'
-  return `${scheme}://${window.location.hostname}:${port}`
-}
-
 const ProcessDetails = ({ proc, payload, installed, parentName }) => {
   const { t } = useTranslation()
   const latest = payload?.version
+  const port = payloadPort(proc, payload)
+  const href = portHref(port, window.location.hostname)
   const hasUpdate = Boolean(installed?.version && latest && compareVersions(latest, installed.version) > 0)
   const item = (label, value, className) => (
     <span className={className}>{label}: <span className="text-zinc-300">{value}</span></span>
@@ -304,11 +299,11 @@ const ProcessDetails = ({ proc, payload, installed, parentName }) => {
       {proc.threads > 0 && item(t("active_processes.threads", "Threads"), proc.threads)}
       {proc.ppid > 0 && item(t("active_processes.parent", "Started by"), parentName ? `${parentName} (${proc.ppid})` : proc.ppid)}
       {proc.state && item(t("active_processes.state", "State"), proc.wchan ? `${proc.state} (${proc.wchan})` : proc.state)}
-      {proc.port > 0 && (
+      {port > 0 && (
         <span>
-          {t("active_processes.port", "Port")}: {portHref(proc.name, proc.port)
-            ? <a href={portHref(proc.name, proc.port)} target="_blank" rel="noopener noreferrer" className="text-ps-blue hover:underline font-bold">{proc.port}</a>
-            : <span className="text-zinc-300">{proc.port}</span>}
+          {t("active_processes.port", "Port")}: {href
+            ? <a href={href} target="_blank" rel="noopener noreferrer" className="text-ps-blue hover:underline font-bold">{port}</a>
+            : <span className="text-zinc-300">{port}</span>}
           {proc.listening === true && <span className="text-emerald-400 font-bold"> · {t("active_processes.port_open", "reachable")}</span>}
           {proc.listening === false && <span className="text-red-400 font-bold"> · {t("active_processes.port_closed", "not reachable")}</span>}
         </span>
