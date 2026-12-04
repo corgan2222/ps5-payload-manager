@@ -40,6 +40,7 @@ const StorageHub = ({
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
   const [search, setSearch] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [sortMode, setSortMode] = useState(() => {
@@ -117,6 +118,12 @@ const StorageHub = ({
       }
     })
   }, [sources, items, multiSources, self])
+
+  const allCategories = useMemo(() => {
+    const set = new Set()
+    for (const src of enrichedSources) for (const p of src.payloads) if (p.category) set.add(p.category)
+    return [...set].sort()
+  }, [enrichedSources])
 
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const resolvedPayloadData = useMemo(() => {
@@ -502,6 +509,26 @@ const StorageHub = ({
         </div>
       </div>
 
+      {allCategories.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 -mt-6">
+          {['', ...allCategories].map((cat) => (
+            <button
+              key={cat || 'all'}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={cn(
+                "px-3 py-1.5 rounded-full text-xs font-bold transition-colors border",
+                categoryFilter === cat
+                  ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
+                  : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
+              )}
+            >
+              {cat ? t(`category.${cat}`, cat) : t("storage_hub.category_all", "All")}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Cloud Repository Section */}
       <section id="cloud-repository" className="space-y-6 -mx-3 sm:-mx-6 md:-mx-10 lg:-mx-11">
         {loading && !repoData ? (
@@ -522,7 +549,9 @@ const StorageHub = ({
           /* ===== REPOSITORY CATALOGS ===== */
           <div className="space-y-4">
             {enrichedSources.map((src) => {
-              let availablePayloads = [...src.payloads]
+              let availablePayloads = categoryFilter
+                ? src.payloads.filter((p) => p.category === categoryFilter)
+                : [...src.payloads]
 
               if (search.trim() !== '') {
                 const q = search.toLowerCase()
@@ -537,7 +566,7 @@ const StorageHub = ({
 
               // Auto-expand if there's only 1 source, otherwise respect state or active search
               const isExpanded =
-                enrichedSources.length === 1 || expandedSource === src.id || search.trim() !== ''
+                enrichedSources.length === 1 || expandedSource === src.id || search.trim() !== '' || categoryFilter !== ''
 
               let hasMultipleCategories = false
               let groupedPayloads = {}
