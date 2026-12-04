@@ -905,8 +905,8 @@ function App() {
           "custom-scrollbar max-w-[1800px] mx-auto w-full min-w-0 flex flex-col",
           view === 'autoload'
             ? (isPS5
-                ? "pt-8 px-12 pb-6 flex-1 min-h-0 overflow-hidden"
-                : "pt-6 px-6 pb-24 md:pt-8 md:px-12 md:pb-6 md:flex-1 md:min-h-0 md:overflow-hidden")
+                ? "pt-8 px-12 pb-6 flex-1 min-h-0 overflow-y-auto"
+                : "pt-6 px-6 pb-24 md:pt-8 md:px-12 md:pb-6 md:flex-1 md:min-h-0 md:overflow-y-auto")
             : (isPS5
                 ? "pt-16 px-16 pb-12 flex-1 overflow-y-auto"
                 : "pt-6 px-6 pb-36 md:pt-16 md:px-16 md:pb-12 md:flex-1 md:overflow-y-auto")
@@ -1208,6 +1208,8 @@ function App() {
           )}
 
           {view === 'autoload' && (
+            // One window high, as before; the groups below scroll into view.
+            <div className="h-full min-h-0 shrink-0 flex flex-col">
             <AutoloadView
               items={items}
               payloads={visiblePayloads}
@@ -1221,6 +1223,7 @@ function App() {
               delayModal={autoloadDelayModal}
               setDelayModal={setAutoloadDelayModal}
             />
+            </div>
           )}
           {view === 'autoload' && (
             <AutoloadGroups
