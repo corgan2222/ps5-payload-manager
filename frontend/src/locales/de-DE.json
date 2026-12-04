@@ -279,5 +279,17 @@
   "payload_detail.open_issues": "Offene Issues",
   "payload_detail.last_commit": "Letzter Commit {{date}}",
   "payload_detail.license": "Lizenz",
-  "payload_detail.archived": "Archiviert"
+  "payload_detail.archived": "Archiviert",
+  "active_processes.more_details": "Mehr Details",
+  "active_processes.installed_version": "Installiert",
+  "active_processes.update_available": "Update verfügbar: {{version}}",
+  "active_processes.payload_details": "Payload-Details",
+  "active_processes.running_for": "Läuft seit",
+  "active_processes.cpu_time": "CPU-Zeit",
+  "active_processes.threads": "Threads",
+  "active_processes.parent": "Gestartet von",
+  "active_processes.state": "Zustand",
+  "active_processes.port": "Port",
+  "active_processes.port_open": "erreichbar",
+  "active_processes.port_closed": "nicht erreichbar"
 }

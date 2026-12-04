@@ -1134,6 +1134,7 @@ function App() {
           {view === 'processes' && (
             <ActiveProcessesView
               ip={ip}
+              items={items}
               addToast={addToast}
               showConfirm={showConfirm}
             />

@@ -79,3 +79,14 @@ export const cleanDisplayName = (name, version) => {
   }
   return cleaned;
 };
+
+// "2h 05m", "3m 10s", "1d 4h": compact durations for uptime and CPU time.
+export const formatDuration = (seconds) => {
+  const s = Math.max(0, Math.floor(seconds))
+  const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, sec = s % 60
+  const pad = (n) => String(n).padStart(2, '0')
+  if (d) return `${d}d ${h}h`
+  if (h) return `${h}h ${pad(m)}m`
+  if (m) return `${m}m ${pad(sec)}s`
+  return `${sec}s`
+}
