@@ -887,9 +887,15 @@ function App() {
 
           <div className="pt-6 border-t border-white/5">
             {appVersion && (
-              <p className={cn("pb-3 text-xs font-mono text-zinc-600 select-text", sidebarExpanded ? "px-4" : "text-center text-[10px]")} title={`Payload Manager v${appVersion}`}>
+              <a
+                href="https://github.com/corgan2222/ps5-payload-manager/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn("block pb-3 text-xs font-mono text-zinc-500 hover:text-ps-blue hover:underline underline-offset-2", sidebarExpanded ? "px-4" : "text-center text-[10px]")}
+                title={`PLDMGR-NG v${appVersion}`}
+              >
                 v{appVersion}
-              </p>
+              </a>
             )}
             <NavButton
               sidebar
