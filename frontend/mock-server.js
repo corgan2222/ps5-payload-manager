@@ -140,7 +140,8 @@ app.get('/list_payloads', (req, res) => {
       "/data/pldmgr/goldhen_v2.4b17.elf",
       "/data/pldmgr/etaHEN_1.8.elf",
       "/data/pldmgr/kstuff.elf",
-      "/mnt/usb0/pldmgr/linux_loader.elf"
+      "/mnt/usb0/pldmgr/linux_loader.elf",
+      "/mnt/usb0/pldmgr/ftpsrv_v0.19.elf"
     ],
     meta: {
       // payloads with no entry here = local/direct upload (no badge shown)

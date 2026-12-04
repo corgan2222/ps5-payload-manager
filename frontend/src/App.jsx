@@ -25,7 +25,7 @@ import { useRepository } from './contexts/RepositoryContext'
 
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
-import { slug } from './utils/versions'
+import { slug, compareVersions } from './utils/versions'
 import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatus'
 
 // UI Components
@@ -54,7 +54,7 @@ let toastSeq = 0
 
 function App() {
   const { t } = useTranslation();
-  const { getRepoEntry, findRepoEntryById, fetchRemote, clearCache, sources } = useRepository()
+  const { getRepoEntry, findRepoEntryById, findRepoEntryByBaseName, fetchRemote, clearCache, sources } = useRepository()
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
   const [usbPayloads, setUsbPayloads] = useState([])
@@ -900,11 +900,17 @@ function App() {
               let icon = null
               let sourceName = null
               let repositoryName = null
+              let updateHint = null
 
               if (isUsb) {
                 const parsed = parsePayloadName(itemObj.filename)
-                displayName = parsed.displayName
+                // Known payload? Use the catalog's name, icon and author; flag a newer catalog version.
+                const match = findRepoEntryByBaseName(itemObj.filename)
+                displayName = match?.name || parsed.displayName
                 version = parsed.version
+                icon = match?.icon || null
+                author = match?.author || null
+                if (match?.version && version && compareVersions(match.version, version) > 0) updateHint = match.version
               } else if (itemObj.kind === 'local') {
                 const parsed = parsePayloadName(itemObj.filename)
                 displayName = parsed.displayName
@@ -951,6 +957,7 @@ function App() {
                   icon={icon}
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false}
                   author={author}
+                  updateHint={updateHint}
                   displayName={displayName}
                   isFavorite={isFavorite}
                   isLaunched={launchHistory.includes(itemObj.key) || launchHistory.includes(itemObj.path)}

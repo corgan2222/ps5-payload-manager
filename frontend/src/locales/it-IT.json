@@ -281,5 +281,6 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "app.dashboard.newer_in_catalog": "Newer: {{version}}"
 }
