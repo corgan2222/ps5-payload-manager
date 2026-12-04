@@ -12,13 +12,16 @@ export default function ExternalInstallBar() {
   useEffect(() => {
     let alive = true
     let timer = null
-    const poll = async () => {
-      let next = null
-      try { next = await fetchShadowMountJob(window.location.hostname) } catch { /* not running */ }
-      if (!alive) return
-      setJob(next)
-      // Every 3 s while a job runs, else every 15 s.
-      timer = setTimeout(poll, next ? 3000 : 15000)
+    // Every 3 s while a job runs, else every 15 s. A plain promise chain: the
+    // es2015 build mangles a self-scheduling async arrow ("poll is not defined").
+    function poll() {
+      fetchShadowMountJob(window.location.hostname)
+        .catch(() => null) // ShadowMountPlus not running
+        .then((next) => {
+          if (!alive) return
+          setJob(next)
+          timer = setTimeout(poll, next ? 3000 : 15000)
+        })
     }
     poll()
     return () => { alive = false; clearTimeout(timer) }
