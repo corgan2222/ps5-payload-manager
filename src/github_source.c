@@ -23,15 +23,45 @@ int github_source_parse(const char *url, char *owner, size_t owner_size, char *r
     static const char prefix[] = "https://github.com/";
     if (!url || strncasecmp(url, prefix, sizeof(prefix) - 1)) return 0;
     const char *o = url + sizeof(prefix) - 1, *slash = strchr(o, '/');
-    if (!slash) return 0;
-    const char *r = slash + 1, *end = r + strcspn(r, "/");
-    if (*end == '/' && end[1]) return 0; /* deeper paths (releases, tree, ...) are not a source */
+    if (!slash || slash > o + strcspn(o, "#")) return 0;
+    const char *r = slash + 1, *end = r + strcspn(r, "/#");
+    if (*end == '/' && end[1] && end[1] != '#') return 0; /* deeper paths (releases, tree, ...) are not a source */
     size_t ol = (size_t)(slash - o), rl = (size_t)(end - r);
     if (ol >= owner_size || rl >= repo_size) return 0;
     memcpy(owner, o, ol); owner[ol] = 0;
     memcpy(repo, r, rl); repo[rl] = 0;
     if (rl > 4 && !strcasecmp(repo + rl - 4, ".git")) repo[rl -= 4] = 0;
     return name_valid(owner, ol) && name_valid(repo, rl);
+}
+
+static int hex_value(char c) {
+    return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+}
+
+/* "#port=<n>&category=<percent-encoded name>" after the repository, as chosen when adding it. */
+void github_source_options(const char *url, int *port, char *category, size_t category_size) {
+    *port = 0;
+    if (category_size) category[0] = 0;
+    const char *p = url ? strchr(url, '#') : NULL;
+    while (p && *p) {
+        p++;
+        const char *end = p + strcspn(p, "&");
+        if (!strncmp(p, "port=", 5)) {
+            int value = 0, digits = 0;
+            for (const char *c = p + 5; c < end && *c >= '0' && *c <= '9' && value <= 6553; c++, digits++) value = value * 10 + (*c - '0');
+            if (digits && p + 5 + digits == end && value >= 1 && value <= 65535) *port = value;
+        } else if (!strncmp(p, "category=", 9) && category_size) {
+            size_t n = 0;
+            for (const char *c = p + 9; c < end && n + 1 < category_size; c++) {
+                if (*c == '%' && c + 2 < end + 1 && hex_value(c[1]) >= 0 && hex_value(c[2]) >= 0) {
+                    category[n++] = (char)(hex_value(c[1]) * 16 + hex_value(c[2])); c += 2;
+                } else category[n++] = *c == '+' ? ' ' : *c;
+            }
+            category[n] = 0;
+            for (size_t i = 0; i < n; i++) if ((unsigned char)category[i] < 32) { category[0] = 0; break; }
+        }
+        p = *end ? end : NULL;
+    }
 }
 
 typedef struct {
@@ -49,8 +79,8 @@ static int release_member(const char *key, const char *start, const char *end, v
 
 typedef struct {
     JsonListBuilder *jb;
-    const char *owner, *repo, *version, *date, *description;
-    int elf_count, written;
+    const char *owner, *repo, *version, *date, *description, *category;
+    int port, elf_count, written;
 } Output;
 
 static int is_elf(const char *name) {
@@ -86,7 +116,7 @@ static int write_asset(const char *start, const char *end, void *context) {
         snprintf(title, sizeof(title), "%s", out->repo);
     }
     char id_e[6 * 128], title_e[6 * 256], name_e[6 * 256], url_e[6 * 1024], version_e[6 * 64], date_e[6 * 16];
-    char owner_e[6 * 128], repo_e[6 * 128], description_e[6 * 1024];
+    char owner_e[6 * 128], repo_e[6 * 128], description_e[6 * 1024], category_e[6 * 128];
     char date[16]; snprintf(date, sizeof(date), "%.10s", out->date);
     json_escape_checked(out->jb, id, id_e, sizeof(id_e));
     json_escape_checked(out->jb, title, title_e, sizeof(title_e));
@@ -97,17 +127,21 @@ static int write_asset(const char *start, const char *end, void *context) {
     json_escape_checked(out->jb, out->owner, owner_e, sizeof(owner_e));
     json_escape_checked(out->jb, out->repo, repo_e, sizeof(repo_e));
     json_escape_checked(out->jb, out->description, description_e, sizeof(description_e));
+    json_escape_checked(out->jb, out->category, category_e, sizeof(category_e));
     json_append(out->jb, "%s{\"id\":\"%s\",\"name\":\"%s\",\"filename\":\"%s\",\"url\":\"%s\",\"source_direct\":\"%s\","
                 "\"source\":\"https://github.com/%s/%s/releases\",\"version\":\"%s\",\"last_update\":\"%s\","
-                "\"author\":\"%s\",\"description\":\"%s\",\"checksum\":\"%s\"}",
+                "\"author\":\"%s\",\"description\":\"%s\",\"checksum\":\"%s\",\"category\":\"%s\"",
                 out->written++ ? "," : "", id_e, title_e, name_e, url_e, url_e, owner_e, repo_e,
-                version_e, date_e, owner_e, description_e, checksum);
+                version_e, date_e, owner_e, description_e, checksum, category_e);
+    if (out->port) json_append(out->jb, ",\"port\":%d", out->port);
+    json_append(out->jb, "}");
     return 0;
 }
 
 char *github_source_catalog(const char *owner, const char *repo,
                             const char *release_json, size_t release_size,
-                            const char *repo_json, size_t repo_size) {
+                            const char *repo_json, size_t repo_size,
+                            int port, const char *category) {
     if (!owner || !repo || !release_json) return NULL;
     Release release = {0};
     const char *release_end = NULL;
@@ -123,7 +157,7 @@ char *github_source_catalog(const char *owner, const char *repo,
     char *buf = malloc(capacity);
     if (!buf) return NULL;
     JsonListBuilder jb = { buf, capacity, 0, 1, 0 };
-    Output out = { &jb, owner, repo, release.tag, release.published, description, 0, 0 };
+    Output out = { &jb, owner, repo, release.tag, release.published, description, category ? category : "", port, 0, 0 };
     char name_e[6 * 256], title[256];
     snprintf(title, sizeof(title), "%s/%s", owner, repo);
     json_escape_checked(&jb, title, name_e, sizeof(name_e));
@@ -150,7 +184,9 @@ int github_source_download(const char *url, const char *out_path, size_t limit) 
     snprintf(api, sizeof(api), "https://api.github.com/repos/%s/%s", owner, repo);
     if (!download_to_file_limited(api, tmp, limit)) read_file_text(tmp, &info, &info_size);
 
-    catalog = github_source_catalog(owner, repo, release, release_size, info, info_size);
+    int port; char category[128];
+    github_source_options(url, &port, category, sizeof(category));
+    catalog = github_source_catalog(owner, repo, release, release_size, info, info_size, port, category);
     /* No catalog: the latest release has no .elf asset or GitHub answered with an error. */
     if (catalog && !write_file_text(out_path, catalog, strlen(catalog))) result = 0;
 done:

@@ -279,5 +279,12 @@
   "payload_detail.last_commit": "Letzter Commit {{date}}",
   "payload_detail.license": "Lizenz",
   "payload_detail.archived": "Archiviert",
-  "manage_sources.add_new_desc_github": "Füge die URL einer JSON-Datei ein oder ein GitHub-Repository (https://github.com/owner/repo): Payload Manager bietet dann die .elf-Dateien des neuesten Releases an, mit Updates."
+  "manage_sources.add_new_desc_github": "Füge die URL einer JSON-Datei ein oder ein GitHub-Repository (https://github.com/owner/repo): Payload Manager bietet dann die .elf-Dateien des neuesten Releases an, mit Updates.",
+  "manage_sources.check_repo_btn": "Repository prüfen",
+  "manage_sources.gh_port": "Port",
+  "manage_sources.gh_category": "Kategorie",
+  "manage_sources.gh_none": "keiner",
+  "manage_sources.gh_detected": "In der README gefunden",
+  "manage_sources.gh_not_detected": "Nicht in der README gefunden; setzen, wenn das Payload eine Weboberfläche oder einen Server hat",
+  "manage_sources.gh_category_not_detected": "Aus der README nicht eindeutig; bitte eine wählen"
 }
