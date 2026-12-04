@@ -65,6 +65,12 @@ export const RepositoryProvider = ({ children }) => {
   const sources = useMemo(() => {
     if (!repoData) return [];
     if (Array.isArray(repoData.sources)) {
+      // A catalog without a "port" for a payload borrows it from another catalog listing the same repository.
+      const repoOf = (p) => (/github\.com\/([^/]+\/[^/#?]+)/i.exec(p.source || p.source_direct || p.url || '') || [])[1]?.toLowerCase();
+      const portByRepo = new Map();
+      for (const src of repoData.sources) for (const p of src.payloads || []) {
+        if (p.port > 0 && repoOf(p) && !portByRepo.has(repoOf(p))) portByRepo.set(repoOf(p), p.port);
+      }
       return repoData.sources.map((src) => ({
         id: src.id || src.url,
         name: src.name || 'Repository',
@@ -75,6 +81,7 @@ export const RepositoryProvider = ({ children }) => {
           ? src.payloads.map((p) => ({
               ...p,
               id: p.id || slug(p.name || p.filename),
+              port: p.port > 0 ? p.port : portByRepo.get(repoOf(p)) || 0,
             }))
           : [],
       }));

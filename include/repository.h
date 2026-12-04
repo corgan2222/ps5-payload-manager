@@ -21,6 +21,7 @@ typedef struct RepoPayload {
     char release_notes[2048];
     char author[128];
     char details_url[1024];
+    int port; /* optional "port": main TCP/UDP port the payload listens on, 0 = unknown */
 } RepoPayload;
 
 #define PLDMGR_PAYLOAD_DOWNLOAD_LIMIT ((size_t)512 * 1024 * 1024)

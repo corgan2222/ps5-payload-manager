@@ -28,6 +28,7 @@ test('launch history wins over the catalog and works without a catalog entry', (
 
 test('ports come from the backend, else from the description; the loader port is never a link', () => {
   assert.equal(payloadPort({ port: 2121 }, null), 2121);
+  assert.equal(payloadPort({ port: 0 }, { port: 10101, description: 'on port 80' }), 10101);
   assert.equal(payloadPort({ port: 0 }, { description: 'A web server that accepts connections on port 8080' }), 8080);
   assert.equal(payloadPort({ port: 0 }, { description: 'supports 4 ports' }), 0);
   assert.equal(portHref(2121, 'ps5'), 'ftp://ps5:2121');

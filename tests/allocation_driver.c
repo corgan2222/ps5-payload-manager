@@ -54,6 +54,15 @@ int main(int argc, char **argv) {
         size_t growths = realloc_calls, allocations = malloc_calls;
         expect(growths <= 6 && allocations == 0, "geometric parser growth without per-item malloc");
         free(items);
+        /* Optional "port": integers 1..65535 only; strings, floats, 0 and out-of-range values mean unknown. */
+        const char *ports = "[{\"name\":\"a\",\"filename\":\"a.elf\",\"url\":\"https://example.invalid/a\",\"port\":2121},"
+            "{\"name\":\"b\",\"filename\":\"b.elf\",\"url\":\"https://example.invalid/b\",\"port\":\"80\"},"
+            "{\"name\":\"c\",\"filename\":\"c.elf\",\"url\":\"https://example.invalid/c\",\"port\":70000},"
+            "{\"name\":\"d\",\"filename\":\"d.elf\",\"url\":\"https://example.invalid/d\",\"port\":8.5},"
+            "{\"name\":\"e\",\"filename\":\"e.elf\",\"url\":\"https://example.invalid/e\"}]";
+        expect(parse_repository_payloads(ports, &items, &count) == 0 && count == 5, "repository with ports");
+        expect(items[0].port == 2121 && !items[1].port && !items[2].port && !items[3].port && !items[4].port, "port field");
+        free(items);
 #ifdef LEGACY_ALLOCATION
         if (growths > 8) growths = 8;
 #endif
