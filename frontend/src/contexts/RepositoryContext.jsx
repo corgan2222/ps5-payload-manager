@@ -66,11 +66,25 @@ export const RepositoryProvider = ({ children }) => {
   const sources = useMemo(() => {
     if (!repoData) return [];
     if (Array.isArray(repoData.sources)) {
+      // Payloads without an icon borrow one from another catalog listing the same
+      // GitHub repository, else show the owner's GitHub avatar (as GitHub sources do).
+      const repoOf = (p) => (/github\.com\/([^/]+)\/([^/#?]+)/i.exec(p.source || p.source_direct || p.url || '') || []).slice(1, 3);
+      const iconByRepo = new Map();
+      for (const src of repoData.sources) for (const p of src.payloads || []) {
+        const [owner, repo] = repoOf(p);
+        if (p.icon && owner && !iconByRepo.has(`${owner}/${repo}`.toLowerCase())) iconByRepo.set(`${owner}/${repo}`.toLowerCase(), p.icon);
+      }
+      const iconOf = (p) => {
+        if (p.icon) return p.icon;
+        const [owner, repo] = repoOf(p);
+        if (!owner) return null;
+        return iconByRepo.get(`${owner}/${repo}`.toLowerCase()) || `https://avatars.githubusercontent.com/${encodeURIComponent(owner)}?s=96`;
+      };
       // A catalog without a "port" for a payload borrows it from another catalog listing the same repository.
-      const repoOf = (p) => (/github\.com\/([^/]+\/[^/#?]+)/i.exec(p.source || p.source_direct || p.url || '') || [])[1]?.toLowerCase();
       const portByRepo = new Map();
       for (const src of repoData.sources) for (const p of src.payloads || []) {
-        if (p.port > 0 && repoOf(p) && !portByRepo.has(repoOf(p))) portByRepo.set(repoOf(p), p.port);
+        const key = repoOf(p).join('/').toLowerCase();
+        if (p.port > 0 && key && !portByRepo.has(key)) portByRepo.set(key, p.port);
       }
       return repoData.sources.map((src) => ({
         id: src.id || src.url,
@@ -82,7 +96,8 @@ export const RepositoryProvider = ({ children }) => {
           ? src.payloads.map((p) => ({
               ...p,
               id: p.id || slug(p.name || p.filename),
-              port: p.port > 0 ? p.port : portByRepo.get(repoOf(p)) || 0,
+              icon: iconOf(p),
+              port: p.port > 0 ? p.port : portByRepo.get(repoOf(p).join('/').toLowerCase()) || 0,
             }))
           : [],
       }));

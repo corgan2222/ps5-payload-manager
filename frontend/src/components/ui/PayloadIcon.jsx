@@ -23,7 +23,9 @@ const stringToHash = (str) => {
 
 const PayloadIcon = ({ icon, name, className }) => {
   const [failedIcon, setFailedIcon] = useState(null);
-  const isDataUri = typeof icon === 'string' && icon.startsWith('data:image/');
+  // Catalog icons are data URIs; GitHub avatars are the only remote images.
+  const isDataUri = typeof icon === 'string' &&
+    (icon.startsWith('data:image/') || icon.startsWith('https://avatars.githubusercontent.com/'));
 
   if (isDataUri && failedIcon !== icon) {
     return (
