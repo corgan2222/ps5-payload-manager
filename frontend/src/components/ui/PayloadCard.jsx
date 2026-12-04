@@ -48,6 +48,12 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
             {payload.version}
           </span>
         )}
+        {payload.stars >= 0 && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 font-bold" title="GitHub">
+            <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+            {payload.stars}
+          </span>
+        )}
       </div>
 
       {/* Content Column */}
@@ -104,13 +110,6 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
             <div className="text-[11px] text-zinc-500 font-medium truncate">
               {payload.author}
             </div>
-          )}
-
-          {payload.stars >= 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 font-medium shrink-0">
-              <Star className="w-3 h-3" />
-              {payload.stars}
-            </span>
           )}
 
           {alsoInstalledFrom && !isInstalled && !isUpdate && (
