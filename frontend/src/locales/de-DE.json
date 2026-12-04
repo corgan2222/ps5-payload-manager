@@ -279,6 +279,7 @@
   "payload_detail.last_commit": "Letzter Commit {{date}}",
   "payload_detail.license": "Lizenz",
   "payload_detail.archived": "Archiviert",
+  "manage_sources.add_new_desc_github": "Füge die URL einer JSON-Datei ein oder ein GitHub-Repository (https://github.com/owner/repo): Payload Manager bietet dann die .elf-Dateien des neuesten Releases an, mit Updates.",
   "settings.usb_blacklist_title": "USB-Blacklist",
   "settings.usb_blacklist_desc": "USB-Dateien ausblenden, deren Name einen dieser Einträge enthält (durch Komma getrennt, Groß-/Kleinschreibung egal).",
   "settings.save": "Speichern",
@@ -317,6 +318,5 @@
   "app.dashboard.open_repo": "Repository öffnen",
   "app.dashboard.installed": "Installiert",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Installiert: {{version}}",
-  "manage_sources.add_new_desc_github": "Füge die URL einer JSON-Datei ein oder ein GitHub-Repository (https://github.com/owner/repo): Payload Manager bietet dann die .elf-Dateien des neuesten Releases an, mit Updates."
+  "app.dashboard.installed_version": "Installiert: {{version}}"
 }
