@@ -298,5 +298,6 @@
   "app.dashboard.open_repo": "打开仓库",
   "app.dashboard.installed": "已安装",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "已安装：{{version}}"
+  "app.dashboard.installed_version": "已安装：{{version}}",
+  "app.dashboard.newer_in_catalog": "较新版本：{{version}}"
 }

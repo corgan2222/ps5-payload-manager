@@ -302,5 +302,6 @@
   "app.dashboard.open_repo": "Abrir repositorio",
   "app.dashboard.installed": "Instalado",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Instalado: {{version}}"
+  "app.dashboard.installed_version": "Instalado: {{version}}",
+  "app.dashboard.newer_in_catalog": "Nueva: {{version}}"
 }

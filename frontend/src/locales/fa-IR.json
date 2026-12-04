@@ -300,5 +300,6 @@
   "app.dashboard.open_repo": "باز کردن مخزن",
   "app.dashboard.installed": "نصب‌شده",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "نصب‌شده: {{version}}"
+  "app.dashboard.installed_version": "نصب‌شده: {{version}}",
+  "app.dashboard.newer_in_catalog": "جدیدتر: {{version}}"
 }

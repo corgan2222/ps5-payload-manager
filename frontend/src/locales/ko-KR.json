@@ -298,5 +298,6 @@
   "app.dashboard.open_repo": "저장소 열기",
   "app.dashboard.installed": "설치됨",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "설치됨: {{version}}"
+  "app.dashboard.installed_version": "설치됨: {{version}}",
+  "app.dashboard.newer_in_catalog": "최신: {{version}}"
 }

@@ -304,5 +304,6 @@
   "app.dashboard.open_repo": "Открыть репозиторий",
   "app.dashboard.installed": "Установлено",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Установлено: {{version}}"
+  "app.dashboard.installed_version": "Установлено: {{version}}",
+  "app.dashboard.newer_in_catalog": "Новее: {{version}}"
 }

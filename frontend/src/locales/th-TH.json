@@ -298,5 +298,6 @@
   "app.dashboard.open_repo": "เปิด repository",
   "app.dashboard.installed": "ติดตั้งแล้ว",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "ติดตั้งแล้ว: {{version}}"
+  "app.dashboard.installed_version": "ติดตั้งแล้ว: {{version}}",
+  "app.dashboard.newer_in_catalog": "ใหม่กว่า: {{version}}"
 }
