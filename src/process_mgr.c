@@ -40,6 +40,56 @@ static int is_user_daemon(const char *name, uint32_t app_id) {
     return 0;
 }
 
+/* Value of the first string member `key` at or after `from` (a flat text scan,
+ * enough for param.json). Returns a pointer past the value, or NULL. */
+static const char *string_after(const char *from, const char *key, char *out, size_t size) {
+    char pattern[48];
+    snprintf(pattern, sizeof(pattern), "\"%s\"", key);
+    for (const char *k = strstr(from, pattern); k; k = strstr(k + 1, pattern)) {
+        const char *p = k + strlen(pattern);
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+        if (*p++ != ':') continue;
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+        if (*p != '"') continue;
+        const char *q = p + 1;
+        while (*q && *q != '"') q += (*q == '\\' && q[1]) ? 2 : 1;
+        if (*q != '"' || json_decode_string(p, q + 1, out, size)) return NULL;
+        return q + 1;
+    }
+    return NULL;
+}
+
+/* Game/app name from the installed app's param.json, in its default language.
+ * ponytail: re-read on every process list; cache per title ID if it ever shows up as slow. */
+static void app_title_name(const char *title_id, char *out, size_t size) {
+    static const char *const roots[] = {"/system_ex/app", "/user/app", "/system/vsh/app"};
+    out[0] = '\0';
+    for (size_t i = 0; i < sizeof(roots) / sizeof(roots[0]) && !out[0]; i++) {
+        char path[128], lang[16], *buf;
+        size_t length;
+        snprintf(path, sizeof(path), "%s/%s/sce_sys/param.json", roots[i], title_id);
+        if (read_file_text(path, &buf, &length)) continue;
+        const char *from = buf;
+        if (string_after(buf, "defaultLanguage", lang, sizeof(lang))) {
+            char key[24];
+            snprintf(key, sizeof(key), "\"%s\"", lang);
+            for (const char *k = strstr(buf, key); k; k = strstr(k + 1, key)) {
+                const char *p = k + strlen(key);
+                while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+                if (*p == ':') { from = p; break; }
+            }
+        }
+        if (!string_after(from, "titleName", out, size)) string_after(buf, "titleName", out, size);
+        free(buf);
+    }
+}
+
+static int title_id_valid(const char *id) {
+    size_t n = 0;
+    for (; id[n]; n++) if (!((id[n] >= 'A' && id[n] <= 'Z') || (id[n] >= '0' && id[n] <= '9'))) return 0;
+    return n >= 4 && n <= 12;
+}
+
 /* Query/fetch can race process creation. Retry ENOMEM a bounded number of
  * times, never parse a returned length beyond the allocation, and validate the
  * entire snapshot before exposing entries or returning a PID to startup. */
@@ -113,9 +163,16 @@ size_t process_list_json(char *buf, size_t max_size) {
         json_escape_checked(&jb, record.name, name_e, sizeof(name_e));
         /* Convert before multiplying, avoiding signed page-count overflow. */
         double mem_mib = MiB((double)record.rss_pages * PAGE_SIZE);
-        if (json_append(&jb, "%s  {\"pid\":%d,\"name\":\"%s\",\"memory\":%.1f,\"is_daemon\":%s}",
+        char title_id[sizeof(appinfo.title_id) + 1] = {0}, title[128] = {0};
+        memcpy(title_id, appinfo.title_id, sizeof(appinfo.title_id));
+        if (!title_id_valid(title_id)) title_id[0] = '\0';
+        else app_title_name(title_id, title, sizeof(title));
+        char title_e[6 * sizeof(title)];
+        json_escape_checked(&jb, title, title_e, sizeof(title_e));
+        if (json_append(&jb, "%s  {\"pid\":%d,\"name\":\"%s\",\"memory\":%.1f,\"is_daemon\":%s,"
+                        "\"title_id\":\"%s\",\"title_name\":\"%s\"}",
                         count ? ",\n" : "", (int)record.pid, name_e, mem_mib,
-                        is_daemon ? "true" : "false") != 0) break;
+                        is_daemon ? "true" : "false", title_id, title_e) != 0) break;
         count++;
     }
     free(data);

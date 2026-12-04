@@ -43,9 +43,19 @@ int test_kill(pid_t pid, int signal) {
     }
     return 0;
 }
+/* Only the game's installed param.json exists; default language must win over the first entry. */
+int test_read_file_text(const char *path, char **out_buf, size_t *out_size) {
+    static const char json[] = "{\"localizedParameters\":{\"defaultLanguage\" : \"de-DE\","
+        "\"ar-AE\":{\"titleName\":\"wrong\"},\"de-DE\": {\"titleName\": \"Spiel \\\"Q\\\"\"}}}";
+    if (strcmp(path, "/user/app/PPSA01234/sce_sys/param.json")) return -1;
+    *out_buf = strdup(json);
+    *out_size = strlen(json);
+    return 0;
+}
 int sceKernelGetAppInfo(pid_t pid, void *info) {
     app_calls++;
     *(uint32_t *)info = pid == 42 ? 1 : 0;
+    if (pid == 42) memcpy((char *)info + 16, "PPSA01234", 10);
     return pid == 43 ? -1 : 0;
 }
 int sysctl(const int *mib, unsigned int count, void *out, size_t *size, const void *input, size_t input_size) {
