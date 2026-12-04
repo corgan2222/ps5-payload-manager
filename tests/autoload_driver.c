@@ -57,6 +57,15 @@ static void counters(void) {
     CHECK(!strcmp(snapshot.list,"!0,local/ok,pldmgr.elf,local/missing,local/fail")); CHECK(!strcmp(snapshot.outcomes,"skff")); CHECK(launches==1);
     CHECK(!pldmgr_autoload_start()); CHECK(created==1);pldmgr_autoload_reset();CHECK(!pldmgr_autoload_start());CHECK(created==1 && launches==1);
     pldmgr_autoload_stop();CHECK(joined==1);
+    /* Groups: only entries of "[Name]*" groups join the startup sequence, after the base list. */
+    const char *groups="[Dev]*\nlocal/ok\n!0\n[Off]\nlocal/fail\n[Late] *\nlocal/missing\n[Game]*\nlocal/ok\n";
+    setup("local/ok",0,0); CHECK(!write_file_text(AUTOLOAD_GROUPS_PATH,groups,strlen(groups)));
+    pldmgr_autoload_reset(); CHECK(!pldmgr_autoload_start()); snapshot=wait_state(AUTOLOAD_DONE);
+    CHECK(!strcmp(snapshot.list,"local/ok,local/ok,!0,local/ok")); CHECK(snapshot.total==3 && snapshot.successful==3);
+    pldmgr_autoload_stop();
+    unlink(AUTOLOAD_CONFIG_PATH); pldmgr_autoload_reset(); CHECK(!pldmgr_autoload_start()); snapshot=wait_state(AUTOLOAD_DONE);
+    CHECK(!strcmp(snapshot.list,"local/ok,!0,local/ok")); pldmgr_autoload_stop();
+    unlink(AUTOLOAD_GROUPS_PATH);
     puts("Autoload counters: CRLF/blanks/indented delays/final line, skip/fail/success, repeat start and terminal reset passed");
 }
 static void active_reset(void) {

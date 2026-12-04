@@ -282,5 +282,14 @@
   "payload_detail.archived": "Gearchiveerd",
   "settings.usb_blacklist_title": "USB-blokkeerlijst",
   "settings.usb_blacklist_desc": "Verberg USB-bestanden waarvan de naam een van deze items bevat (gescheiden door komma's, hoofdletters maken niet uit).",
-  "settings.save": "Opslaan"
+  "settings.save": "Opslaan",
+  "autoload.groups_title": "Groepen",
+  "autoload.groups_desc": "Groepen laden bovenop de lijst hierboven. Met \"Laden bij opstarten\" draait een groep automatisch na de basislijst; handmatig laden kan altijd.",
+  "autoload.group_autostart": "Laden bij opstarten",
+  "autoload.group_load_now": "Nu laden",
+  "autoload.group_delete": "Groep verwijderen",
+  "autoload.group_add_payload": "Payload toevoegen...",
+  "autoload.group_add_delay": "2 s pauze toevoegen",
+  "autoload.group_name_placeholder": "Nieuwe groep, bijv. Developer",
+  "autoload.group_add": "Groep toevoegen"
 }

@@ -103,9 +103,10 @@ static int wait_until(long long end, int waiting_frontend) {
 }
 /* Parse the exact sequence once. Counters and UI list derive from these entries,
  * not a second pass with different whitespace/delay rules or a newer file. */
-static int read_sequence(SequenceEntry **out, size_t *count, char list[4096]) {
-    *out=NULL; *count=0; list[0]=0;
-    int fd=open(AUTOLOAD_CONFIG_PATH,O_RDONLY|O_NONBLOCK);
+/* One bounded regular text file. Returns 0, 1 when it does not exist, -1 on error. */
+static int read_text(const char *path, char text[MAX_SEQUENCE_TEXT+1], size_t *size) {
+    *size=0; text[0]=0;
+    int fd=open(path,O_RDONLY|O_NONBLOCK);
     if (fd<0) return errno==ENOENT ? 1 : -1;
     struct stat info;
     if (fstat(fd,&info) || !S_ISREG(info.st_mode) || info.st_size<0 || info.st_size>MAX_SEQUENCE_TEXT) {
@@ -113,12 +114,37 @@ static int read_sequence(SequenceEntry **out, size_t *count, char list[4096]) {
     }
     FILE *file=fdopen(fd,"rb");
     if (!file) { close(fd); return -1; }
-    char text[MAX_SEQUENCE_TEXT+1];
-    size_t size=fread(text,1,sizeof(text),file);
+    *size=fread(text,1,MAX_SEQUENCE_TEXT+1,file);
     int failed=ferror(file);
     if (fclose(file)) failed=1;
-    if (failed || size>MAX_SEQUENCE_TEXT || memchr(text,0,size)) return -1;
+    if (failed || *size>MAX_SEQUENCE_TEXT || memchr(text,0,*size)) return -1;
+    text[*size]=0;
+    return 0;
+}
+/* Append the entries of groups marked "[Name]*" (load at startup) to the base text. */
+static size_t append_autostart_groups(char *text, size_t size, char *groups) {
+    int include=0; char *save=NULL;
+    for (char *line=strtok_r(groups,"\n",&save);line;line=strtok_r(NULL,"\n",&save)) {
+        while (*line && isspace((unsigned char)*line)) line++;
+        size_t length=strlen(line);
+        while (length && isspace((unsigned char)line[length-1])) line[--length]=0;
+        if (!length) continue;
+        if (*line=='[') { include=length>=3 && line[length-1]=='*' && line[length-2]==']'; continue; }
+        if (!include) continue;
+        text[size++]='\n'; memcpy(text+size,line,length); size+=length;
+    }
     text[size]=0;
+    return size;
+}
+static int read_sequence(SequenceEntry **out, size_t *count, char list[4096]) {
+    *out=NULL; *count=0; list[0]=0;
+    char text[2*MAX_SEQUENCE_TEXT+2], groups[MAX_SEQUENCE_TEXT+1];
+    size_t size, groups_size;
+    int base=read_text(AUTOLOAD_CONFIG_PATH,text,&size);
+    if (base<0 || read_text(AUTOLOAD_GROUPS_PATH,groups,&groups_size)<0) return -1;
+    size_t base_size=size;
+    size=append_autostart_groups(text,size,groups);
+    if (base>0 && size==base_size) return 1; /* no base list and no startup group */
     size_t capacity=1;
     for (size_t i=0;i<size;i++) if (text[i]=='\n') capacity++;
     SequenceEntry *entries=calloc(capacity, sizeof(*entries));
@@ -374,6 +400,9 @@ void pldmgr_autoload_reset(void) {
 }
 int pldmgr_autoload_update_config_entry(const char *old_key,const char *new_key) {
     int result=config_update_list_entry(AUTOLOAD_CONFIG_PATH,old_key,new_key);
+    /* Group entries follow renamed/removed slots too; a missing groups file is fine. */
+    struct stat groups;
+    if (!result && !stat(AUTOLOAD_GROUPS_PATH,&groups)) result=config_update_list_entry(AUTOLOAD_GROUPS_PATH,old_key,new_key);
     if (result) pldmgr_log("[Autoload] Failed to update entry: %s\n",old_key ? old_key : "");
     return result;
 }
