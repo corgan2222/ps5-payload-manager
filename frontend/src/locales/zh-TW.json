@@ -270,5 +270,6 @@
   "active_processes.system.SceVdecProxy.elf": "Video decoder proxy",
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
-  "storage_hub.category_all": "All"
+  "storage_hub.category_all": "All",
+  "storage_hub.update_all": "Update all ({{count}})"
 }

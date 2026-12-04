@@ -272,5 +272,6 @@
   "active_processes.system.SceVdecProxy.elf": "Videodecoderproxy",
   "active_processes.system.mini-syscore.elf": "Minimale systeemkern",
   "active_processes.system.eboot.bin": "Actief spel of app",
-  "storage_hub.category_all": "Alle"
+  "storage_hub.category_all": "Alle",
+  "storage_hub.update_all": "Alles bijwerken ({{count}})"
 }
