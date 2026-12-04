@@ -528,3 +528,17 @@ button:focus .animate-marquee,
   font-style: italic;
   color: #e4e4e7;
 }
+
+/* PLDMGR-NG: white on the light coral accent is hard to read (2.9:1); filled
+   accent buttons get dark text instead (6.4:1). Tinted variants (bg-ps-blue/20)
+   keep their colours. */
+.bg-ps-blue,
+.bg-ps-blue *,
+.hover\:bg-ps-blue:hover,
+.hover\:bg-ps-blue:hover *,
+.focus\:bg-ps-blue:focus,
+.focus\:bg-ps-blue:focus *,
+.group:hover .group-hover\:bg-ps-blue,
+.group:hover .group-hover\:bg-ps-blue * {
+  color: #1a0d10 !important;
+}
