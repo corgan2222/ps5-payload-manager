@@ -363,5 +363,6 @@
   "starter.developer.name": "开发者",
   "starter.developer.desc": "用于编写自己 payload 的日志、Shell 和调试器。",
   "cleanup.note": "其他一切不变：你的 payload、设置和自动加载顺序保持原样。",
-  "cleanup.already": "已从软件源安装，只会移除你多余的副本。"
+  "cleanup.already": "已从软件源安装，只会移除你多余的副本。",
+  "cleanup.switch": "切换到软件源版本，之后会自动获得更新。"
 }

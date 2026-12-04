@@ -365,5 +365,6 @@
   "starter.developer.name": "Geliştirici",
   "starter.developer.desc": "Kendi payloadlarınızı yazmak için günlükler, kabuk ve hata ayıklayıcı.",
   "cleanup.note": "Başka hiçbir şey değişmez: payloadlarınız, ayarlarınız ve otomatik yükleme sırası olduğu gibi kalır.",
-  "cleanup.already": "Depodan zaten kurulu. Yalnızca fazladan kopyanız kaldırılır."
+  "cleanup.already": "Depodan zaten kurulu. Yalnızca fazladan kopyanız kaldırılır.",
+  "cleanup.switch": "Depo sürümüne geçer; bundan sonra otomatik olarak güncellenir."
 }

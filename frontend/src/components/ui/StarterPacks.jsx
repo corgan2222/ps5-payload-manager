@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ChevronDown, ChevronUp, CloudDownload, Layers, PackageOpen } from 'lucide-react';
+import { CheckCircle2, ChevronDown, ChevronUp, CloudDownload, Layers, PackageOpen, Star } from 'lucide-react';
 import { cn } from '../../utils/helpers';
 import { STARTER_PACKS, resolvePack } from '../../utils/starterPacks';
 import PayloadIcon from './PayloadIcon';
+import GithubIcon from './GithubIcon';
+import { getRepoUrl } from '../../utils/payloadStatus';
 
 // Curated sets for people who do not know what to install: one button installs
 // what is still missing and puts the pack into an autoload group of its name
 // (not loaded at startup). Collapses by itself once every pack is done.
-export default function StarterPacks({ findEntry, items, firmware, groupNames = [], onInstallPack, onSelect }) {
+export default function StarterPacks({ findEntry, items, firmware, groupNames = [], onInstallPack, onSelect, onOpenRepo }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(null);
   const [open, setOpen] = useState(() => localStorage.getItem('starterPacksOpen'));
@@ -50,9 +52,9 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
               <p className="text-xs text-zinc-400 mt-1 mb-3">{text[pack.key]?.[1]}</p>
               <ul className="space-y-1.5 flex-1">
                 {pack.list.map(({ entry, installed }) => (
-                  <li key={entry.id}>
+                  <li key={entry.id} className="flex items-center gap-1">
                     <button type="button" onClick={() => onSelect(entry)} title={entry.description}
-                      className="w-full flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-white/5 text-left">
+                      className="min-w-0 flex-1 flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-white/5 text-left">
                       <PayloadIcon icon={entry.icon} name={entry.filename} className="w-8 h-8 text-sm shrink-0" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm text-white font-bold truncate">{entry.name}</span>
@@ -60,6 +62,15 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
                       </span>
                       {installed && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                     </button>
+                    {getRepoUrl(entry) && (
+                      <button type="button" onClick={() => onOpenRepo(getRepoUrl(entry))} title={getRepoUrl(entry)} aria-label={getRepoUrl(entry)}
+                        className="shrink-0 p-1.5 rounded-lg text-zinc-500 hover:text-ps-blue hover:bg-white/5">
+                        <GithubIcon className="w-4 h-4" />
+                      </button>
+                    )}
+                    <span className="shrink-0 w-14 inline-flex items-center justify-end gap-1 text-[11px] text-zinc-400 font-bold" title="GitHub">
+                      {entry.stars >= 0 && <><Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />{entry.stars}</>}
+                    </span>
                   </li>
                 ))}
               </ul>

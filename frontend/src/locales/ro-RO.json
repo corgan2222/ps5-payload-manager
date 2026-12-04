@@ -367,5 +367,6 @@
   "starter.developer.name": "Dezvoltator",
   "starter.developer.desc": "Jurnale, un shell și un depanator pentru a scrie propriile payloaduri.",
   "cleanup.note": "Nimic altceva nu se schimbă: payloadurile, setările și ordinea autoload-ului rămân așa cum sunt.",
-  "cleanup.already": "Deja instalat din depozit. Se elimină doar copia ta suplimentară."
+  "cleanup.already": "Deja instalat din depozit. Se elimină doar copia ta suplimentară.",
+  "cleanup.switch": "Trece la versiunea din depozit, care apoi se actualizează automat."
 }

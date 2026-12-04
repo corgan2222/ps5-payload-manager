@@ -367,5 +367,6 @@
   "starter.developer.name": "Desenvolvedor",
   "starter.developer.desc": "Logs, um shell e um depurador para escrever seus próprios payloads.",
   "cleanup.note": "Nada mais muda: seus payloads, configurações e a ordem do autoload ficam como estão.",
-  "cleanup.already": "Já instalado pelo repositório. Apenas a sua cópia extra é removida."
+  "cleanup.already": "Já instalado pelo repositório. Apenas a sua cópia extra é removida.",
+  "cleanup.switch": "Muda para a versão do repositório, que depois se atualiza sozinha."
 }

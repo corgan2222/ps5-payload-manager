@@ -605,6 +605,7 @@ const StorageHub = ({
                 firmware={self?.firmware}
                 groupNames={parseGroups(config?.AUTOLOAD_GROUPS).map((g) => g.name)}
                 onInstallPack={onInstallPack}
+                onOpenRepo={setExternalLinkUrl}
                 onSelect={(entry) => {
                   // Open the details of the catalog card this entry belongs to.
                   const src = enrichedSources.find((x) => x.id === entry.source_id)

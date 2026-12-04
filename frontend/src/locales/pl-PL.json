@@ -369,5 +369,6 @@
   "starter.developer.name": "Deweloper",
   "starter.developer.desc": "Logi, powłoka i debugger do pisania własnych payloadów.",
   "cleanup.note": "Nic więcej się nie zmienia: twoje payloady, ustawienia i kolejność autoload pozostają bez zmian.",
-  "cleanup.already": "Już zainstalowano z repozytorium. Usuwana jest tylko twoja dodatkowa kopia."
+  "cleanup.already": "Już zainstalowano z repozytorium. Usuwana jest tylko twoja dodatkowa kopia.",
+  "cleanup.switch": "Przechodzi na wersję z repozytorium, która potem aktualizuje się sama."
 }

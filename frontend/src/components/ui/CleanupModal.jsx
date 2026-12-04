@@ -38,7 +38,7 @@ export default function CleanupModal({ candidates, sourceName, onClose, onReplac
       <p className="text-sm text-zinc-400 mb-4">
         {t("cleanup.intro", "These payloads were added by hand, but a repository offers them too. The repository copy is checked for integrity and gets updates; autoload and favorites follow the swap.")}
       </p>
-      <p className="text-sm text-zinc-400 mb-4">
+      <p className="text-sm text-emerald-400 mb-4">
         {t("cleanup.note", "Nothing else changes: your payloads, settings and autoload order stay as they are.")}
       </p>
       <ul className="space-y-2 max-h-[45vh] overflow-y-auto custom-scrollbar text-sm">
@@ -54,11 +54,12 @@ export default function CleanupModal({ candidates, sourceName, onClose, onReplac
                   <ArrowRight className="w-3 h-3 shrink-0 text-ps-blue" />
                   <span className="break-all text-zinc-200">{c.entry.version || c.entry.filename} · {sourceName(c.entry)}</span>
                 </div>
-                {c.installed && (
-                  <div className="text-[11px] text-emerald-400 mt-1">
-                    {t("cleanup.already", "Already installed from the repository. Only your extra copy is removed.")}
-                  </div>
-                )}
+                {/* what the swap does to this payload */}
+                <div className="text-[11px] text-emerald-400 mt-1">
+                  {c.installed
+                    ? t("cleanup.already", "Already installed from the repository. Only your extra copy is removed.")
+                    : t("cleanup.switch", "Switches to the repository version, which then updates automatically.")}
+                </div>
                 {c.localNewer && (
                   <div className="text-[11px] text-amber-400 mt-1">
                     {t("cleanup.local_newer", "Your copy looks newer ({{version}}) than the repository version.", { version: c.localVersion })}

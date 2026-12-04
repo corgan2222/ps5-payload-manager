@@ -365,5 +365,6 @@
   "starter.developer.name": "Ontwikkelaar",
   "starter.developer.desc": "Logs, een shell en een debugger om eigen payloads te schrijven.",
   "cleanup.note": "Verder verandert er niets: je payloads, instellingen en autoload-volgorde blijven zoals ze zijn.",
-  "cleanup.already": "Al geïnstalleerd vanuit de repository. Alleen je extra kopie wordt verwijderd."
+  "cleanup.already": "Al geïnstalleerd vanuit de repository. Alleen je extra kopie wordt verwijderd.",
+  "cleanup.switch": "Stapt over op de repository-versie, die daarna automatisch updates krijgt."
 }
