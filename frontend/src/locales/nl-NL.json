@@ -280,5 +280,7 @@
   "payload_detail.last_commit": "Laatste commit {{date}}",
   "payload_detail.license": "Licentie",
   "payload_detail.archived": "Gearchiveerd",
-  "app.dashboard.newer_in_catalog": "Nieuwer: {{version}}"
+  "app.dashboard.newer_in_catalog": "Nieuwer: {{version}}",
+  "storage_hub.install_from_repo": "Installeren uit repo",
+  "storage_hub.install_from_repo_hint": "De repo-versie wordt op integriteit gecontroleerd en krijgt updates via Payload Manager; een USB-bestand wordt nooit bijgewerkt."
 }

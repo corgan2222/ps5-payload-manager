@@ -2,9 +2,9 @@ import React, { useState, useEffect, useMemo, useLayoutEffect, useRef, useCallba
 import { CloudDownload, ArrowUpCircle, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
-import { cn, isPS5, isIOS } from '../../utils/helpers'
+import { cn, isPS5, isIOS, parsePayloadName } from '../../utils/helpers'
 import { getPayloadStatus, resolveSourceDisplayName, isRepositoryPayloadVisible, pinUpdatesFirst } from '../../utils/payloadStatus'
-import { slug } from '../../utils/versions'
+import { slug, compareVersions } from '../../utils/versions'
 import { formatSyncTime } from '../../utils/syncTime'
 import PayloadName from '../ui/PayloadName'
 import Modal from '../ui/Modal'
@@ -810,6 +810,10 @@ const StorageHub = ({
               .filter((p) => p.includes('/mnt/usb'))
               .map((path) => {
                 const match = findRepoEntryByBaseName(path)
+                // Offer the repository copy when it is the same version or newer and not installed yet.
+                const fileVersion = parsePayloadName(path).version
+                const offerRepo = match && !items.some((item) => item.id === match.id) &&
+                  (!fileVersion || !match.version || compareVersions(match.version, fileVersion) >= 0)
                 return (
                   <div
                     key={path}
@@ -830,7 +834,17 @@ const StorageHub = ({
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center shrink-0">
+                    <div className="flex flex-col items-stretch gap-2 shrink-0">
+                      {offerRepo && (
+                        <button
+                          onClick={() => onInstall(match, match.source_id, match.source_url)}
+                          title={t("storage_hub.install_from_repo_hint", "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.")}
+                          className="flex items-center space-x-2 md:space-x-3 px-4 md:px-6 py-3 md:py-4 bg-ps-blue hover:bg-ps-blue/80 text-white rounded-xl font-bold text-xs md:text-sm transition-all"
+                        >
+                          <CloudDownload className="w-4 h-4 md:w-5 md:h-5" />
+                          <span>{t("storage_hub.install_from_repo", "Install from repo")}{match.version ? ` (${match.version})` : ''}</span>
+                        </button>
+                      )}
                       <button
                         onClick={() => onImportFromUsb(path)}
                         className="flex items-center space-x-2 md:space-x-3 px-4 md:px-6 py-3 md:py-4 bg-white/5 hover:bg-ps-blue text-white rounded-xl font-bold text-xs md:text-sm transition-all border border-white/10 hover:border-ps-blue group/btn"
