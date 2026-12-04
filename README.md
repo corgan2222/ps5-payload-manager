@@ -8,19 +8,50 @@ A fork of <a href="https://github.com/itsPLK/ps5-payload-manager">PS5 Payload Ma
 
 
 <p align="center">
- <img src="./pldmgr-ng_screenshot.jpg" width="700" />
+ <img src="./screenshots/dashboard.png" width="800" />
 </p>
 
 ## What is new in NG
-- **Bigger payload list built in**: the [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog ships as a second source next to the official one, with categories, ports and GitHub stars.
-- **Dashboard**: shows what is running, with start/stop, a link to the payload's port and its GitHub repository on every card. Sections for installed and USB payloads, category filter, "running first" order.
-- **Active Processes**: which payload, game or system service a process belongs to; optional details (uptime, CPU time, threads, port check).
-- **Get Payloads**: category filter, "Update all", sort by GitHub stars, links to repository and releases.
-- **GitHub repositories as sources**: add `https://github.com/<owner>/<repo>` and get the `.elf` files of its latest release.
-- **USB payloads**: matched to the catalog (icon, name, newer version hint), "Install from repo", blacklist for unwanted files.
-- **Autoload groups**: named groups on top of the base list, loaded at startup or by hand.
+
+### Bigger payload list, built in
+The [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog ships as a second source next to the official one: about 240 payloads with categories, ports and GitHub stars. Get Payloads has a category filter, "Update all", sorting by stars and links to each repository and its releases.
+
+<p align="center"><img src="./screenshots/get-payloads.png" width="800" /></p>
+
+### GTA VI category (PPSA38500)
+Everything for GTA VI in one place. The category is named after the game's title ID, `PPSA38500`, and collects the payloads made for it: [LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen) and [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) (frame generation), [ps5-fpsunlocker-gta6](https://github.com/HSgod/ps5-fpsunlocker-gta6) (ViceTuner), [VI-Patch](https://github.com/ZiZc3/VI-Patch) and [vice-mod-menu-ps5](https://github.com/Kuroosh/vice-mod-menu-ps5). Pick the category on the dashboard or in Get Payloads to see only these.
+
+<p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
+
+### Dashboard
+Every card shows whether the payload is running (green border and dot) and has its own row of actions: start or stop, open the payload's port, open its GitHub repository. Installed and USB payloads have their own sections; favorites carry a star. Filter by category or put running payloads first.
+
+### Active Processes
+Shows which payload, game or system service a process belongs to. "More Details" adds uptime, CPU time, threads, parent process, state and the payload's port.
+
+<p align="center"><img src="./screenshots/processes.png" width="800" /></p>
+
+### GitHub repositories as sources
+Paste `https://github.com/<owner>/<repo>` and get the `.elf` files of its latest release, with updates. Port and category are suggested from the repository's README.
+
+<p align="center"><img src="./screenshots/github-source.png" width="800" /></p>
+
+### USB payloads
+Files on a USB drive are matched to the catalog: icon, name, the version you have installed, and "Install from repo" when a source offers the same payload. A blacklist in Settings hides files you do not want to see.
+
+<p align="center"><img src="./screenshots/usb.png" width="800" /></p>
+
+### Autoload groups
+Named groups on top of the base autoload list. Load a group at startup or by hand with "Load now".
+
+<p align="center"><img src="./screenshots/autoload-groups.png" width="800" /></p>
+
+### Also new
 - **ShadowMountPlus**: a bar shows a running game install, because payload installs wait for it.
+- **Settings**: USB blacklist, fullscreen button (where the browser supports it).
 - **Translations**: the new texts in all 20 languages (machine-translated).
+
+<p align="center"><img src="./screenshots/settings.png" width="800" /></p>
 
 Everything from the original is still there: import from USB or repositories, autoload, home screen shortcut, favorites.
 
