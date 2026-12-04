@@ -298,5 +298,6 @@
   "app.dashboard.installed": "已安装",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "已安装：{{version}}",
-  "manage_sources.add_new_desc_github": "粘贴 JSON 文件的 URL 或 GitHub 仓库（https://github.com/owner/repo）：Payload 管理器随后会提供其最新发行版的 .elf 文件，并支持更新。"
+  "manage_sources.add_new_desc_github": "粘贴 JSON 文件的 URL 或 GitHub 仓库（https://github.com/owner/repo）：Payload 管理器随后会提供其最新发行版的 .elf 文件，并支持更新。",
+  "storage_hub.sort_stars": "GitHub 星标"
 }

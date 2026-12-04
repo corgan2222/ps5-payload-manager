@@ -300,5 +300,6 @@
   "app.dashboard.installed": "Telepítve",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Telepítve: {{version}}",
-  "manage_sources.add_new_desc_github": "Illeszd be egy JSON fájl URL-jét vagy egy GitHub repository címét (https://github.com/owner/repo): a Payload Manager ezután felkínálja a legfrissebb kiadás .elf fájljait, frissítésekkel együtt."
+  "manage_sources.add_new_desc_github": "Illeszd be egy JSON fájl URL-jét vagy egy GitHub repository címét (https://github.com/owner/repo): a Payload Manager ezután felkínálja a legfrissebb kiadás .elf fájljait, frissítésekkel együtt.",
+  "storage_hub.sort_stars": "GitHub-csillagok"
 }

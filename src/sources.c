@@ -730,11 +730,11 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
                     "\"version\":\"%s\",\"checksum\":\"%s\",\"last_update\":\"%s\",\"url\":\"%s\","
                     "\"source\":\"%s\",\"source_direct\":\"%s\","
                     "\"source_id\":\"%s\",\"source_name\":\"%s\",\"category\":\"%s\","
-                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\",\"port\":%d}",
+                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\",\"port\":%d,\"stars\":%d}",
                     first_payload ? "" : ",\n",
                     id_pe, name_pe, filename_e, desc_e, ver_e, csum_e, last_upd_e, url_e,
                     src_pe, sd_pe,
-                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e, items[pi].port) != 0) {
+                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e, items[pi].port, items[pi].stars) != 0) {
                     break;
                 }
                 first_payload = 0;

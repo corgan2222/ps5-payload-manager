@@ -300,5 +300,6 @@
   "app.dashboard.installed": "Yüklü",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Yüklü: {{version}}",
-  "manage_sources.add_new_desc_github": "Bir JSON dosyasının URL'sini veya bir GitHub deposunu (https://github.com/owner/repo) yapıştırın: Payload Manager, en son sürümün .elf dosyalarını güncellemeleriyle birlikte sunar."
+  "manage_sources.add_new_desc_github": "Bir JSON dosyasının URL'sini veya bir GitHub deposunu (https://github.com/owner/repo) yapıştırın: Payload Manager, en son sürümün .elf dosyalarını güncellemeleriyle birlikte sunar.",
+  "storage_hub.sort_stars": "GitHub yıldızları"
 }

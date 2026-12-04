@@ -308,5 +308,6 @@
   "app.dashboard.installed": "مثبّت",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "مثبّت: {{version}}",
-  "manage_sources.add_new_desc_github": "الصق رابط URL لملف JSON، أو مستودع GitHub (https://github.com/owner/repo): سيعرض Payload Manager ملفات .elf لأحدث إصدار مع التحديثات."
+  "manage_sources.add_new_desc_github": "الصق رابط URL لملف JSON، أو مستودع GitHub (https://github.com/owner/repo): سيعرض Payload Manager ملفات .elf لأحدث إصدار مع التحديثات.",
+  "storage_hub.sort_stars": "نجوم GitHub"
 }

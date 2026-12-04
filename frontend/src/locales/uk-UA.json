@@ -304,5 +304,6 @@
   "app.dashboard.installed": "Установлено",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Установлено: {{version}}",
-  "manage_sources.add_new_desc_github": "Вставте URL файлу JSON або репозиторію GitHub (https://github.com/owner/repo): Payload Manager запропонує .elf файли останнього релізу з оновленнями."
+  "manage_sources.add_new_desc_github": "Вставте URL файлу JSON або репозиторію GitHub (https://github.com/owner/repo): Payload Manager запропонує .elf файли останнього релізу з оновленнями.",
+  "storage_hub.sort_stars": "Зірки GitHub"
 }

@@ -300,5 +300,6 @@
   "app.dashboard.installed": "نصب‌شده",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "نصب‌شده: {{version}}",
-  "manage_sources.add_new_desc_github": "آدرس یک فایل JSON یا یک مخزن GitHub (https://github.com/owner/repo) را جای‌گذاری کنید: Payload Manager فایل‌های .elf آخرین نسخه را همراه با به‌روزرسانی‌ها ارائه می‌دهد."
+  "manage_sources.add_new_desc_github": "آدرس یک فایل JSON یا یک مخزن GitHub (https://github.com/owner/repo) را جای‌گذاری کنید: Payload Manager فایل‌های .elf آخرین نسخه را همراه با به‌روزرسانی‌ها ارائه می‌دهد.",
+  "storage_hub.sort_stars": "ستاره‌های GitHub"
 }

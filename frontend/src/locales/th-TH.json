@@ -298,5 +298,6 @@
   "app.dashboard.installed": "ติดตั้งแล้ว",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "ติดตั้งแล้ว: {{version}}",
-  "manage_sources.add_new_desc_github": "วาง URL ของไฟล์ JSON หรือ GitHub repository (https://github.com/owner/repo) จากนั้น Payload Manager จะแสดงไฟล์ .elf ของรีลีสล่าสุด พร้อมการอัปเดต"
+  "manage_sources.add_new_desc_github": "วาง URL ของไฟล์ JSON หรือ GitHub repository (https://github.com/owner/repo) จากนั้น Payload Manager จะแสดงไฟล์ .elf ของรีลีสล่าสุด พร้อมการอัปเดต",
+  "storage_hub.sort_stars": "ดาว GitHub"
 }

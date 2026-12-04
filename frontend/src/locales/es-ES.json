@@ -302,5 +302,6 @@
   "app.dashboard.installed": "Instalado",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Instalado: {{version}}",
-  "manage_sources.add_new_desc_github": "Pega la URL de un archivo JSON o de un repositorio de GitHub (https://github.com/owner/repo): Payload Manager ofrecerá entonces los archivos .elf de su última versión, con actualizaciones."
+  "manage_sources.add_new_desc_github": "Pega la URL de un archivo JSON o de un repositorio de GitHub (https://github.com/owner/repo): Payload Manager ofrecerá entonces los archivos .elf de su última versión, con actualizaciones.",
+  "storage_hub.sort_stars": "Estrellas de GitHub"
 }

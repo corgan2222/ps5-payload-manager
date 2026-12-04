@@ -300,5 +300,6 @@
   "app.dashboard.installed": "Geïnstalleerd",
   "app.dashboard.usb": "USB-opslag",
   "app.dashboard.installed_version": "Geïnstalleerd: {{version}}",
-  "manage_sources.add_new_desc_github": "Plak de URL van een JSON-bestand of een GitHub-repository (https://github.com/owner/repo): Payload Manager biedt dan de .elf-bestanden van de nieuwste release aan, met updates."
+  "manage_sources.add_new_desc_github": "Plak de URL van een JSON-bestand of een GitHub-repository (https://github.com/owner/repo): Payload Manager biedt dan de .elf-bestanden van de nieuwste release aan, met updates.",
+  "storage_hub.sort_stars": "GitHub-sterren"
 }

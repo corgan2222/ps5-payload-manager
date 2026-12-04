@@ -298,5 +298,6 @@
   "app.dashboard.installed": "インストール済み",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "インストール済み：{{version}}",
-  "manage_sources.add_new_desc_github": "JSON ファイルの URL、または GitHub リポジトリ（https://github.com/owner/repo）を貼り付けてください。Payload Manager が最新リリースの .elf ファイルを表示し、アップデートにも対応します。"
+  "manage_sources.add_new_desc_github": "JSON ファイルの URL、または GitHub リポジトリ（https://github.com/owner/repo）を貼り付けてください。Payload Manager が最新リリースの .elf ファイルを表示し、アップデートにも対応します。",
+  "storage_hub.sort_stars": "GitHub スター"
 }

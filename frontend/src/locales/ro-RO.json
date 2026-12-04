@@ -302,5 +302,6 @@
   "app.dashboard.installed": "Instalat",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Instalat: {{version}}",
-  "manage_sources.add_new_desc_github": "Lipește URL-ul unui fișier JSON sau al unui depozit GitHub (https://github.com/owner/repo): Payload Manager oferă apoi fișierele .elf din ultima sa versiune, cu actualizări."
+  "manage_sources.add_new_desc_github": "Lipește URL-ul unui fișier JSON sau al unui depozit GitHub (https://github.com/owner/repo): Payload Manager oferă apoi fișierele .elf din ultima sa versiune, cu actualizări.",
+  "storage_hub.sort_stars": "Stele GitHub"
 }
