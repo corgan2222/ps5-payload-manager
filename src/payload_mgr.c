@@ -8,6 +8,12 @@
 #include <time.h>
 #include <unistd.h>
 
+#if __has_include(<ps5/kernel.h>)
+#include <ps5/kernel.h>
+#else /* host tests */
+static unsigned kernel_get_fw_version(void) { return 0; }
+#endif
+
 #include "payload_mgr.h"
 #include "slot.h"
 #include "json_helpers.h"
@@ -146,7 +152,10 @@ size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
     char update_path[1024], pending_version[64], pending_e[6 * 64];
     int pending = repository_check_self_update(update_path, sizeof(update_path), pending_version, sizeof(pending_version));
     json_escape_checked(&jb, pending ? pending_version : "", pending_e, sizeof(pending_e));
-    json_append(&jb, "{\n  \"self\":{\"id\":\"pldmgr\",\"running_version\":\"%s\",\"pending_version\":\"%s\"},\n", MENU_VERSION, pending_e);
+    /* System firmware as "10.01": the SDK reports it BCD-coded in the two top bytes. */
+    unsigned fw = kernel_get_fw_version();
+    json_append(&jb, "{\n  \"self\":{\"id\":\"pldmgr\",\"running_version\":\"%s\",\"pending_version\":\"%s\",\"firmware\":\"%x.%02x\"},\n",
+                MENU_VERSION, pending_e, fw >> 24, (fw >> 16) & 0xff);
     json_append(&jb, "  \"items\": [\n");
 
     for (size_t i = 0; i < slot_count; i++) {

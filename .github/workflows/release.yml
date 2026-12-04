@@ -43,7 +43,7 @@ jobs:
           fi
           echo "Release $TAG does not exist. Proceeding."
 
-      - name: Build PLDMGR-NG
+      - name: Build Payload Manager NG
         run: |
           chmod +x build_release.sh
           ./build_release.sh
@@ -65,6 +65,6 @@ jobs:
           
           # Create the release and upload the ELF file
           gh release create "$TAG" \
-            --title "PLDMGR-NG $TAG" \
+            --title "Payload Manager NG $TAG" \
             --notes-file notes.md \
             "pldmgr-ng_v${VERSION}.elf"

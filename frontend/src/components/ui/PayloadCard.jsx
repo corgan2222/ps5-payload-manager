@@ -3,16 +3,20 @@ import { cn, cleanDisplayName, parsePayloadName } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ArrowUpCircle, ExternalLink, Star } from 'lucide-react';
 import { getRepoUrl } from '../../utils/payloadStatus';
+import { fwRange, fwSupported } from '../../utils/firmware';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
 
-const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
+const PayloadCard = ({ payload, onClick, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
   const { t } = useTranslation();
 
   const isUpdate = statusInfo ? statusInfo.isUpdate : Boolean(isUpdateProp);
   const isInstalled = statusInfo ? statusInfo.isInstalled : Boolean(isInstalledProp);
   const alsoInstalledFrom = statusInfo?.alsoInstalledFrom;
   const repoUrl = onOpenRepo ? getRepoUrl(payload) : null;
+  // Firmware range from the catalog: green when this console is inside it, red when not.
+  const range = fwRange(payload);
+  const fwOk = fwSupported(payload, firmware);
   const openRepo = (e) => {
     e.stopPropagation();
     onOpenRepo(repoUrl);
@@ -111,6 +115,18 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
             <div className="text-[11px] text-zinc-500 font-medium truncate">
               {payload.author}
             </div>
+          )}
+
+          {range && (
+            <span
+              className={cn("text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded",
+                fwOk === false ? "text-red-300 bg-red-500/15" : fwOk ? "text-emerald-300 bg-emerald-500/10" : "text-zinc-400 bg-white/10")}
+              title={fwOk === false
+                ? t("payload_card.fw_unsupported", "Not for your firmware ({{firmware}})", { firmware })
+                : t("payload_card.fw_range", "Supported firmware")}
+            >
+              FW {range}
+            </span>
           )}
 
           {alsoInstalledFrom && !isInstalled && !isUpdate && (

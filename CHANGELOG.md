@@ -1,3 +1,11 @@
+## v0.7.2 (Payload Manager NG)
+
+### 🚀 Features & UX Improvements
+* **Name**: PLDMGR-NG is now called Payload Manager NG, in the interface, in PS5 notifications and on the home screen.
+* **Clean up**: The dashboard offers to swap payloads that were added by hand for the repository version of the same payload. Autoload entries and favorites follow the swap.
+* **Firmware**: The sidebar shows the console's system firmware. Catalog entries can state a supported firmware range (`fw_min` / `fw_max`); Get Payloads marks payloads that are not made for the console's firmware.
+* **Starter packs**: Get Payloads suggests curated sets for new users and installs what is missing with one button.
+
 ## v0.7.1 (PLDMGR-NG)
 
 ### 🐛 Bug Fixes

@@ -44,7 +44,7 @@ ICON_PNG_HEADER := include/assets_icon_png.h
 
 # Compiler Flags
 CFLAGS := -Os -Wall -ffunction-sections -fdata-sections $(INCLUDES)
-# PLDMGR-NG: built-in PS5-Repository-List source (see include/pldmgr.h)
+# Payload Manager NG: built-in PS5-Repository-List source (see include/pldmgr.h)
 CFLAGS += -DPLDMGR_NG
 # make DEV=1: test build that runs next to an installed Payload Manager (see include/pldmgr.h)
 ifeq ($(DEV),1)
@@ -97,7 +97,7 @@ frontend-build:
 	COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo "unknown"); \
 	git diff --quiet || COMMIT="DEV"; \
 	DATE=$$(date -u +"%Y-%m-%d %H:%M:%S UTC"); \
-	TITLE="PLDMGR-NG v$$VERSION, based on Payload Manager by PLK ($$COMMIT, built at $$DATE)"; \
+	TITLE="Payload Manager NG v$$VERSION, based on Payload Manager by PLK ($$COMMIT, built at $$DATE)"; \
 	echo "Updating title in index.html to: $$TITLE"; \
 	TMP=$$(mktemp "$${TMPDIR:-/tmp}/pldmgr.XXXXXX"); \
 	sed "s|\[\[TITLE_PLACEHOLDER\]\]|$$TITLE|g" frontend/dist/index.html > $$TMP; \

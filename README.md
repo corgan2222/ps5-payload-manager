@@ -1,7 +1,7 @@
 <p align="center">
  <img src="./assets/icon0.png" width="128" />
 </p>
-<h1 align="center">PLDMGR-NG</h1>
+<h1 align="center">Payload Manager NG</h1>
 
 <p align="center">A web-based dashboard to manage, import and automatically load payloads on your PS5.<br>
 A fork of <a href="https://github.com/itsPLK/ps5-payload-manager">PS5 Payload Manager</a> by PLK with more features and a bigger payload list.</p>
@@ -55,7 +55,7 @@ Named groups on top of the base autoload list. Load a group at startup or by han
 
 Everything from the original is still there: import from USB or repositories, autoload, home screen shortcut, favorites.
 
-PLDMGR-NG is a drop-in replacement: it uses the same process name, port (8084) and data directory as the original, so your installed payloads and settings stay. It updates itself from the PS5-Repository-List catalog.
+Payload Manager NG is a drop-in replacement: it uses the same process name, port (8084) and data directory as the original, so your installed payloads and settings stay. It updates itself from the PS5-Repository-List catalog.
 
 ## Installation
 
@@ -64,7 +64,7 @@ It is highly recommended to use **Payload Manager** together with an **Autoloade
 
 [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) | [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) | [Lua](https://github.com/itsPLK/ps5-lua-autoloader)
 
-The Autoloaders ship the original `pldmgr.elf`. To use PLDMGR-NG instead:
+The Autoloaders ship the original `pldmgr.elf`. To use Payload Manager NG instead:
 1. Download `pldmgr-ng_v<version>.elf` from the [Releases](https://github.com/corgan2222/ps5-payload-manager/releases) page, rename it to `pldmgr.elf` and put it into your `autoload` directory (replacing the original).
 2. Add `pldmgr.elf` as the only entry in your `autoload.txt` config file.
 
@@ -83,10 +83,10 @@ The **Autoload** tab runs a sequence of payloads every time Payload Manager star
 You can add third-party payload repositories to the manager. To learn how to create your own repository JSON and host it, see the [Custom Repositories Guide](CUSTOM_REPOSITORIES.md).
 
 ## Translations
-PLDMGR-NG supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
+Payload Manager NG supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
 
 ## Credits
-- [PLK](https://github.com/itsPLK) - for [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager), which PLDMGR-NG is based on.
+- [PLK](https://github.com/itsPLK) - for [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager), which Payload Manager NG is based on.
 - [John Törnblom](https://github.com/john-tornblom) - for the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) and homebrew samples used as reference.
 - [All contributors](https://github.com/itsPLK/ps5-payload-manager/graphs/contributors) - for their contributions to the project.
 - Everyone else contributing to the PS5 homebrew scene.

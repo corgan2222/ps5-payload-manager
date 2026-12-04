@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
         expect(growths <= 6 && allocations == 0, "geometric parser growth without per-item malloc");
         free(items);
         /* Optional "port": integers 1..65535 only; strings, floats, 0 and out-of-range values mean unknown. */
-        const char *ports = "[{\"name\":\"a\",\"filename\":\"a.elf\",\"url\":\"https://example.invalid/a\",\"port\":2121,\"stars\":251},"
+        const char *ports = "[{\"name\":\"a\",\"filename\":\"a.elf\",\"url\":\"https://example.invalid/a\",\"port\":2121,\"stars\":251,\"fw_min\":403,\"fw_max\":1040},"
             "{\"name\":\"b\",\"filename\":\"b.elf\",\"url\":\"https://example.invalid/b\",\"port\":\"80\"},"
             "{\"name\":\"c\",\"filename\":\"c.elf\",\"url\":\"https://example.invalid/c\",\"port\":70000},"
             "{\"name\":\"d\",\"filename\":\"d.elf\",\"url\":\"https://example.invalid/d\",\"port\":8.5},"
@@ -63,6 +63,7 @@ int main(int argc, char **argv) {
         expect(parse_repository_payloads(ports, &items, &count) == 0 && count == 5, "repository with ports");
         expect(items[0].port == 2121 && !items[1].port && !items[2].port && !items[3].port && !items[4].port, "port field");
         expect(items[0].stars == 251 && items[1].stars == -1 && items[4].stars == -1, "stars field");
+        expect(items[0].fw_min == 403 && items[0].fw_max == 1040 && !items[1].fw_min && !items[1].fw_max, "firmware range fields");
         free(items);
 #ifdef LEGACY_ALLOCATION
         if (growths > 8) growths = 8;
