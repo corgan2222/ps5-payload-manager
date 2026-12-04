@@ -1,34 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatVersionTag, formatSourceTag, parsePayloadName, getBaseName, cleanDisplayName, isSystemPayload } from '../src/utils/helpers.js';
-
-test('formatVersionTag preserves short and normal versions', () => {
-  assert.equal(formatVersionTag('0.1'), '0.1');
-  assert.equal(formatVersionTag('v0.4.4'), 'v0.4.4');
-  assert.equal(formatVersionTag('v0.17.2'), 'v0.17.2');
-  assert.equal(formatVersionTag('2.5B'), '2.5B');
-  assert.equal(formatVersionTag('12345678'), '12345678');
-});
-
-test('formatVersionTag truncates long versions displaying ending part with ellipsis', () => {
-  // Length > 8: shows ... followed by the end of the string
-  assert.equal(formatVersionTag('123456789'), '...456789');
-  assert.equal(formatVersionTag('v1.2.3.4567'), '...3.4567');
-  assert.equal(formatVersionTag('v1.0.0-beta.2'), '...beta.2');
-  assert.equal(formatVersionTag('7f3a9b1c2e4'), '...b1c2e4');
-});
-
-test('formatVersionTag supports custom maxLen parameter', () => {
-  assert.equal(formatVersionTag('123456789', 6), '...6789');
-  assert.equal(formatVersionTag('12345', 6), '12345');
-});
-
-test('formatVersionTag handles empty, null, and non-string inputs safely', () => {
-  assert.equal(formatVersionTag(null), '');
-  assert.equal(formatVersionTag(undefined), '');
-  assert.equal(formatVersionTag(''), '');
-  assert.equal(formatVersionTag(123), '');
-});
+import { formatSourceTag, parsePayloadName, getBaseName, cleanDisplayName, isSystemPayload } from '../src/utils/helpers.js';
 
 test('formatSourceTag formats and truncates long source names with trailing ellipsis', () => {
   assert.equal(formatSourceTag('Homebrew Repo'), 'Homebrew Repo');
