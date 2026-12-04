@@ -66,9 +66,9 @@ int main(int argc, char *argv[]) {
     unsigned short port = DEFAULT_PORT;
     pid_t pid;
 
-    syscall(SYS_thr_set_name, -1, "pldmgr.elf");
+    syscall(SYS_thr_set_name, -1, PLDMGR_PROCESS_NAME);
 
-    while ((pid = process_find_pid("pldmgr.elf")) > 0) {
+    while ((pid = process_find_pid(PLDMGR_PROCESS_NAME)) > 0) {
         if (kill(pid, SIGKILL)) {
             pldmgr_log("[PLDMGR] kill failed for pid %d\n", pid);
             break;
@@ -89,12 +89,14 @@ int main(int argc, char *argv[]) {
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
+#ifndef PLDMGR_DEV /* a test build must never replace itself with a release */
     char update_path[1024], update_version[64];
     if (repository_check_self_update(update_path, sizeof(update_path), update_version, sizeof(update_version))) {
         pldmgr_log("[PLDMGR] Handing off to self-update %s\n", update_version);
         if (ps5_launch_self_update(update_path) == 0) return 0;
         pldmgr_log("[PLDMGR] Self-update handoff failed; continuing startup.\n");
     }
+#endif
 
     /* Initialize PS5 System Services */
     pldmgr_log("[PLDMGR] Initializing system services...\n");
@@ -111,6 +113,7 @@ int main(int argc, char *argv[]) {
     PldmgrConfig cfg;
     config_read(&cfg);
 
+#ifndef PLDMGR_DEV /* the installed Payload Manager owns the home-screen app and the disc player */
     /* Install app if requested */
     if (cfg.auto_install_app) {
         pldmgr_install_app_if_needed();
@@ -120,6 +123,7 @@ int main(int argc, char *argv[]) {
     if (cfg.kill_disc_player) {
         ps5_kill_disc_player();
     }
+#endif
 
     /* Signal Resilience */
     signal(SIGPIPE, SIG_IGN);
@@ -133,7 +137,7 @@ int main(int argc, char *argv[]) {
 
     if (NULL == daemon) {
         pldmgr_log("[PLDMGR] Failed to start HTTP daemon!\n");
-        pldmgr_notify("Error: HTTP Server Failed\nPort 8084 may be busy");
+        pldmgr_notify("Error: HTTP Server Failed\nPort %d may be busy", port);
         return 1;
     }
 
@@ -155,8 +159,10 @@ int main(int argc, char *argv[]) {
         }
     }
 
+#ifndef PLDMGR_DEV /* payloads were already loaded by the installed Payload Manager */
     /* Start Autoload Sequence (if config exists) */
     pldmgr_autoload_start();
+#endif
 
     if (cfg.auto_browser_open) {
         char browser_url[128];

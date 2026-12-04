@@ -1,7 +1,19 @@
 #pragma once
 
-/* Network Settings */
+/* Test build (make DEV=1): runs next to an installed Payload Manager without
+ * touching it: own process name, data directory and port; no self-update,
+ * home-screen app install, disc-player kill or autoload (see main.c). */
+#ifdef PLDMGR_DEV
+#define MENU_PORT 8085
+#define PLDMGR_DATA_DIR "/data/pldmgr-dev"
+#define PLDMGR_PROCESS_NAME "pldmgr-dev.elf"
+#else
 #define MENU_PORT 8084
+#define PLDMGR_DATA_DIR "/data/pldmgr"
+#define PLDMGR_PROCESS_NAME "pldmgr.elf"
+#endif
+
+/* Network Settings */
 #define ELFLDR_PORT 9021
 
 /* Routes */
@@ -40,11 +52,11 @@
 #define ROUTE_HISTORY_LIST "/history_list"
 
 #define MENU_VERSION "0.6.5"
-#define AUTOLOAD_CONFIG_PATH "/data/pldmgr/autoload.txt"
-#define FAVORITES_CONFIG_PATH "/data/pldmgr/favorites.txt"
-#define PLDMGR_CONFIG_PATH "/data/pldmgr/pldmgr_config.txt"
-#define REPOSITORY_CACHE_PATH "/data/pldmgr/repository_cache.json"
-#define PAYLOADS_STORAGE_DIR "/data/pldmgr/payloads"
+#define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"
+#define FAVORITES_CONFIG_PATH PLDMGR_DATA_DIR "/favorites.txt"
+#define PLDMGR_CONFIG_PATH PLDMGR_DATA_DIR "/pldmgr_config.txt"
+#define REPOSITORY_CACHE_PATH PLDMGR_DATA_DIR "/repository_cache.json"
+#define PAYLOADS_STORAGE_DIR PLDMGR_DATA_DIR "/payloads"
 #define REPOSITORY_SOURCE_URL                                                  \
   "https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json"
 #define LEGACY_REPOSITORY_SOURCE_URL                                           \
@@ -60,13 +72,13 @@ int pldmgr_server_is_active();
 #include "utils.h"
 
 /* Paths */
-#define BASE_DATA_DIR "/data/pldmgr"
-#define SOURCES_CONFIG_PATH "/data/pldmgr/sources.json"
+#define BASE_DATA_DIR PLDMGR_DATA_DIR
+#define SOURCES_CONFIG_PATH PLDMGR_DATA_DIR "/sources.json"
 #define MAX_SOURCES 50
 
 /* Scan Locations (Internal + 8 USB ports) */
 static const char *SCAN_DIRS[] = {
-    "/data/pldmgr",     "/mnt/usb0/pldmgr", "/mnt/usb1/pldmgr",
+    PLDMGR_DATA_DIR,    "/mnt/usb0/pldmgr", "/mnt/usb1/pldmgr",
     "/mnt/usb2/pldmgr", "/mnt/usb3/pldmgr", "/mnt/usb4/pldmgr",
     "/mnt/usb5/pldmgr", "/mnt/usb6/pldmgr", "/mnt/usb7/pldmgr"};
 #define SCAN_DIRS_COUNT 9

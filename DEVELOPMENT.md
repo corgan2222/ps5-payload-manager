@@ -49,6 +49,16 @@ compilation.
 ```
 (Requires PS5 IP as the first argument).
 
+## Test Build Next To An Installed Manager
+
+`make DEV=1 ELF=scratch/pldmgr-dev.elf` builds a variant that can run while a
+normal Payload Manager is installed and running. It uses its own process name
+(`pldmgr-dev.elf`, so neither instance kills the other), data directory
+(`/data/pldmgr-dev`) and port (8085), and it skips self-update, the home-screen
+app install, the disc-player kill and autoload. Send it to elfldr on port 9021,
+open `http://[PS5_IP]:8085`, stop it with an authorized POST to `/shutdown`,
+then delete `/data/pldmgr-dev` (e.g. over FTP) to remove every trace.
+
 ## Manual Deploy
 1. Load the built ELF using your autoloader, or send it to a separate running
    ELF loader on port 9021. Payload Manager does not provide that loader itself.
