@@ -359,5 +359,11 @@
   "starter.files.desc": "Invia giochi e pacchetti da un PC e gestisci i file nel browser.",
   "starter.gta.desc": "Patch e generazione di frame per GTA VI (PPSA38500).",
   "starter.make_group": "Crea gruppo di autoload",
-  "starter.group_ready": "Il gruppo di autoload \"{{name}}\" è pronto"
+  "starter.group_ready": "Il gruppo di autoload \"{{name}}\" è pronto",
+  "starter.saves.name": "Backup e salvataggi",
+  "starter.saves.desc": "Recupera salvataggi, dump dei giochi e file dalla console.",
+  "starter.comfort.name": "Comfort e manutenzione",
+  "starter.comfort.desc": "Mantieni la console fresca, ordinata e senza richieste di aggiornamento.",
+  "starter.developer.name": "Sviluppatore",
+  "starter.developer.desc": "Log, una shell e un debugger per scrivere i tuoi payload."
 }

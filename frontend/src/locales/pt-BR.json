@@ -359,5 +359,11 @@
   "starter.files.desc": "Envie jogos e pacotes de um PC e gerencie arquivos no navegador.",
   "starter.gta.desc": "Patches e geração de quadros para GTA VI (PPSA38500).",
   "starter.make_group": "Criar grupo de autoload",
-  "starter.group_ready": "O grupo de autoload \"{{name}}\" está pronto"
+  "starter.group_ready": "O grupo de autoload \"{{name}}\" está pronto",
+  "starter.saves.name": "Backup e saves",
+  "starter.saves.desc": "Tire do console saves, dumps de jogos e arquivos.",
+  "starter.comfort.name": "Conforto e manutenção",
+  "starter.comfort.desc": "Mantenha o console frio, organizado e sem avisos de atualização.",
+  "starter.developer.name": "Desenvolvedor",
+  "starter.developer.desc": "Logs, um shell e um depurador para escrever seus próprios payloads."
 }

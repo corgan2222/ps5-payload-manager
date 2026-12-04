@@ -355,5 +355,11 @@
   "starter.files.desc": "從電腦傳送遊戲與套件，並在瀏覽器中管理檔案。",
   "starter.gta.desc": "適用於 GTA VI (PPSA38500) 的修補檔與畫格生成。",
   "starter.make_group": "建立自動載入群組",
-  "starter.group_ready": "自動載入群組「{{name}}」已就緒"
+  "starter.group_ready": "自動載入群組「{{name}}」已就緒",
+  "starter.saves.name": "備份與存檔",
+  "starter.saves.desc": "把遊戲存檔、遊戲傾印與檔案從主機取出。",
+  "starter.comfort.name": "舒適與維護",
+  "starter.comfort.desc": "讓主機保持涼爽、整潔，且不受更新提示打擾。",
+  "starter.developer.name": "開發者",
+  "starter.developer.desc": "用來撰寫自己 payload 的記錄、Shell 與除錯器。"
 }

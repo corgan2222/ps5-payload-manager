@@ -359,5 +359,11 @@
   "starter.files.desc": "Trimite jocuri și pachete de pe PC și gestionează fișierele în browser.",
   "starter.gta.desc": "Patchuri și generare de cadre pentru GTA VI (PPSA38500).",
   "starter.make_group": "Creează grup de autoload",
-  "starter.group_ready": "Grupul de autoload „{{name}}” este gata"
+  "starter.group_ready": "Grupul de autoload „{{name}}” este gata",
+  "starter.saves.name": "Backup și salvări",
+  "starter.saves.desc": "Scoate de pe consolă salvările, dumpurile de jocuri și fișierele.",
+  "starter.comfort.name": "Confort și întreținere",
+  "starter.comfort.desc": "Păstrează consola rece, ordonată și fără solicitări de actualizare.",
+  "starter.developer.name": "Dezvoltator",
+  "starter.developer.desc": "Jurnale, un shell și un depanator pentru a scrie propriile payloaduri."
 }

@@ -15,6 +15,9 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
   const text = {
     basis: [t("starter.basis.name", "Basics"), t("starter.basis.desc", "Kernel patches, game mounting and the helpers most setups run. Load only one kstuff at a time.")],
     files: [t("starter.files.name", "Files"), t("starter.files.desc", "Send games and packages from a PC and manage files in the browser.")],
+    saves: [t("starter.saves.name", "Backup & saves"), t("starter.saves.desc", "Get save games, game dumps and files off the console.")],
+    comfort: [t("starter.comfort.name", "Comfort & maintenance"), t("starter.comfort.desc", "Keep the console cool, tidy and free of update prompts.")],
+    developer: [t("starter.developer.name", "Developer"), t("starter.developer.desc", "Logs, a shell and a debugger for writing your own payloads.")],
     gta: ['GTA VI', t("starter.gta.desc", "Patches and frame generation for GTA VI (PPSA38500).")],
   };
   const packs = STARTER_PACKS.map((p) => resolvePack(p, findEntry, items, firmware)).filter((p) => p.list.length > 1)
@@ -40,7 +43,7 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
         {isOpen ? <ChevronUp className="w-5 h-5 text-zinc-500 shrink-0" /> : <ChevronDown className="w-5 h-5 text-zinc-500 shrink-0" />}
       </button>
       {isOpen && (
-        <div className="grid gap-4 mt-5 grid-cols-1 lg:grid-cols-2 2xl:grid-cols-4">
+        <div className="grid gap-4 mt-5 grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3">
           {packs.map((pack) => (
             <div key={pack.key} className="flex flex-col rounded-2xl bg-black/30 border border-white/5 p-4">
               <div className="text-white font-extrabold">{pack.name}</div>

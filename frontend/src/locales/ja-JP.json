@@ -355,5 +355,11 @@
   "starter.files.desc": "PC からゲームやパッケージを送信し、ブラウザーでファイルを管理します。",
   "starter.gta.desc": "GTA VI (PPSA38500) 用のパッチとフレーム生成。",
   "starter.make_group": "自動ロードグループを作成",
-  "starter.group_ready": "自動ロードグループ「{{name}}」を用意しました"
+  "starter.group_ready": "自動ロードグループ「{{name}}」を用意しました",
+  "starter.saves.name": "バックアップとセーブ",
+  "starter.saves.desc": "セーブデータ、ゲームのダンプ、ファイルを本体から取り出します。",
+  "starter.comfort.name": "快適化とメンテナンス",
+  "starter.comfort.desc": "本体を冷却し、整理し、アップデート通知を抑えます。",
+  "starter.developer.name": "開発者",
+  "starter.developer.desc": "ログ、シェル、デバッガーで自作ペイロードを開発します。"
 }

@@ -357,5 +357,11 @@
   "starter.files.desc": "Játékok és csomagok küldése PC-ről, fájlkezelés a böngészőben.",
   "starter.gta.desc": "Javítások és képkockagenerálás a GTA VI-hoz (PPSA38500).",
   "starter.make_group": "Autoload-csoport létrehozása",
-  "starter.group_ready": "A(z) „{{name}}” autoload-csoport elkészült"
+  "starter.group_ready": "A(z) „{{name}}” autoload-csoport elkészült",
+  "starter.saves.name": "Mentés és biztonsági másolat",
+  "starter.saves.desc": "Játékmentések, játékdumpok és fájlok lementése a konzolról.",
+  "starter.comfort.name": "Kényelem és karbantartás",
+  "starter.comfort.desc": "Tartsd a konzolt hűvösen, rendben és frissítési felszólítások nélkül.",
+  "starter.developer.name": "Fejlesztő",
+  "starter.developer.desc": "Naplók, shell és hibakereső saját payloadok írásához."
 }

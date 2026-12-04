@@ -357,5 +357,11 @@
   "starter.files.desc": "PC'den oyun ve paket gönderin, dosyaları tarayıcıda yönetin.",
   "starter.gta.desc": "GTA VI (PPSA38500) için yamalar ve kare üretimi.",
   "starter.make_group": "Otomatik yükleme grubu oluştur",
-  "starter.group_ready": "\"{{name}}\" otomatik yükleme grubu hazır"
+  "starter.group_ready": "\"{{name}}\" otomatik yükleme grubu hazır",
+  "starter.saves.name": "Yedek ve kayıtlar",
+  "starter.saves.desc": "Oyun kayıtlarını, oyun dökümlerini ve dosyaları konsoldan alın.",
+  "starter.comfort.name": "Konfor ve bakım",
+  "starter.comfort.desc": "Konsolu serin, düzenli ve güncelleme uyarılarından uzak tutun.",
+  "starter.developer.name": "Geliştirici",
+  "starter.developer.desc": "Kendi payloadlarınızı yazmak için günlükler, kabuk ve hata ayıklayıcı."
 }

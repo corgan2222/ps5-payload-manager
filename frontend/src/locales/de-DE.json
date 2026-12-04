@@ -357,5 +357,11 @@
   "starter.files.desc": "Spiele und Pakete vom PC senden und Dateien im Browser verwalten.",
   "starter.gta.desc": "Patches und Frame Generation für GTA VI (PPSA38500).",
   "starter.make_group": "Autoload-Gruppe anlegen",
-  "starter.group_ready": "Autoload-Gruppe „{{name}}“ ist angelegt"
+  "starter.group_ready": "Autoload-Gruppe „{{name}}“ ist angelegt",
+  "starter.saves.name": "Backup & Spielstände",
+  "starter.saves.desc": "Spielstände, Spiele-Dumps und Dateien von der Konsole holen.",
+  "starter.comfort.name": "Komfort & Wartung",
+  "starter.comfort.desc": "Hält die Konsole kühl, aufgeräumt und frei von Update-Hinweisen.",
+  "starter.developer.name": "Entwickler",
+  "starter.developer.desc": "Logs, eine Shell und ein Debugger für eigene Payloads."
 }

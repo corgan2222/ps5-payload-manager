@@ -357,5 +357,11 @@
   "starter.files.desc": "Stuur games en pakketten vanaf een pc en beheer bestanden in de browser.",
   "starter.gta.desc": "Patches en framegeneratie voor GTA VI (PPSA38500).",
   "starter.make_group": "Autoload-groep aanmaken",
-  "starter.group_ready": "Autoload-groep \"{{name}}\" staat klaar"
+  "starter.group_ready": "Autoload-groep \"{{name}}\" staat klaar",
+  "starter.saves.name": "Back-up & saves",
+  "starter.saves.desc": "Haal savegames, gamedumps en bestanden van de console.",
+  "starter.comfort.name": "Comfort & onderhoud",
+  "starter.comfort.desc": "Houd de console koel, opgeruimd en vrij van updatemeldingen.",
+  "starter.developer.name": "Ontwikkelaar",
+  "starter.developer.desc": "Logs, een shell en een debugger om eigen payloads te schrijven."
 }

@@ -355,5 +355,11 @@
   "starter.files.desc": "从电脑发送游戏和安装包，并在浏览器中管理文件。",
   "starter.gta.desc": "适用于 GTA VI (PPSA38500) 的补丁和帧生成。",
   "starter.make_group": "创建自动加载分组",
-  "starter.group_ready": "自动加载分组“{{name}}”已就绪"
+  "starter.group_ready": "自动加载分组“{{name}}”已就绪",
+  "starter.saves.name": "备份与存档",
+  "starter.saves.desc": "把游戏存档、游戏转储和文件从主机取出。",
+  "starter.comfort.name": "舒适与维护",
+  "starter.comfort.desc": "让主机保持凉爽、整洁，并免受更新提示打扰。",
+  "starter.developer.name": "开发者",
+  "starter.developer.desc": "用于编写自己 payload 的日志、Shell 和调试器。"
 }

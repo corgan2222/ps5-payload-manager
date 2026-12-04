@@ -365,5 +365,11 @@
   "starter.files.desc": "أرسل الألعاب والحزم من الحاسوب وأدر الملفات من المتصفح.",
   "starter.gta.desc": "تعديلات وتوليد إطارات للعبة GTA VI (PPSA38500).",
   "starter.make_group": "إنشاء مجموعة تحميل تلقائي",
-  "starter.group_ready": "مجموعة التحميل التلقائي \"{{name}}\" جاهزة"
+  "starter.group_ready": "مجموعة التحميل التلقائي \"{{name}}\" جاهزة",
+  "starter.saves.name": "النسخ الاحتياطي والحفظ",
+  "starter.saves.desc": "انقل ملفات الحفظ ونسخ الألعاب والملفات من الجهاز.",
+  "starter.comfort.name": "الراحة والصيانة",
+  "starter.comfort.desc": "أبقِ الجهاز باردًا ومرتبًا وخاليًا من تنبيهات التحديث.",
+  "starter.developer.name": "المطوّر",
+  "starter.developer.desc": "سجلات وصدفة ومصحح أخطاء لكتابة حمولاتك الخاصة."
 }
