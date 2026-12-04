@@ -290,5 +290,6 @@
   "payload_detail.archived": "Archived",
   "app.dashboard.newer_in_catalog": "Newer: {{version}}",
   "storage_hub.install_from_repo": "Install from repo",
-  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates."
+  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.",
+  "storage_hub.usb_already_installed": "Installed: {{version}} ({{source}})"
 }

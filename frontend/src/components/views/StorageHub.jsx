@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect, useRef, useCallback } from 'react'
-import { CloudDownload, ArrowUpCircle, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
+import { CloudDownload, CheckCircle2, ArrowUpCircle, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
-import { cn, isPS5, isIOS, parsePayloadName } from '../../utils/helpers'
+import { cn, isPS5, isIOS, parsePayloadName, getBaseName } from '../../utils/helpers'
 import { getPayloadStatus, resolveSourceDisplayName, isRepositoryPayloadVisible, pinUpdatesFirst } from '../../utils/payloadStatus'
 import { slug, compareVersions } from '../../utils/versions'
 import { formatSyncTime } from '../../utils/syncTime'
@@ -812,7 +812,10 @@ const StorageHub = ({
                 const match = findRepoEntryByBaseName(path)
                 // Offer the repository copy when it is the same version or newer and not installed yet.
                 const fileVersion = parsePayloadName(path).version
-                const offerRepo = match && !items.some((item) => item.id === match.id) &&
+                // Already installed (from any source)? Then show that instead of offering it again.
+                const base = getBaseName(path)
+                const installed = items.find((item) => item.kind === 'repo' && getBaseName(item.filename) === base)
+                const offerRepo = match && !installed &&
                   (!fileVersion || !match.version || compareVersions(match.version, fileVersion) >= 0)
                 return (
                   <div
@@ -835,6 +838,17 @@ const StorageHub = ({
                       </div>
                     </div>
                     <div className="flex flex-col items-stretch gap-2 shrink-0">
+                      {installed && (
+                        <div className="flex items-center gap-2 text-xs md:text-sm text-emerald-400 font-bold max-w-[16rem]">
+                          <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 shrink-0" />
+                          <span className="break-words">
+                            {t("storage_hub.usb_already_installed", "Installed: {{version}} ({{source}})", {
+                              version: installed.version || '?',
+                              source: installed.source_name || resolveSourceDisplayName(installed, sources),
+                            })}
+                          </span>
+                        </div>
+                      )}
                       {offerRepo && (
                         <button
                           onClick={() => onInstall(match, match.source_id, match.source_url)}
