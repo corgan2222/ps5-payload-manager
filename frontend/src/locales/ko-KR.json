@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "관리",
   "app.nav.auto_mobile": "자동실행",
   "app.nav.processes_mobile": "프로세스",
-  "app.dashboard.favorites": "Favorites",
-  "app.dashboard.others": "Others",
   "app.dashboard.editFavorites": "Edit Favorites",
   "app.dashboard.removePayload": "페이로드 제거",
   "app.dashboard.title_1": "페이로드",
@@ -297,5 +295,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

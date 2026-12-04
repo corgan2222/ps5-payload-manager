@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "Letöltés",
   "app.nav.auto_mobile": "Auto",
   "app.nav.processes_mobile": "Folyamatok",
-  "app.dashboard.favorites": "Kedvencek",
-  "app.dashboard.others": "Egyéb",
   "app.dashboard.editFavorites": "Kedvencek szerkesztése",
   "app.dashboard.removePayload": "Payload eltávolítása",
   "app.dashboard.title_1": "Indítás",
@@ -299,5 +297,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

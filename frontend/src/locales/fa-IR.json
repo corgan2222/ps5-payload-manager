@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "مدیریت",
   "app.nav.auto_mobile": "خودکار",
   "app.nav.processes_mobile": "پردازش‌ها",
-  "app.dashboard.favorites": "مورد علاقه‌ها",
-  "app.dashboard.others": "سایر",
   "app.dashboard.editFavorites": "ویرایش مورد علاقه‌ها",
   "app.dashboard.removePayload": "حذف پیلود",
   "app.dashboard.title_1": "اجرا",
@@ -299,5 +297,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

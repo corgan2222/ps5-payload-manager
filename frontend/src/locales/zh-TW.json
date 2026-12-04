@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "取得",
   "app.nav.auto_mobile": "自動",
   "app.nav.processes_mobile": "處理程序",
-  "app.dashboard.favorites": "收藏",
-  "app.dashboard.others": "其他",
   "app.dashboard.editFavorites": "編輯收藏",
   "app.dashboard.removePayload": "移除 Payload",
   "app.dashboard.title_1": "啟動",
@@ -297,5 +295,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

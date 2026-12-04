@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "Verwalten",
   "app.nav.auto_mobile": "Auto",
   "app.nav.processes_mobile": "Prozesse",
-  "app.dashboard.favorites": "Favoriten",
-  "app.dashboard.others": "Weitere",
   "app.dashboard.editFavorites": "Favoriten bearbeiten",
   "app.dashboard.removePayload": "Payload entfernen",
   "app.dashboard.title_1": "Starte",
@@ -299,5 +297,8 @@
   "app.dashboard.stop": "Beenden",
   "app.dashboard.stop_confirm": "{{name}} beenden? Diese Prozesse werden beendet: {{processes}}",
   "app.dashboard.stopped": "{{name}} beendet",
-  "app.dashboard.open_repo": "Repository öffnen"
+  "app.dashboard.open_repo": "Repository öffnen",
+  "app.dashboard.installed": "Installiert",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installiert: {{version}}"
 }
