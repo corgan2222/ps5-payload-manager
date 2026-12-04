@@ -42,6 +42,16 @@ export function normalizeUrl(url) {
   return url.trim().replace(/\/+$/, '');
 }
 
+// Repository page of a catalog entry (explicit field, else the release URL without /releases).
+export function getRepoUrl(p) {
+  if (!p) return null;
+  if (p.repository) return p.repository;
+  if (p.repo_url) return p.repo_url;
+  if (p.source) return p.source.replace(/\/releases(\/.*)?$/, '');
+  if (p.source_direct) return p.source_direct.replace(/\/releases(\/.*)?$/, '');
+  return null;
+}
+
 export function isGitHubUrl(url) {
   if (!url || typeof url !== 'string') return false;
   return /^https?:\/\/(?:www\.)?github\.com(\/|$)/i.test(url);
