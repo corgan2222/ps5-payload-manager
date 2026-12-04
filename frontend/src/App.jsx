@@ -1017,6 +1017,8 @@ function App() {
                   isRunning={Boolean(run)}
                   port={run?.port || 0}
                   installedVersion={installedCopy?.version || null}
+                  repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}
+                  onOpenRepo={setExternalLinkUrl}
                   onMenu={isFavoriteEditMode || isManageMode ? undefined : openMenu}
                   displayName={displayName}
                   isFavorite={isFavorite}
