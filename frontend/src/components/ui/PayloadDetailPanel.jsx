@@ -12,10 +12,10 @@ import {
   Globe,
 } from 'lucide-react';
 import { parseMarkdown } from '../../utils/markdown';
-import { isGitHubUrl } from '../../utils/payloadStatus';
+import { isGitHubUrl, getRepoUrl } from '../../utils/payloadStatus';
 import { useTranslation } from 'react-i18next';
 import PayloadIcon from './PayloadIcon';
-import Modal from './Modal';
+import ExternalLinkModal from './ExternalLinkModal';
 import ReleaseDetails from './ReleaseDetails';
 import RepoStats from './RepoStats';
 
@@ -28,19 +28,6 @@ const GithubIcon = ({ className = "w-4 h-4" }) => (
     />
   </svg>
 );
-
-const getRepoUrl = (p) => {
-  if (!p) return null;
-  if (p.repository) return p.repository;
-  if (p.repo_url) return p.repo_url;
-  if (p.source) {
-    return p.source.replace(/\/releases(\/.*)?$/, '');
-  }
-  if (p.source_direct) {
-    return p.source_direct.replace(/\/releases(\/.*)?$/, '');
-  }
-  return null;
-};
 
 const getReadmeUrls = (payload, srcUrl) => {
   const urls = [];
@@ -419,45 +406,7 @@ const PayloadDetailPanel = ({
         )}
       </div>
 
-      {/* External Link Confirmation Modal */}
-      <Modal
-        show={Boolean(linkModalUrl)}
-        title={t("payload_detail.external_link_title", "Open External Link")}
-        onClose={() => setLinkModalUrl(null)}
-        footer={
-          <div className="flex flex-col sm:flex-row w-full gap-3">
-            <button
-              type="button"
-              onClick={() => setLinkModalUrl(null)}
-              className="flex-1 py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold uppercase text-sm transition-all"
-            >
-              {t("app.buttons.cancel", "Cancel")}
-            </button>
-            <a
-              href={linkModalUrl || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => {
-                setTimeout(() => {
-                  setLinkModalUrl(null);
-                }, 100);
-              }}
-              className="flex-1 inline-flex items-center justify-center py-3 px-4 rounded-xl bg-ps-blue hover:bg-ps-blue/80 text-white font-black uppercase text-sm transition-all shadow-lg"
-            >
-              {t("payload_detail.open_link", "Open Link")}
-            </a>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <p>
-            {t("payload_detail.external_link_confirm", "Are you sure you want to open this external link?")}
-          </p>
-          <div className="p-3 bg-black/40 rounded-xl border border-white/5 font-mono text-xs text-zinc-400 break-all select-all">
-            {linkModalUrl}
-          </div>
-        </div>
-      </Modal>
+      <ExternalLinkModal url={linkModalUrl} onClose={() => setLinkModalUrl(null)} />
     </div>
   );
 };

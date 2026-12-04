@@ -1,15 +1,21 @@
 import React from 'react';
 import { cn, cleanDisplayName, parsePayloadName } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ArrowUpCircle } from 'lucide-react';
+import { CheckCircle2, ArrowUpCircle, ExternalLink } from 'lucide-react';
+import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
 
-const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
+const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
   const { t } = useTranslation();
 
   const isUpdate = statusInfo ? statusInfo.isUpdate : Boolean(isUpdateProp);
   const isInstalled = statusInfo ? statusInfo.isInstalled : Boolean(isInstalledProp);
   const alsoInstalledFrom = statusInfo?.alsoInstalledFrom;
+  const repoUrl = onOpenRepo ? getRepoUrl(payload) : null;
+  const openRepo = (e) => {
+    e.stopPropagation();
+    onOpenRepo(repoUrl);
+  };
 
   return (
     <button
@@ -61,7 +67,20 @@ const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isI
           "flex flex-wrap items-center gap-x-3 gap-y-1 mt-2",
           isUpdate ? "pr-20 sm:pr-24" : isInstalled ? "pr-7 sm:pr-8" : ""
         )}>
-          {payload.author && (
+          {repoUrl ? (
+            // A span, not <a>: links cannot be nested in the card's <button>.
+            <span
+              role="link"
+              tabIndex={0}
+              title={repoUrl}
+              onClick={openRepo}
+              onKeyDown={(e) => { if (e.key === 'Enter') openRepo(e); }}
+              className="inline-flex items-center gap-1 min-w-0 text-[11px] text-zinc-500 font-medium hover:text-ps-blue hover:underline underline-offset-2 cursor-pointer"
+            >
+              <span className="truncate">{payload.author || repoUrl.replace(/^https?:\/\/(?:www\.)?github\.com\//i, '')}</span>
+              <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+            </span>
+          ) : payload.author && (
             <div className="text-[11px] text-zinc-500 font-medium truncate">
               {payload.author}
             </div>
