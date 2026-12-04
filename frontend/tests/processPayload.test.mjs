@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveProcessPayload, payloadPort, portHref, runningPayloads, norm } from '../src/utils/processPayload.js';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm } from '../src/utils/processPayload.js';
 
 const entries = [
   { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
@@ -47,4 +47,16 @@ test('running payloads group helper processes under the payload file that was la
   assert.deepEqual(running.get(norm('OnionHEN.elf')).pids, [1, 2]);
   assert.equal(running.get(norm('ftpsrv_v0.19.elf')).port, 2121);
   assert.equal(running.size, 2);
+});
+
+test('only one card per running payload: last launched, else installed before USB', () => {
+  const running = new Map([[norm('shadowmountplus.elf'), { pids: [7] }]]);
+  const items = [
+    { key: '/mnt/usb0/shadowmountplus.elf', path: '/mnt/usb0/shadowmountplus.elf', filename: 'shadowmountplus.elf', isUsb: true },
+    { key: 'repo/shadowmountplus@x', path: '/data/p/ShadowMountPlus_1.7beta12.elf', filename: 'ShadowMountPlus_1.7beta12.elf' },
+    { key: 'local/shadowmountplus', path: '/data/l/shadowmountplus.elf', filename: 'shadowmountplus.elf' },
+    { key: 'repo/ftpsrv@x', path: '/data/p/ftpsrv.elf', filename: 'ftpsrv.elf' },
+  ];
+  assert.deepEqual([...runningCards(items, running).keys()], ['repo/shadowmountplus@x']);
+  assert.deepEqual([...runningCards(items, running, ['repo/ftpsrv@x', '/mnt/usb0/shadowmountplus.elf']).keys()], ['/mnt/usb0/shadowmountplus.elf']);
 });

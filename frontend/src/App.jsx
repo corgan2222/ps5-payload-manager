@@ -34,7 +34,7 @@ import Toast from './components/ui/Toast'
 import Modal from './components/ui/Modal'
 import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
-import { runningPayloads, norm } from './utils/processPayload'
+import { runningPayloads, runningCards, norm } from './utils/processPayload'
 import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
@@ -963,7 +963,8 @@ function App() {
             // Catalog entry and running processes of a dashboard item (repo, local or USB).
             const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
               catalogByNorm.get(norm(d.filename)) || null
-            const runOf = (d) => running.get(norm(d.filename)) || null
+            const runCards = runningCards(dashboardItems, running, launchHistory)
+            const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
             const arrange = (list) => {
               const shown = dashCategory ? list.filter((d) => entryOf(d)?.category === dashCategory) : list
