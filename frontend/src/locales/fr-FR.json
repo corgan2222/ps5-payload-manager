@@ -353,12 +353,11 @@
   "starter.subtitle": "Vous ne savez pas quoi installer ? Commencez par l'un de ces ensembles.",
   "starter.install": "Installer les {{n}} manquants",
   "starter.complete": "Tout est installé",
-  "starter.essentials.name": "Essentiels",
-  "starter.essentials.desc": "Patchs du noyau, montage automatique des jeux et accès aux fichiers. Ne chargez qu'un seul kstuff à la fois.",
-  "starter.saves.name": "Sauvegardes",
-  "starter.saves.desc": "Récupérez vos sauvegardes, dumps de jeux et fichiers depuis la console.",
-  "starter.developer.name": "Développeur",
-  "starter.developer.desc": "Journaux, shell et débogueur pour écrire vos propres payloads.",
-  "starter.comfort.name": "Confort et entretien",
-  "starter.comfort.desc": "Gardez la console au frais, bien rangée et sans invites de mise à jour."
+  "starter.basis.name": "Base",
+  "starter.basis.desc": "Patchs du noyau, montage des jeux et les utilitaires que presque toutes les configurations utilisent. Ne chargez qu'un seul kstuff à la fois.",
+  "starter.files.name": "Fichiers",
+  "starter.files.desc": "Envoyez jeux et paquets depuis un PC et gérez les fichiers dans le navigateur.",
+  "starter.gta.desc": "Patchs et génération d'images pour GTA VI (PPSA38500).",
+  "starter.make_group": "Créer un groupe d'autoload",
+  "starter.group_ready": "Le groupe d'autoload « {{name}} » est prêt"
 }

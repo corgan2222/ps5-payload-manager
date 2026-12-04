@@ -28,13 +28,19 @@ test('firmware range and support', () => {
   assert.equal(fwSupported({ fw_max: 760 }, ''), null);
 });
 
-test('starter packs pick installed or firmware-compatible alternatives', async () => {
-  const { resolvePack } = await import('../src/utils/starterPacks.js');
-  const catalog = { old: { id: 'old', fw_max: 760 }, cur: { id: 'cur' }, ftp: { id: 'ftp' } };
-  const pack = resolvePack({ key: 'x', ids: [['old', 'cur'], 'ftp', 'gone'] }, (id) => catalog[id] || null,
-    [{ kind: 'repo', id: 'ftp' }], '10.01');
-  assert.deepEqual(pack.list.map((x) => [x.entry.id, x.installed]), [['cur', false], ['ftp', true]]);
+test('starter packs: alternatives, installed copies of any kind, autoload group', async () => {
+  const { resolvePack, withPackGroup } = await import('../src/utils/starterPacks.js');
+  const catalog = { old: { id: 'old', filename: 'old.elf', fw_max: 760 }, cur: { id: 'cur', filename: 'cur.elf' },
+    ftp: { id: 'ftp', filename: 'ftp_v1.elf' }, vi: { id: 'vi', filename: 'vi-patch.elf' } };
+  const find = (id) => catalog[id] || null;
+  const items = [{ kind: 'repo', id: 'ftp', slot: 'repo/ftp@1', filename: 'ftp_v1.elf' }, { kind: 'local', slot: 'local/vi-patch', filename: 'vi-patch.elf' }];
+  const pack = resolvePack({ key: 'x', ids: [['old', 'cur'], 'ftp', 'vi', 'gone'] }, find, items, '10.01');
+  assert.deepEqual(pack.list.map((x) => [x.entry.id, x.slot]), [['cur', null], ['ftp', 'repo/ftp@1'], ['vi', 'local/vi-patch']]);
   assert.deepEqual(pack.missing.map((e) => e.id), ['cur']);
   // the installed alternative wins even when another one is listed first
-  assert.equal(resolvePack({ ids: [['cur', 'old']] }, (id) => catalog[id], [{ kind: 'repo', id: 'old' }], '5.00').list[0].entry.id, 'old');
+  assert.equal(resolvePack({ ids: [['cur', 'old']] }, find, [{ kind: 'repo', id: 'old', slot: 's', filename: 'old.elf' }], '5.00').list[0].entry.id, 'old');
+  // new group never loads at startup; an existing one keeps its setting and order
+  assert.deepEqual(withPackGroup([], 'GTA VI', ['a', 'b']), [{ name: 'GTA VI', autostart: false, entries: ['a', 'b'] }]);
+  assert.deepEqual(withPackGroup([{ name: 'GTA VI', autostart: true, entries: ['b', '!2000'] }], 'GTA VI', ['a', 'b']),
+    [{ name: 'GTA VI', autostart: true, entries: ['b', '!2000', 'a'] }]);
 });

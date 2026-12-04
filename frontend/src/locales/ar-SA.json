@@ -359,12 +359,11 @@
   "starter.subtitle": "لست متأكدًا مما تثبّته؟ ابدأ بإحدى هذه المجموعات.",
   "starter.install": "تثبيت {{n}} ناقصة",
   "starter.complete": "تم تثبيت الكل",
-  "starter.essentials.name": "الأساسيات",
-  "starter.essentials.desc": "ترقيعات النواة وتحميل الألعاب تلقائيًا والوصول إلى الملفات. حمّل kstuff واحدًا فقط في كل مرة.",
-  "starter.saves.name": "النسخ الاحتياطي والحفظ",
-  "starter.saves.desc": "انقل ملفات الحفظ ونسخ الألعاب والملفات من الجهاز.",
-  "starter.developer.name": "المطوّر",
-  "starter.developer.desc": "سجلات وصدفة ومصحح أخطاء لكتابة حمولاتك الخاصة.",
-  "starter.comfort.name": "الراحة والصيانة",
-  "starter.comfort.desc": "أبقِ الجهاز باردًا ومرتبًا وخاليًا من تنبيهات التحديث."
+  "starter.basis.name": "الأساس",
+  "starter.basis.desc": "ترقيعات النواة وتحميل الألعاب والأدوات المساعدة التي تعمل في معظم الإعدادات. حمّل kstuff واحدًا فقط في كل مرة.",
+  "starter.files.name": "الملفات",
+  "starter.files.desc": "أرسل الألعاب والحزم من الحاسوب وأدر الملفات من المتصفح.",
+  "starter.gta.desc": "تعديلات وتوليد إطارات للعبة GTA VI (PPSA38500).",
+  "starter.make_group": "إنشاء مجموعة تحميل تلقائي",
+  "starter.group_ready": "مجموعة التحميل التلقائي \"{{name}}\" جاهزة"
 }

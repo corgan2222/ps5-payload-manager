@@ -37,6 +37,8 @@ import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
 import CleanupModal from './components/ui/CleanupModal'
 import { cleanupCandidates } from './utils/cleanup'
+import { resolvePack, withPackGroup } from './utils/starterPacks'
+import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
 import { runningPayloads, runningCards, norm } from './utils/processPayload'
 import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
@@ -627,6 +629,17 @@ function App() {
     setCleanupOpen(false)
     // One after another: the backend installs the repository copy, moves autoload and favorites over, then drops the local slot.
     for (const c of chosen) await performInstall(c.entry, c.entry.source_id, c.entry.source_url, { mode: 'replace', replaceSlot: c.local.slot })
+  }
+
+  // Starter pack: install what is missing, then collect the pack in an autoload group
+  // of its name. A new group is never loaded at startup; that stays the user's choice.
+  const installPack = async (pack, name) => {
+    for (const entry of pack.missing) await performInstall(entry, entry.source_id, entry.source_url)
+    const [list, current] = await Promise.all([api('/list_payloads'), api('/get_config')])
+    const slots = resolvePack(pack, findRepoEntryById, list?.items || [], selfUpdate?.firmware).list.map((x) => x.slot).filter(Boolean)
+    if (!slots.length || !current) return
+    await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots)) })
+    addToast(t("starter.group_ready", "Autoload group \"{{name}}\" is ready", { name }))
   }
 
   // Load a group by hand: its entries one after another, honouring "!<ms>" delays.
@@ -1256,6 +1269,7 @@ function App() {
               payloads={visiblePayloads}
               payloadMeta={payloadMeta}
               onInstall={handleInstall}
+              onInstallPack={installPack}
               onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}

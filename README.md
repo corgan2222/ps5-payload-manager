@@ -24,7 +24,7 @@ Everything for GTA VI in one place. The category is named after the game's title
 <p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
 
 ### Starter packs
-Not sure what to install? Get Payloads suggests four curated sets (Essentials, Backup & saves, Comfort & maintenance, Developer), shows what you already have and installs the rest with one button.
+Not sure what to install? Get Payloads suggests three curated sets (Basics, Files, GTA VI), shows what you already have and installs the rest with one button. Each set also becomes an autoload group of its name, so you can load it by hand with "Load now"; it is not loaded at startup unless you turn that on.
 
 <p align="center"><img src="./screenshots/starter-packs.png" width="800" /></p>
 

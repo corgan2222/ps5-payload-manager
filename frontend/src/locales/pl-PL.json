@@ -355,12 +355,11 @@
   "starter.subtitle": "Nie wiesz, co zainstalować? Zacznij od jednego z tych zestawów.",
   "starter.install": "Zainstaluj {{n}} brakujących",
   "starter.complete": "Wszystko zainstalowane",
-  "starter.essentials.name": "Podstawy",
-  "starter.essentials.desc": "Łatki jądra, automatyczne montowanie gier i dostęp do plików. Ładuj tylko jeden kstuff naraz.",
-  "starter.saves.name": "Kopie i zapisy",
-  "starter.saves.desc": "Pobierz z konsoli zapisy gier, zrzuty gier i pliki.",
-  "starter.developer.name": "Deweloper",
-  "starter.developer.desc": "Logi, powłoka i debugger do pisania własnych payloadów.",
-  "starter.comfort.name": "Wygoda i konserwacja",
-  "starter.comfort.desc": "Utrzymuj konsolę chłodną, uporządkowaną i bez monitów o aktualizację."
+  "starter.basis.name": "Podstawa",
+  "starter.basis.desc": "Łatki jądra, montowanie gier i pomocnicy używani w większości konfiguracji. Ładuj tylko jeden kstuff naraz.",
+  "starter.files.name": "Pliki",
+  "starter.files.desc": "Wysyłaj gry i paczki z PC i zarządzaj plikami w przeglądarce.",
+  "starter.gta.desc": "Łatki i generowanie klatek dla GTA VI (PPSA38500).",
+  "starter.make_group": "Utwórz grupę autoload",
+  "starter.group_ready": "Grupa autoload „{{name}}” jest gotowa"
 }

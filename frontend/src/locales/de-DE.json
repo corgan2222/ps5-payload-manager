@@ -351,12 +351,11 @@
   "starter.subtitle": "Unsicher, was du installieren sollst? Beginne mit einem dieser Sets.",
   "starter.install": "{{n}} fehlende installieren",
   "starter.complete": "Alles installiert",
-  "starter.essentials.name": "Grundausstattung",
-  "starter.essentials.desc": "Kernel-Patches, automatisches Einbinden von Spielen und Dateizugriff. Immer nur ein kstuff laden.",
-  "starter.saves.name": "Backup & Spielstände",
-  "starter.saves.desc": "Spielstände, Spiele-Dumps und Dateien von der Konsole holen.",
-  "starter.developer.name": "Entwickler",
-  "starter.developer.desc": "Logs, eine Shell und ein Debugger für eigene Payloads.",
-  "starter.comfort.name": "Komfort & Wartung",
-  "starter.comfort.desc": "Hält die Konsole kühl, aufgeräumt und frei von Update-Hinweisen."
+  "starter.basis.name": "Basis",
+  "starter.basis.desc": "Kernel-Patches, Spiele einbinden und die Helfer, die fast jedes Setup nutzt. Immer nur ein kstuff laden.",
+  "starter.files.name": "Dateien",
+  "starter.files.desc": "Spiele und Pakete vom PC senden und Dateien im Browser verwalten.",
+  "starter.gta.desc": "Patches und Frame Generation für GTA VI (PPSA38500).",
+  "starter.make_group": "Autoload-Gruppe anlegen",
+  "starter.group_ready": "Autoload-Gruppe „{{name}}“ ist angelegt"
 }

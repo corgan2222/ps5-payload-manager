@@ -351,12 +351,11 @@
   "starter.subtitle": "Nem tudod, mit telepíts? Kezdd valamelyik készlettel.",
   "starter.install": "{{n}} hiányzó telepítése",
   "starter.complete": "Minden telepítve",
-  "starter.essentials.name": "Alapcsomag",
-  "starter.essentials.desc": "Kernelpatchek, játékok automatikus csatolása és fájlhozzáférés. Egyszerre csak egy kstuffot tölts be.",
-  "starter.saves.name": "Mentés és biztonsági másolat",
-  "starter.saves.desc": "Játékmentések, játékdumpok és fájlok lementése a konzolról.",
-  "starter.developer.name": "Fejlesztő",
-  "starter.developer.desc": "Naplók, shell és hibakereső saját payloadok írásához.",
-  "starter.comfort.name": "Kényelem és karbantartás",
-  "starter.comfort.desc": "Tartsd a konzolt hűvösen, rendben és frissítési felszólítások nélkül."
+  "starter.basis.name": "Alap",
+  "starter.basis.desc": "Kernelpatchek, játékok csatolása és a legtöbb összeállításban futó segédek. Egyszerre csak egy kstuffot tölts be.",
+  "starter.files.name": "Fájlok",
+  "starter.files.desc": "Játékok és csomagok küldése PC-ről, fájlkezelés a böngészőben.",
+  "starter.gta.desc": "Javítások és képkockagenerálás a GTA VI-hoz (PPSA38500).",
+  "starter.make_group": "Autoload-csoport létrehozása",
+  "starter.group_ready": "A(z) „{{name}}” autoload-csoport elkészült"
 }

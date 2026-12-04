@@ -351,12 +351,11 @@
   "starter.subtitle": "Weet je niet wat je moet installeren? Begin met een van deze sets.",
   "starter.install": "{{n}} ontbrekende installeren",
   "starter.complete": "Alles geïnstalleerd",
-  "starter.essentials.name": "Basisuitrusting",
-  "starter.essentials.desc": "Kernelpatches, automatisch koppelen van games en bestandstoegang. Laad maar één kstuff tegelijk.",
-  "starter.saves.name": "Back-up & saves",
-  "starter.saves.desc": "Haal savegames, gamedumps en bestanden van de console.",
-  "starter.developer.name": "Ontwikkelaar",
-  "starter.developer.desc": "Logs, een shell en een debugger om eigen payloads te schrijven.",
-  "starter.comfort.name": "Comfort & onderhoud",
-  "starter.comfort.desc": "Houd de console koel, opgeruimd en vrij van updatemeldingen."
+  "starter.basis.name": "Basis",
+  "starter.basis.desc": "Kernelpatches, games koppelen en de hulpjes die bijna elke setup draait. Laad maar één kstuff tegelijk.",
+  "starter.files.name": "Bestanden",
+  "starter.files.desc": "Stuur games en pakketten vanaf een pc en beheer bestanden in de browser.",
+  "starter.gta.desc": "Patches en framegeneratie voor GTA VI (PPSA38500).",
+  "starter.make_group": "Autoload-groep aanmaken",
+  "starter.group_ready": "Autoload-groep \"{{name}}\" staat klaar"
 }

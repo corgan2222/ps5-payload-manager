@@ -349,12 +349,11 @@
   "starter.subtitle": "ไม่แน่ใจว่าจะติดตั้งอะไร? เริ่มจากชุดใดชุดหนึ่งเหล่านี้",
   "starter.install": "ติดตั้งที่ขาดอีก {{n}} รายการ",
   "starter.complete": "ติดตั้งครบแล้ว",
-  "starter.essentials.name": "สิ่งจำเป็น",
-  "starter.essentials.desc": "แพตช์เคอร์เนล เมานต์เกมอัตโนมัติ และเข้าถึงไฟล์ โหลด kstuff ครั้งละตัวเดียวเท่านั้น",
-  "starter.saves.name": "สำรองข้อมูลและเซฟ",
-  "starter.saves.desc": "ดึงเซฟเกม ดัมป์เกม และไฟล์ออกจากเครื่อง",
-  "starter.developer.name": "นักพัฒนา",
-  "starter.developer.desc": "ล็อก เชลล์ และดีบักเกอร์สำหรับเขียนเพย์โหลดของคุณเอง",
-  "starter.comfort.name": "ความสะดวกและการดูแล",
-  "starter.comfort.desc": "ทำให้เครื่องเย็น เป็นระเบียบ และไม่มีการแจ้งเตือนอัปเดต"
+  "starter.basis.name": "พื้นฐาน",
+  "starter.basis.desc": "แพตช์เคอร์เนล การเมานต์เกม และตัวช่วยที่แทบทุกชุดติดตั้งใช้ โหลด kstuff ครั้งละตัวเดียวเท่านั้น",
+  "starter.files.name": "ไฟล์",
+  "starter.files.desc": "ส่งเกมและแพ็กเกจจากพีซี และจัดการไฟล์ในเบราว์เซอร์",
+  "starter.gta.desc": "แพตช์และการสร้างเฟรมสำหรับ GTA VI (PPSA38500)",
+  "starter.make_group": "สร้างกลุ่มโหลดอัตโนมัติ",
+  "starter.group_ready": "กลุ่มโหลดอัตโนมัติ \"{{name}}\" พร้อมแล้ว"
 }

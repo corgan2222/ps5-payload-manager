@@ -9,6 +9,7 @@ import { formatSyncTime } from '../../utils/syncTime'
 import PayloadName from '../ui/PayloadName'
 import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
+import { parseGroups } from '../../utils/autoloadGroups'
 import StarterPacks from '../ui/StarterPacks'
 import PayloadCard from '../ui/PayloadCard'
 import PayloadIcon from '../ui/PayloadIcon'
@@ -20,6 +21,7 @@ const StorageHub = ({
   self = null,
   payloads = [],
   onInstall,
+  onInstallPack,
   onDelete,
   onUpload,
   onImportFromUsb,
@@ -601,7 +603,8 @@ const StorageHub = ({
                 findEntry={findRepoEntryById}
                 items={items}
                 firmware={self?.firmware}
-                onInstall={onInstall}
+                groupNames={parseGroups(config?.AUTOLOAD_GROUPS).map((g) => g.name)}
+                onInstallPack={onInstallPack}
                 onSelect={(entry) => {
                   // Open the details of the catalog card this entry belongs to.
                   const src = enrichedSources.find((x) => x.id === entry.source_id)

@@ -349,12 +349,11 @@
   "starter.subtitle": "무엇을 설치할지 모르겠다면 이 세트 중 하나로 시작하세요.",
   "starter.install": "누락된 {{n}}개 설치",
   "starter.complete": "모두 설치됨",
-  "starter.essentials.name": "필수 구성",
-  "starter.essentials.desc": "커널 패치, 게임 자동 마운트, 파일 접근. kstuff는 한 번에 하나만 로드하세요.",
-  "starter.saves.name": "백업 및 세이브",
-  "starter.saves.desc": "세이브 데이터, 게임 덤프, 파일을 콘솔에서 가져옵니다.",
-  "starter.developer.name": "개발자",
-  "starter.developer.desc": "직접 페이로드를 만들기 위한 로그, 셸, 디버거.",
-  "starter.comfort.name": "편의 및 관리",
-  "starter.comfort.desc": "콘솔을 시원하고 깔끔하게, 업데이트 알림 없이 유지합니다."
+  "starter.basis.name": "기본",
+  "starter.basis.desc": "커널 패치, 게임 마운트, 대부분의 구성에서 쓰는 보조 도구. kstuff는 한 번에 하나만 로드하세요.",
+  "starter.files.name": "파일",
+  "starter.files.desc": "PC에서 게임과 패키지를 보내고 브라우저에서 파일을 관리합니다.",
+  "starter.gta.desc": "GTA VI(PPSA38500)용 패치와 프레임 생성.",
+  "starter.make_group": "자동 로드 그룹 만들기",
+  "starter.group_ready": "자동 로드 그룹 \"{{name}}\"이(가) 준비되었습니다"
 }

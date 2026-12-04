@@ -351,12 +351,11 @@
   "starter.subtitle": "Ne kuracağınızdan emin değil misiniz? Bu setlerden biriyle başlayın.",
   "starter.install": "Eksik {{n}} tanesini kur",
   "starter.complete": "Hepsi kurulu",
-  "starter.essentials.name": "Temel paket",
-  "starter.essentials.desc": "Çekirdek yamaları, oyunların otomatik bağlanması ve dosya erişimi. Aynı anda yalnızca bir kstuff yükleyin.",
-  "starter.saves.name": "Yedek ve kayıtlar",
-  "starter.saves.desc": "Oyun kayıtlarını, oyun dökümlerini ve dosyaları konsoldan alın.",
-  "starter.developer.name": "Geliştirici",
-  "starter.developer.desc": "Kendi payloadlarınızı yazmak için günlükler, kabuk ve hata ayıklayıcı.",
-  "starter.comfort.name": "Konfor ve bakım",
-  "starter.comfort.desc": "Konsolu serin, düzenli ve güncelleme uyarılarından uzak tutun."
+  "starter.basis.name": "Temel",
+  "starter.basis.desc": "Çekirdek yamaları, oyun bağlama ve çoğu kurulumun çalıştırdığı yardımcılar. Aynı anda yalnızca bir kstuff yükleyin.",
+  "starter.files.name": "Dosyalar",
+  "starter.files.desc": "PC'den oyun ve paket gönderin, dosyaları tarayıcıda yönetin.",
+  "starter.gta.desc": "GTA VI (PPSA38500) için yamalar ve kare üretimi.",
+  "starter.make_group": "Otomatik yükleme grubu oluştur",
+  "starter.group_ready": "\"{{name}}\" otomatik yükleme grubu hazır"
 }
