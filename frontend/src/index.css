@@ -164,6 +164,14 @@ body {
   outline: none;
 }
 
+/* Running payloads: .glass-card sets its own border after the utilities, so this needs a real rule. */
+.glass-card.is-running {
+  border-color: rgba(52, 211, 153, 0.45);
+}
+.glass-card.is-running:hover, .glass-card.is-running:focus {
+  border-color: rgb(52, 211, 153);
+}
+
 /* Sidebar Item Focus */
 button:focus {
   outline: none;
