@@ -126,6 +126,7 @@ function App() {
   const [dashCategory, setDashCategory] = useState('')
   const [cardMenu, setCardMenu] = useState(null)
   const [appVersion, setAppVersion] = useState('')
+  const [runningPrompt, setRunningPrompt] = useState(null)
   const [toasts, setToasts] = useState([])
   const [loadingPayloads, setLoadingPayloads] = useState(true)
   const [downloadModal, setDownloadModal] = useState({ show: false, name: '', progress: 0 })
@@ -796,6 +797,29 @@ function App() {
       </Modal>
 
       <Modal
+        show={Boolean(runningPrompt)}
+        title={t("app.dashboard.running_prompt_title", "Already running")}
+        onClose={() => setRunningPrompt(null)}
+        footer={
+          <div className="flex flex-col sm:flex-row w-full gap-3">
+            <button type="button" onClick={() => setRunningPrompt(null)} className="flex-1 py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold uppercase text-sm transition-all">
+              {t("app.buttons.cancel", "Cancel")}
+            </button>
+            <button type="button" onClick={() => { const prompt = runningPrompt; setRunningPrompt(null); prompt.onStart() }} className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black uppercase text-sm transition-all">
+              {t("app.dashboard.start_again", "Start again")}
+            </button>
+            {runningPrompt?.onStop && (
+              <button type="button" onClick={() => { const prompt = runningPrompt; setRunningPrompt(null); prompt.onStop() }} className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black uppercase text-sm transition-all">
+                {t("app.dashboard.stop", "Stop")}
+              </button>
+            )}
+          </div>
+        }
+      >
+        {runningPrompt && t("app.dashboard.running_prompt_message", "{{name}} is already running ({{processes}}). Starting it a second time can cause problems, up to a console crash.", { name: runningPrompt.name, processes: runningPrompt.processes })}
+      </Modal>
+
+      <Modal
         show={uploadConflictModal.show}
         title={t("app.modals.overwrite.title", "Upload Payload")}
         onClose={() => setUploadConflictModal({ show: false, file: null, folderName: '' })}
@@ -943,14 +967,15 @@ function App() {
             const ordered = arrange([...activeFavoriteItems, ...unfavorited])
             const installedItems = ordered.filter((d) => !d.isUsb)
             const usbItems = ordered.filter((d) => d.isUsb)
+            const killPayload = async (name, run) => {
+              for (const pid of run.pids) await mutationFetch(`/process_kill?pid=${pid}`).catch(() => { })
+              addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
+              setTimeout(refreshProcesses, 1000)
+            }
             const stopPayload = (name, run) => showConfirm(
               t("app.dashboard.stop", "Stop"),
               t("app.dashboard.stop_confirm", "Stop {{name}}? These processes will be ended: {{processes}}", { name, processes: run.names.join(', ') }),
-              async () => {
-                for (const pid of run.pids) await mutationFetch(`/process_kill?pid=${pid}`).catch(() => { })
-                addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
-                setTimeout(refreshProcesses, 1000)
-              })
+              () => killPayload(name, run))
             
             // Extract translations to variables for i18next-parser compatibility
             const txtInstalled = t("app.dashboard.installed", "Installed")
@@ -1039,6 +1064,11 @@ function App() {
                       return
                     }
                     if (isFavoriteEditMode) toggleFavorite(itemObj.key)
+                    // Already running: starting it again can crash the console, so ask what to do.
+                    else if (run) setRunningPrompt({
+                      name: displayName, processes: run.names.join(', '), onStart: start,
+                      onStop: stoppable ? () => killPayload(displayName, run) : null,
+                    })
                     else loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || slotOrKey), {
                       name: displayName, path: pathProp, version, icon,
                       sourceName,
