@@ -73,8 +73,9 @@ const PayloadButton = ({
       onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY) } : undefined}
       className={cn(
         "group glass-card rounded-ps-xl flex flex-col h-full border transition-all text-left relative",
-        isRunning && !isManageMode && "border-emerald-500/40",
-        isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10" : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
+        isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10"
+          : isRunning ? "border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-500/5"
+          : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
         isManageMode && isUsb && "opacity-50 grayscale cursor-not-allowed"
       )}
     >
@@ -136,10 +137,14 @@ const PayloadButton = ({
       {/* Action row: start or stop, the payload's port, its repository */}
       {actions && (
         <div className="relative z-10 mt-auto flex border-t border-white/5 text-xs font-bold">
+          {isRunning && (
+            <span className="flex-none w-9 flex items-center justify-center border-r border-white/5" title={t("app.dashboard.running", "Running")}>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            </span>
+          )}
           {isRunning ? (
-            <button type="button" onClick={onStop || undefined} disabled={!onStop} className={cn(action, startStop, "text-red-400 disabled:opacity-40")}
+            <button type="button" onClick={onStop || undefined} disabled={!onStop} className={cn(action, "flex-none w-12 text-red-400 disabled:opacity-40")}
               title={t("app.dashboard.stop", "Stop")} aria-label={t("app.dashboard.stop", "Stop")}>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title={t("app.dashboard.running", "Running")} />
               <Square className="w-4 h-4 shrink-0" />
             </button>
           ) : (
