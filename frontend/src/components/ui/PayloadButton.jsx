@@ -1,9 +1,8 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
-import PayloadName from './PayloadName'
+import { Loader2, Globe, Usb, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
-import { cn, formatSourceTag } from '../../utils/helpers'
+import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
 
 const PayloadButton = ({
   path = '',
@@ -69,9 +68,15 @@ const PayloadButton = ({
         <div className="flex flex-1 items-center gap-3.5 min-w-0 min-h-[44px] pr-2">
           {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-11 h-11 text-xl shrink-0" />}
           <div className="min-w-0 flex-1 flex flex-col justify-center">
-            <PayloadName path={safePath} version={version} hideVersion={true} displayName={displayName} className="text-white text-lg md:text-xl leading-snug" stacked={false} />
-            <div className="flex items-center gap-2 mt-0.5">
-              {version && <span className="text-[10px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded uppercase shrink-0 leading-none">{version}</span>}
+            <div className="flex items-center gap-2 text-white text-lg md:text-xl font-bold leading-snug break-words min-w-0">
+              {isUsb && <Usb className="w-5 h-5 text-ps-blue shrink-0" />}
+              <span className="min-w-0">{cleanDisplayName(displayName, version) || parsePayloadName(safePath).displayName}</span>
+            </div>
+            {!isUsb && iconName && (
+              <div className="text-[11px] text-zinc-500 font-mono break-all leading-tight mt-0.5" title={safePath}>{iconName}</div>
+            )}
+            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+              {version && <span className="text-[10px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded uppercase leading-none break-all">{version}</span>}
               {author && (
                 <div className="text-[10px] text-zinc-500 font-medium truncate leading-none">
                   {author}
