@@ -44,6 +44,8 @@ ICON_PNG_HEADER := include/assets_icon_png.h
 
 # Compiler Flags
 CFLAGS := -Os -Wall -ffunction-sections -fdata-sections $(INCLUDES)
+# PLDMGR-NG: built-in PS5-Repository-List source (see include/pldmgr.h)
+CFLAGS += -DPLDMGR_NG
 # make DEV=1: test build that runs next to an installed Payload Manager (see include/pldmgr.h)
 ifeq ($(DEV),1)
 CFLAGS += -DPLDMGR_DEV

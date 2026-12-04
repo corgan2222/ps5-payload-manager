@@ -64,6 +64,11 @@
 #define PAYLOADS_STORAGE_DIR PLDMGR_DATA_DIR "/payloads"
 #define REPOSITORY_SOURCE_URL                                                  \
   "https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json"
+/* PLDMGR-NG ships the PS5-Repository-List catalog as a second built-in source
+ * (make sets PLDMGR_NG; host tests build without it, i.e. like upstream). */
+#define NG_SOURCE_ID "pldmgr_ng"
+#define NG_SOURCE_NAME "PS5 Payloads (PLDMGR-NG)"
+#define NG_SOURCE_URL "https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json"
 #define LEGACY_REPOSITORY_SOURCE_URL                                           \
   "https://itsplk.github.io/ps5-payloads-mirror/payloads.json"
 #define REPOSITORY_REFRESH_INTERVAL_SEC 10800
