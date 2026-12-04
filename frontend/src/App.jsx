@@ -1117,8 +1117,8 @@ function App() {
           )}
 
           {view === 'autoload' && (
-            // One window high, as before; the groups below scroll into view.
-            <div className="h-full min-h-0 shrink-0 flex flex-col">
+            // Slightly less than a window high, so the groups heading below peeks in.
+            <div className="h-[calc(100%-5.5rem)] min-h-[24rem] shrink-0 flex flex-col">
             <AutoloadView
               items={items}
               payloads={visiblePayloads}
