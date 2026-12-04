@@ -365,5 +365,7 @@
   "starter.comfort.name": "Comodidad y mantenimiento",
   "starter.comfort.desc": "Mantén la consola fresca, ordenada y sin avisos de actualización.",
   "starter.developer.name": "Desarrollador",
-  "starter.developer.desc": "Registros, una shell y un depurador para escribir tus propios payloads."
+  "starter.developer.desc": "Registros, una shell y un depurador para escribir tus propios payloads.",
+  "cleanup.note": "Nada más cambia: tus payloads, ajustes y el orden del autoload se quedan como están.",
+  "cleanup.already": "Ya está instalado desde el repositorio. Solo se elimina tu copia adicional."
 }

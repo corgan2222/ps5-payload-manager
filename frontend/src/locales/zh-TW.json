@@ -361,5 +361,7 @@
   "starter.comfort.name": "舒適與維護",
   "starter.comfort.desc": "讓主機保持涼爽、整潔，且不受更新提示打擾。",
   "starter.developer.name": "開發者",
-  "starter.developer.desc": "用來撰寫自己 payload 的記錄、Shell 與除錯器。"
+  "starter.developer.desc": "用來撰寫自己 payload 的記錄、Shell 與除錯器。",
+  "cleanup.note": "其他一切不變：你的 payload、設定與自動載入順序維持原樣。",
+  "cleanup.already": "已從軟體庫安裝，只會移除你多餘的副本。"
 }

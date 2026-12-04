@@ -813,6 +813,7 @@ function App() {
         sourceName={(entry) => resolveSourceDisplayName({ source_url: entry.source_url, source_name: entry.source_name }, sources)}
         onClose={() => setCleanupOpen(false)}
         onReplace={runCleanup}
+        onDelete={(c) => handleDelete(c.local.slot, c.local.filename)}
       />
       <Modal
         show={confirmModal.show}

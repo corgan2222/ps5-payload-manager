@@ -367,5 +367,7 @@
   "starter.comfort.name": "Wygoda i konserwacja",
   "starter.comfort.desc": "Utrzymuj konsolę chłodną, uporządkowaną i bez monitów o aktualizację.",
   "starter.developer.name": "Deweloper",
-  "starter.developer.desc": "Logi, powłoka i debugger do pisania własnych payloadów."
+  "starter.developer.desc": "Logi, powłoka i debugger do pisania własnych payloadów.",
+  "cleanup.note": "Nic więcej się nie zmienia: twoje payloady, ustawienia i kolejność autoload pozostają bez zmian.",
+  "cleanup.already": "Już zainstalowano z repozytorium. Usuwana jest tylko twoja dodatkowa kopia."
 }

@@ -365,5 +365,7 @@
   "starter.comfort.name": "Conforto e manutenção",
   "starter.comfort.desc": "Mantenha o console frio, organizado e sem avisos de atualização.",
   "starter.developer.name": "Desenvolvedor",
-  "starter.developer.desc": "Logs, um shell e um depurador para escrever seus próprios payloads."
+  "starter.developer.desc": "Logs, um shell e um depurador para escrever seus próprios payloads.",
+  "cleanup.note": "Nada mais muda: seus payloads, configurações e a ordem do autoload ficam como estão.",
+  "cleanup.already": "Já instalado pelo repositório. Apenas a sua cópia extra é removida."
 }

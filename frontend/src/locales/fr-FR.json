@@ -365,5 +365,7 @@
   "starter.comfort.name": "Confort et entretien",
   "starter.comfort.desc": "Gardez la console au frais, bien rangée et sans invites de mise à jour.",
   "starter.developer.name": "Développeur",
-  "starter.developer.desc": "Journaux, shell et débogueur pour écrire vos propres payloads."
+  "starter.developer.desc": "Journaux, shell et débogueur pour écrire vos propres payloads.",
+  "cleanup.note": "Rien d'autre ne change : vos payloads, vos réglages et l'ordre de l'autoload restent tels quels.",
+  "cleanup.already": "Déjà installé depuis le dépôt. Seule votre copie supplémentaire est supprimée."
 }

@@ -363,5 +363,7 @@
   "starter.comfort.name": "Konfor ve bakım",
   "starter.comfort.desc": "Konsolu serin, düzenli ve güncelleme uyarılarından uzak tutun.",
   "starter.developer.name": "Geliştirici",
-  "starter.developer.desc": "Kendi payloadlarınızı yazmak için günlükler, kabuk ve hata ayıklayıcı."
+  "starter.developer.desc": "Kendi payloadlarınızı yazmak için günlükler, kabuk ve hata ayıklayıcı.",
+  "cleanup.note": "Başka hiçbir şey değişmez: payloadlarınız, ayarlarınız ve otomatik yükleme sırası olduğu gibi kalır.",
+  "cleanup.already": "Depodan zaten kurulu. Yalnızca fazladan kopyanız kaldırılır."
 }
