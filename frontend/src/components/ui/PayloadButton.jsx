@@ -1,7 +1,8 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, EllipsisVertical, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
+import { Loader2, Globe, EllipsisVertical, ExternalLink, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
+import GithubIcon from './GithubIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
 import { portHref } from '../../utils/processPayload'
 
@@ -20,6 +21,8 @@ const PayloadButton = ({
   port,
   installedVersion,
   updateHint,
+  repoUrl,
+  onOpenRepo,
   onMenu,
   displayName,
   isFavorite,
@@ -76,7 +79,7 @@ const PayloadButton = ({
         className="w-full flex-1 flex flex-col text-left relative z-10 rounded-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
       >
         {/* Icon, then title with one row of chips below it */}
-        <div className={cn("flex items-start gap-3.5 w-full p-4 pb-3", onMenu && "pr-11")}>
+        <div className="flex items-start gap-3.5 w-full p-4 pb-3">
           {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl shrink-0" />}
           <div className="min-w-0 flex-1">
             <div className="text-white text-lg font-bold leading-tight break-words line-clamp-2 min-h-[1.5rem]">
@@ -97,9 +100,11 @@ const PayloadButton = ({
                   tabIndex={0}
                   onClick={(e) => { e.stopPropagation(); window.open(href, '_blank', 'noopener') }}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); window.open(href, '_blank', 'noopener') } }}
-                  className={cn(chip, "text-ps-blue bg-ps-blue/15 hover:bg-ps-blue/25 cursor-pointer")}
+                  title={href}
+                  className={cn(chip, "text-ps-blue bg-ps-blue/15 hover:bg-ps-blue/25 cursor-pointer underline underline-offset-2")}
                 >
                   {t("active_processes.port", "Port")} {port}
+                  <ExternalLink className="w-3 h-3" />
                 </span>
               ) : (
                 <span className={cn(chip, "text-zinc-300 bg-white/10")}>{t("active_processes.port", "Port")} {port}</span>
@@ -140,7 +145,8 @@ const PayloadButton = ({
           </div>
         </div>
         {/* Footer: where the file lives (USB drive or internal storage) */}
-        <div className="mt-auto w-full flex items-center gap-2 px-4 py-2 border-t border-white/5 text-[11px] font-mono text-zinc-400" title={safePath}>
+        <div className={cn("mt-auto w-full flex items-center gap-2 pl-4 py-2 border-t border-white/5 text-[11px] font-mono text-zinc-400",
+          onMenu ? (repoUrl ? "pr-[4.75rem]" : "pr-11") : "pr-4")} title={safePath}>
           {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
           <span className="truncate">{isUsb ? safePath : iconName}</span>
         </div>
@@ -148,19 +154,30 @@ const PayloadButton = ({
       {isFavorite && !isEditMode && (
         <Star className="absolute -top-2 -left-2 z-20 w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow pointer-events-none" />
       )}
+      {onMenu && repoUrl && (
+        <button
+          type="button"
+          onClick={() => onOpenRepo(repoUrl)}
+          aria-label={t("app.dashboard.open_repo", "Open repository")}
+          title={repoUrl}
+          className="absolute bottom-1 right-10 z-20 w-7 h-7 flex items-center justify-center rounded-md text-zinc-400 hover:text-white focus:outline-none focus:text-ps-blue"
+        >
+          <GithubIcon className="w-4 h-4" />
+        </button>
+      )}
       {onMenu && (
         <button
           type="button"
           onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onMenu(r.left, r.bottom + 4) }}
           aria-label={t("app.dashboard.menu", "Actions")}
           title={t("app.dashboard.menu", "Actions")}
-          className="absolute top-3 right-3 z-20 w-7 h-7 flex items-center justify-center rounded-md border border-white/10 bg-ps-black/60 text-zinc-400 hover:text-white hover:border-ps-blue focus:outline-none focus:border-ps-blue"
+          className="absolute bottom-1 right-2 z-20 w-7 h-7 flex items-center justify-center rounded-md border border-white/10 bg-ps-black/60 text-zinc-400 hover:text-white hover:border-ps-blue focus:outline-none focus:border-ps-blue"
         >
           <EllipsisVertical className="w-4 h-4" />
         </button>
       )}
       {(isEditMode && isFavorite) && (
-        <div className="absolute bottom-10 right-3 flex items-center gap-2 z-20">
+        <div className="absolute top-3 right-3 flex items-center gap-2 z-20">
           <button
             onClick={(e) => { if (canMoveLeft) handleMove(e, -1); }}
             aria-label={t("app.dashboard.move_left", "Move Left")}
