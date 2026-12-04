@@ -42,7 +42,8 @@ const PayloadButton = ({
 
   const href = portHref(port, window.location.hostname)
   const chip = "inline-flex items-center gap-1 px-1.5 py-1 rounded text-[10px] font-bold leading-none"
-  const action = "flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 hover:bg-white/5 focus:outline-none focus:bg-ps-blue/20 transition-colors"
+  const action = "flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 cursor-pointer hover:bg-white/10 focus:outline-none focus:bg-ps-blue/20 transition-colors"
+  const startStop = "flex-none w-16 rounded-bl-ps-xl"
   // Not while removing payloads or editing favorites: there the whole card is the action.
   const actions = Boolean(onStart) && !isEditMode && !isManageMode
 
@@ -72,7 +73,7 @@ const PayloadButton = ({
       onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY) } : undefined}
       className={cn(
         "group glass-card rounded-ps-xl flex flex-col h-full border transition-all text-left relative",
-        isRunning && !isManageMode && "border-emerald-500/30",
+        isRunning && !isManageMode && "border-emerald-500/40",
         isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10" : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
         isManageMode && isUsb && "opacity-50 grayscale cursor-not-allowed"
       )}
@@ -84,7 +85,7 @@ const PayloadButton = ({
         className="w-full flex-1 text-left relative z-10 rounded-t-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
       >
         {/* Icon, title, one row of chips, then where the file lives */}
-        <div className="flex items-start gap-3.5 w-full p-4 pb-3">
+        <div className="flex items-start gap-3.5 w-full p-4 pb-2">
           {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl shrink-0" />}
           <div className="min-w-0 flex-1">
             <div className="text-white text-lg font-bold leading-tight break-words line-clamp-2">
@@ -92,12 +93,6 @@ const PayloadButton = ({
             </div>
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {version && <span className={cn(chip, "text-zinc-300 bg-white/10 uppercase break-all")}>{version}</span>}
-              {isRunning && (
-                <span className={cn(chip, "text-emerald-300 bg-emerald-500/15 uppercase")}>
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  {t("app.dashboard.running", "Running")}
-                </span>
-              )}
               {installedVersion && (
                 <span className={cn(chip, "text-emerald-300 bg-emerald-500/10")}>
                   {t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
@@ -116,10 +111,6 @@ const PayloadButton = ({
               )}
               {author && !repoUrl && <span className="text-[11px] text-zinc-500 font-medium truncate">{author}</span>}
             </div>
-            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-mono text-zinc-400" title={safePath}>
-              {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
-              <span className="truncate">{isUsb ? safePath : iconName}</span>
-            </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-center">
             {isEditMode && (
@@ -137,19 +128,24 @@ const PayloadButton = ({
             {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
           </div>
         </div>
+        <div className="flex items-center gap-1.5 px-4 pb-3 text-[11px] font-mono text-zinc-400" title={safePath}>
+          {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
+          <span className="truncate">{isUsb ? safePath : iconName}</span>
+        </div>
       </button>
       {/* Action row: start or stop, the payload's port, its repository */}
       {actions && (
         <div className="relative z-10 mt-auto flex border-t border-white/5 text-xs font-bold">
           {isRunning ? (
-            <button type="button" onClick={onStop || undefined} disabled={!onStop} className={cn(action, "text-red-400 rounded-bl-ps-xl disabled:opacity-40")}>
-              <Square className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{t("app.dashboard.stop", "Stop")}</span>
+            <button type="button" onClick={onStop || undefined} disabled={!onStop} className={cn(action, startStop, "text-red-400 disabled:opacity-40")}
+              title={t("app.dashboard.stop", "Stop")} aria-label={t("app.dashboard.stop", "Stop")}>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" title={t("app.dashboard.running", "Running")} />
+              <Square className="w-4 h-4 shrink-0" />
             </button>
           ) : (
-            <button type="button" onClick={onStart} disabled={isLoading} className={cn(action, "text-emerald-400 rounded-bl-ps-xl")}>
-              <Play className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{t("app.dashboard.start", "Start")}</span>
+            <button type="button" onClick={onStart} disabled={isLoading} className={cn(action, startStop, "text-emerald-400")}
+              title={t("app.dashboard.start", "Start")} aria-label={t("app.dashboard.start", "Start")}>
+              <Play className="w-4 h-4 shrink-0" />
             </button>
           )}
           {port > 0 && (href && isRunning ? (
@@ -164,7 +160,7 @@ const PayloadButton = ({
             </span>
           ))}
           {repoUrl && onOpenRepo && (
-            <button type="button" onClick={() => onOpenRepo(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl")}>
+            <button type="button" onClick={() => onOpenRepo(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl hover:text-white")}>
               <GithubIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\//i, '')}</span>
             </button>
