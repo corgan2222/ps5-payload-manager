@@ -92,6 +92,12 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
                         assert entries[2]['is_daemon'] is False and entries[3]['is_daemon'] is False, actual
                         assert entries[2]['title_id'] == 'PPSA01234' and entries[2]['title_name'] == 'Spiel "Q"', actual
                         assert entries[1]['title_id'] == '' and entries[1]['title_name'] == '', actual
+                        if scenario != 'nonpositive':
+                            e = entries[1]
+                            assert e['ppid'] == 7 and e['threads'] == 3 and e['cpu_ms'] == 2500, actual
+                            assert e['state'] == 'sleep' and e['wchan'] == 'accept' and 99 <= e['uptime'] <= 105, actual
+                            assert e['port'] == (8084 if e['name'] == 'pldmgr.elf' else 0) and e['listening'] is None, actual
+                        assert entries[2]['threads'] == 0 and entries[2]['port'] == 0, actual
                         assert entries[4]['name'] == 'a"\\\n.elf' and entries[4]['is_daemon'] is True, actual
             attempts = 3 if scenario == 'grow-always' else 2 if scenario == 'grow' else 1
             assert actual['queries'] == actual['lookup_queries'] == attempts, (scenario, actual)

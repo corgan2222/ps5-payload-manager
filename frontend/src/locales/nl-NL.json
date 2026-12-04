@@ -279,5 +279,17 @@
   "payload_detail.open_issues": "Open meldingen",
   "payload_detail.last_commit": "Laatste commit {{date}}",
   "payload_detail.license": "Licentie",
-  "payload_detail.archived": "Gearchiveerd"
+  "payload_detail.archived": "Gearchiveerd",
+  "active_processes.more_details": "Meer details",
+  "active_processes.installed_version": "Geïnstalleerd",
+  "active_processes.update_available": "Update beschikbaar: {{version}}",
+  "active_processes.payload_details": "Payloaddetails",
+  "active_processes.running_for": "Actief sinds",
+  "active_processes.cpu_time": "CPU-tijd",
+  "active_processes.threads": "Threads (draden)",
+  "active_processes.parent": "Gestart door",
+  "active_processes.state": "Status",
+  "active_processes.port": "Poort",
+  "active_processes.port_open": "bereikbaar",
+  "active_processes.port_closed": "niet bereikbaar"
 }

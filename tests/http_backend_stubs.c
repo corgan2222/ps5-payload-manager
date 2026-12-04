@@ -100,6 +100,7 @@ int payload_mgr_usb_move(const char *path, const char *mode, int keep, char *out
 }
 size_t payload_mgr_list_json(char *out, size_t size) { return json(out, size, "{\"items\":[]}"); }
 size_t process_list_json(char *out, size_t size) { return json(out, size, "{\"processes\":[]}"); }
+size_t process_list_json_ex(char *out, size_t size, int probe_ports) { (void)probe_ports; return process_list_json(out, size); }
 int process_kill(int pid) { test_mutation_calls++; return pid == 123 ? 0 : -1; }
 size_t history_mgr_to_json(char *out, size_t size) { return json(out, size, "{\"history\":[]}"); }
 size_t repository_list_json(char *out, size_t size, int refresh) {

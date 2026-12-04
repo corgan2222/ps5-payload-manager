@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatSourceTag, parsePayloadName, getBaseName, cleanDisplayName, isSystemPayload } from '../src/utils/helpers.js';
+import { formatDuration, formatSourceTag, parsePayloadName, getBaseName, cleanDisplayName, isSystemPayload } from '../src/utils/helpers.js';
 
 test('formatSourceTag formats and truncates long source names with trailing ellipsis', () => {
   assert.equal(formatSourceTag('Homebrew Repo'), 'Homebrew Repo');
@@ -120,4 +120,13 @@ test('repository visibility admits only the official self-update and retains sys
   }
   assert.equal(isRepositoryPayloadVisible({ id: 'tool', filename: 'payload-manager.elf' }, OFFICIAL_REPOSITORY_URL), false);
   assert.equal(isSystemPayload(payload.filename), true);
+});
+
+test('formatDuration keeps the two largest units', () => {
+  assert.equal(formatDuration(0), '0s');
+  assert.equal(formatDuration(59.9), '59s');
+  assert.equal(formatDuration(190), '3m 10s');
+  assert.equal(formatDuration(7380), '2h 03m');
+  assert.equal(formatDuration(100000), '1d 3h');
+  assert.equal(formatDuration(-5), '0s');
 });

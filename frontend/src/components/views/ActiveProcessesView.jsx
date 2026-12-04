@@ -3,7 +3,8 @@ import { apiFetch, mutationFetch } from '../../utils/mutationRequest'
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info, Trash2 } from 'lucide-react'
 import { useTranslation, Trans } from 'react-i18next'
-import { cn, getBaseName } from '../../utils/helpers'
+import { cn, getBaseName, formatDuration } from '../../utils/helpers'
+import { compareVersions } from '../../utils/versions'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadIcon from '../ui/PayloadIcon'
 
@@ -21,21 +22,51 @@ const SYSTEM_PROCESSES = {
   'eboot.bin': 'Running game or app',
 }
 
-const ActiveProcessesView = ({ addToast, showConfirm }) => {
+const Switch = ({ checked, onChange, label }) => (
+  <label className="flex items-center space-x-3 cursor-pointer group">
+    <div className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ps-blue focus:ring-offset-2 focus:ring-offset-black bg-white/10 group-hover:bg-white/20">
+      <input type="checkbox" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className={cn(
+        "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
+        checked ? "translate-x-6 bg-ps-blue" : "translate-x-1"
+      )} />
+    </div>
+    <span className="text-sm font-bold text-zinc-300 select-none cursor-pointer">{label}</span>
+  </label>
+)
+
+const ActiveProcessesView = ({ addToast, showConfirm, items = [] }) => {
   const { t } = useTranslation()
   const [processes, setProcesses] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
+  const [showDetails, setShowDetails] = useState(() => localStorage.getItem('processDetails') === '1')
   const { sources } = useRepository()
+
+  const toggleDetails = (on) => {
+    setShowDetails(on)
+    localStorage.setItem('processDetails', on ? '1' : '0')
+  }
+
+  const installedByBase = useMemo(() => {
+    const map = new Map()
+    for (const item of items) {
+      const base = getBaseName(item?.filename)
+      if (base && !map.has(base)) map.set(base, item)
+    }
+    return map
+  }, [items])
+
+  const namesByPid = useMemo(() => new Map(processes.map(p => [p.pid, p.name])), [processes])
 
   // Payload processes usually run as "<name>.elf"; match repository entries by base name.
   const payloadsByBase = useMemo(() => {
     const map = new Map()
     for (const src of sources) for (const p of src.payloads) {
       const base = getBaseName(p.filename)
-      if (base && !map.has(base)) map.set(base, p)
+      if (base && !map.has(base)) map.set(base, { ...p, srcId: src.id })
     }
     return map
   }, [sources])
@@ -57,7 +88,7 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
     const controller = createRequestScope()
     requestRef.current = controller
     try {
-      const res = await apiFetch('/processes_list', { signal: controller.signal, cache: 'no-store' })
+      const res = await apiFetch(showDetails ? '/processes_list?details=1' : '/processes_list', { signal: controller.signal, cache: 'no-store' })
       if (!res.ok) throw new Error()
       const data = await res.json()
       if (controller.aborted) return
@@ -71,7 +102,7 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
     } finally {
       if (!controller.aborted) setLoading(false)
     }
-  }, [])
+  }, [showDetails])
   const refresh = () => { setLoading(true); setError(false); void fetchProcesses() }
   useEffect(() => {
     aliveRef.current = true
@@ -142,26 +173,9 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
         <h2 className="text-4xl font-extrabold text-white tracking-tight">
           {t("active_processes.title_active", "Active")} <span className="text-ps-blue">{t("active_processes.title_processes", "Processes")}</span>
         </h2>
-        <div className="flex items-center space-x-4">
-          <label className="flex items-center space-x-3 cursor-pointer group">
-            <div className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-ps-blue focus:ring-offset-2 focus:ring-offset-black bg-white/10 group-hover:bg-white/20">
-              <input
-                type="checkbox"
-                className="sr-only"
-                checked={showAll}
-                onChange={(e) => setShowAll(e.target.checked)}
-              />
-              <span
-                className={cn(
-                  "inline-block h-4 w-4 transform rounded-full bg-white transition-transform",
-                  showAll ? "translate-x-6 bg-ps-blue" : "translate-x-1"
-                )}
-              />
-            </div>
-            <span className="text-sm font-bold text-zinc-300 select-none cursor-pointer">
-              {t("active_processes.show_all", "Show All System Processes")}
-            </span>
-          </label>
+        <div className="flex flex-col items-start gap-3">
+          <Switch checked={showAll} onChange={setShowAll} label={t("active_processes.show_all", "Show All System Processes")} />
+          <Switch checked={showDetails} onChange={toggleDetails} label={t("active_processes.more_details", "More Details")} />
         </div>
       </div>
 
@@ -223,6 +237,8 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
                         <span>PID: <span className="text-zinc-300">{p.pid}</span></span>
                         <span>MEM: <span className="text-zinc-300">{p.memory.toFixed(1)} MiB</span></span>
                       </div>
+                      {showDetails && <ProcessDetails proc={p} payload={payload}
+                        installed={installedByBase.get(getBaseName(p.name))} parentName={namesByPid.get(p.ppid)} />}
                     </div>
                   </div>
                   <button
@@ -254,6 +270,44 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
           </div>
         </div>
       </section>
+    </div>
+  )
+}
+
+const ProcessDetails = ({ proc, payload, installed, parentName }) => {
+  const { t } = useTranslation()
+  const latest = payload?.version
+  const hasUpdate = Boolean(installed?.version && latest && compareVersions(latest, installed.version) > 0)
+  const item = (label, value, className) => (
+    <span className={className}>{label}: <span className="text-zinc-300">{value}</span></span>
+  )
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-zinc-500">
+      {installed?.version && item(t("active_processes.installed_version", "Installed"), installed.version)}
+      {hasUpdate && (
+        <span className="text-amber-400 font-bold">
+          {t("active_processes.update_available", "Update available: {{version}}", { version: latest })}
+        </span>
+      )}
+      {payload?.id && (
+        <a href={`#/payload/${encodeURIComponent(payload.id)}?src=${encodeURIComponent(payload.srcId || '')}`}
+          className="text-ps-blue hover:underline font-bold">
+          {t("active_processes.payload_details", "Payload details")}
+        </a>
+      )}
+      {proc.uptime > 0 && item(t("active_processes.running_for", "Running for"), formatDuration(proc.uptime))}
+      {Number.isFinite(proc.cpu_ms) && item(t("active_processes.cpu_time", "CPU time"),
+        proc.cpu_ms < 1000 ? `${proc.cpu_ms} ms` : formatDuration(proc.cpu_ms / 1000))}
+      {proc.threads > 0 && item(t("active_processes.threads", "Threads"), proc.threads)}
+      {proc.ppid > 0 && item(t("active_processes.parent", "Started by"), parentName ? `${parentName} (${proc.ppid})` : proc.ppid)}
+      {proc.state && item(t("active_processes.state", "State"), proc.wchan ? `${proc.state} (${proc.wchan})` : proc.state)}
+      {proc.port > 0 && (
+        <span>
+          {t("active_processes.port", "Port")}: <span className="text-zinc-300">{proc.port}</span>
+          {proc.listening === true && <span className="text-emerald-400 font-bold"> · {t("active_processes.port_open", "reachable")}</span>}
+          {proc.listening === false && <span className="text-red-400 font-bold"> · {t("active_processes.port_closed", "not reachable")}</span>}
+        </span>
+      )}
     </div>
   )
 }

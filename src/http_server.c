@@ -779,7 +779,8 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         char *resp_buf;
         if (!alloc_response_buffer_small(&resp_buf))
             return send_out_of_memory(conn);
-        size_t len = process_list_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
+        const char *details = MHD_lookup_connection_value(conn, MHD_GET_ARGUMENT_KIND, "details");
+        size_t len = process_list_json_ex(resp_buf, SMALL_RESPONSE_BUFFER_SIZE, details && !strcmp(details, "1"));
         if (!len || len >= SMALL_RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
