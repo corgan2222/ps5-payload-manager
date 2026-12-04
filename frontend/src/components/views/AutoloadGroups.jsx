@@ -34,11 +34,13 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
     : labels.get(entry) || entry.split('/').pop()
 
   return (
-    <section className="space-y-6 mt-12 pb-12 shrink-0">
+    <section className="space-y-6 mt-8 pb-12 shrink-0">
       <div>
         <h3 className="label-caps !text-ps-blue flex items-center space-x-4 text-lg">
           <Layers className="w-6 h-6" />
           <span>{t("autoload.groups_title", "Groups")}</span>
+          {groups.length > 0 && <span className="text-xs text-zinc-500 normal-case tracking-normal">({groups.length})</span>}
+          <ChevronDown className="w-5 h-5 text-zinc-500 animate-bounce" />
         </h3>
         <p className="text-sm text-zinc-500 mt-2 max-w-3xl">
           {t("autoload.groups_desc", "Groups load on top of the list above. Turn on \"Load at startup\" for a group to run it automatically after the base list, or load it by hand at any time.")}
