@@ -47,7 +47,7 @@ int test_kill(pid_t pid, int signal) {
 int test_read_file_text(const char *path, char **out_buf, size_t *out_size) {
     static const char json[] = "{\"localizedParameters\":{\"defaultLanguage\" : \"de-DE\","
         "\"ar-AE\":{\"titleName\":\"wrong\"},\"de-DE\": {\"titleName\": \"Spiel \\\"Q\\\"\"}}}";
-    if (strcmp(path, "/user/app/PPSA01234/sce_sys/param.json")) return -1;
+    if (strcmp(path, "/user/appmeta/PPSA01234/param.json")) return -1;
     *out_buf = strdup(json);
     *out_size = strlen(json);
     return 0;

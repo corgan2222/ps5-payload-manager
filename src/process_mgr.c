@@ -59,15 +59,17 @@ static const char *string_after(const char *from, const char *key, char *out, si
     return NULL;
 }
 
-/* Game/app name from the installed app's param.json, in its default language.
+/* Game/app name from the app's param.json, in its default language. Installed
+ * PS5 games keep it in /user/appmeta (checked on a console); system apps in sce_sys. PS4 titles have none.
  * ponytail: re-read on every process list; cache per title ID if it ever shows up as slow. */
 static void app_title_name(const char *title_id, char *out, size_t size) {
-    static const char *const roots[] = {"/system_ex/app", "/user/app", "/system/vsh/app"};
+    static const char *const paths[] = {"/user/appmeta/%s/param.json", "/system_ex/app/%s/sce_sys/param.json",
+                                        "/system/vsh/app/%s/sce_sys/param.json"};
     out[0] = '\0';
-    for (size_t i = 0; i < sizeof(roots) / sizeof(roots[0]) && !out[0]; i++) {
+    for (size_t i = 0; i < sizeof(paths) / sizeof(paths[0]) && !out[0]; i++) {
         char path[128], lang[16], *buf;
         size_t length;
-        snprintf(path, sizeof(path), "%s/%s/sce_sys/param.json", roots[i], title_id);
+        snprintf(path, sizeof(path), paths[i], title_id);
         if (read_file_text(path, &buf, &length)) continue;
         const char *from = buf;
         if (string_after(buf, "defaultLanguage", lang, sizeof(lang))) {
