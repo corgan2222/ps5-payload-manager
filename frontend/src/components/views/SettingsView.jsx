@@ -229,6 +229,31 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
           </SettingRow>
 
           <SettingRow
+            title={t("settings.usb_blacklist_title", "USB Blacklist")}
+            description={t("settings.usb_blacklist_desc", "Hide USB files whose name contains one of these entries (comma-separated, case does not matter).")}
+            vertical
+          >
+            <form
+              className="flex gap-3 w-full"
+              onSubmit={(e) => {
+                e.preventDefault()
+                onSaveConfig({ USB_BLACKLIST: new FormData(e.currentTarget).get('blacklist') })
+              }}
+            >
+              <input
+                name="blacklist"
+                key={config.USB_BLACKLIST}
+                defaultValue={config.USB_BLACKLIST || ''}
+                placeholder="$RECYCLE, test_"
+                className="flex-1 min-w-0 bg-black/40 border border-white/10 focus:border-ps-blue/50 rounded-xl px-4 py-3 text-white font-mono text-sm outline-none"
+              />
+              <button type="submit" className="px-5 py-3 bg-ps-blue hover:bg-ps-blue/80 text-white rounded-xl font-bold text-sm transition-all">
+                {t("settings.save", "Save")}
+              </button>
+            </form>
+          </SettingRow>
+
+          <SettingRow
             title={t("settings.autoload_return_title", "Return After Autoload")}
             description={t("settings.autoload_return_desc", "Automatically return to the dashboard 3 seconds after all payloads load successfully.")}
           >

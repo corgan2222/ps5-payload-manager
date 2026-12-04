@@ -42,6 +42,10 @@ int config_handle_set_json(const char *data) {
     test_post_size = strlen(data);
     return strcmp(data, "fail_test") == 0 ? -1 : (strcmp(data, "invalid_test") == 0 ? CONFIG_INVALID : 0);
 }
+int config_get_usb_blacklist_csv(char *out, size_t size) {
+    if (size) out[0] = '\0';
+    return 0;
+}
 int config_get_favorites_csv(char *out, size_t size, int *exists) {
     if (size) out[0] = '\0';
     *exists = 0;

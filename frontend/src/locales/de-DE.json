@@ -279,5 +279,8 @@
   "payload_detail.open_issues": "Offene Issues",
   "payload_detail.last_commit": "Letzter Commit {{date}}",
   "payload_detail.license": "Lizenz",
-  "payload_detail.archived": "Archiviert"
+  "payload_detail.archived": "Archiviert",
+  "settings.usb_blacklist_title": "USB-Blacklist",
+  "settings.usb_blacklist_desc": "USB-Dateien ausblenden, deren Name einen dieser Einträge enthält (durch Komma getrennt, Groß-/Kleinschreibung egal).",
+  "settings.save": "Speichern"
 }

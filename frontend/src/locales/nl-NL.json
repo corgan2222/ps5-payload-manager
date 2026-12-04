@@ -279,5 +279,8 @@
   "payload_detail.open_issues": "Open meldingen",
   "payload_detail.last_commit": "Laatste commit {{date}}",
   "payload_detail.license": "Licentie",
-  "payload_detail.archived": "Gearchiveerd"
+  "payload_detail.archived": "Gearchiveerd",
+  "settings.usb_blacklist_title": "USB-blokkeerlijst",
+  "settings.usb_blacklist_desc": "Verberg USB-bestanden waarvan de naam een van deze items bevat (gescheiden door komma's, hoofdletters maken niet uit).",
+  "settings.save": "Opslaan"
 }
