@@ -828,7 +828,7 @@ const StorageHub = ({
                     key={path}
                     className="group flex flex-row items-center justify-between p-4 md:p-6 glass-card rounded-ps-2xl border-white/10 hover:border-ps-blue/30 gap-4"
                   >
-                    <div className="flex items-center space-x-4 md:space-x-6 min-w-0">
+                    <div className="flex items-center space-x-4 md:space-x-6 min-w-0 flex-1">
                       {match?.icon ? (
                         <PayloadIcon icon={match.icon} name={path.split('/').pop()} className="w-14 h-14 md:w-16 md:h-16 text-xl shrink-0" />
                       ) : (
@@ -837,7 +837,7 @@ const StorageHub = ({
                         </div>
                       )}
                       <div className="space-y-1 min-w-0 flex-1">
-                        <PayloadName path={path} displayName={match?.name || null} className="text-xl md:text-2xl text-white" stacked hideIcon={true} />
+                        <PayloadName path={path} displayName={match?.name || null} className="text-xl md:text-2xl text-white [&_.truncate]:whitespace-normal [&_.truncate]:break-words" stacked hideIcon={true} />
                         <p className="text-[10px] text-zinc-600 font-medium font-mono uppercase tracking-tighter opacity-60 truncate">
                           {path}
                         </p>
@@ -859,17 +859,17 @@ const StorageHub = ({
                         <button
                           onClick={() => onInstall(match, match.source_id, match.source_url)}
                           title={t("storage_hub.install_from_repo_hint", "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.")}
-                          className="flex items-center space-x-2 md:space-x-3 px-4 md:px-6 py-3 md:py-4 bg-ps-blue hover:bg-ps-blue/80 text-white rounded-xl font-bold text-xs md:text-sm transition-all"
+                          className="flex items-center space-x-2 px-3 py-2 bg-ps-blue hover:bg-ps-blue/80 text-white rounded-lg font-bold text-xs transition-all"
                         >
-                          <CloudDownload className="w-4 h-4 md:w-5 md:h-5" />
+                          <CloudDownload className="w-4 h-4" />
                           <span>{t("storage_hub.install_from_repo", "Install from repo")}{match.version ? ` (${match.version})` : ''}</span>
                         </button>
                       )}
                       <button
                         onClick={() => onImportFromUsb(path)}
-                        className="flex items-center space-x-2 md:space-x-3 px-4 md:px-6 py-3 md:py-4 bg-white/5 hover:bg-ps-blue text-white rounded-xl font-bold text-xs md:text-sm transition-all border border-white/10 hover:border-ps-blue group/btn"
+                        className="flex items-center space-x-2 px-3 py-2 bg-white/5 hover:bg-ps-blue text-white rounded-lg font-bold text-xs transition-all border border-white/10 hover:border-ps-blue group/btn"
                       >
-                        <Database className="w-4 h-4 md:w-5 md:h-5 text-ps-blue group-hover/btn:text-white transition-colors" />
+                        <Database className="w-4 h-4 text-ps-blue group-hover/btn:text-white transition-colors" />
                         <span>{t("storage_hub.move_internal_btn", "Move to Internal")}</span>
                       </button>
                     </div>
