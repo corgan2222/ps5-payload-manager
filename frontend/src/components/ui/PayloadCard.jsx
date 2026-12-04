@@ -16,6 +16,12 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
     e.stopPropagation();
     onOpenRepo(repoUrl);
   };
+  // GitHub repositories: the release list right after the title.
+  const releasesUrl = repoUrl && /^https?:\/\/(www\.)?github\.com\//i.test(repoUrl) ? `${repoUrl.replace(/\/$/, '')}/releases` : null;
+  const openReleases = (e) => {
+    e.stopPropagation();
+    onOpenRepo(releasesUrl);
+  };
 
   return (
     <button
@@ -44,6 +50,20 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
         {/* Title, then ELF file and full version on their own line */}
         <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">
           {cleanDisplayName(payload.name, payload.version) || parsePayloadName(payload.filename).displayName}
+          {releasesUrl && (
+            // A span, not <a>: links cannot be nested in the card's <button>.
+            <span
+              role="link"
+              tabIndex={0}
+              title={t("payload_card.open_releases", "Releases on GitHub")}
+              aria-label={t("payload_card.open_releases", "Releases on GitHub")}
+              onClick={openReleases}
+              onKeyDown={(e) => { if (e.key === 'Enter') openReleases(e); }}
+              className="inline-flex align-middle ml-2 p-0.5 rounded text-zinc-500 hover:text-ps-blue cursor-pointer"
+            >
+              <ExternalLink className="w-4 h-4" />
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
           {payload.filename && (
