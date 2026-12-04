@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, Usb, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
+import { Loader2, Globe, EllipsisVertical, Usb, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
 
@@ -16,6 +16,8 @@ const PayloadButton = ({
   showIcon = true,
   author,
   updateHint,
+  isRunning,
+  onMenu,
   displayName,
   isFavorite,
   isLaunched,
@@ -53,8 +55,10 @@ const PayloadButton = ({
 
   return (
     <div
+      onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY) } : undefined}
       className={cn(
         "group glass-card rounded-ps-xl flex flex-col justify-center border transition-all text-left relative min-h-[72px]",
+        isRunning && !isManageMode && "border-emerald-500/30",
         isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10" : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
         isManageMode && isUsb && "opacity-50 grayscale cursor-not-allowed"
       )}
@@ -78,6 +82,12 @@ const PayloadButton = ({
             )}
             <div className="flex flex-wrap items-center gap-2 mt-0.5">
               {version && <span className="text-[10px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded uppercase leading-none break-all">{version}</span>}
+              {isRunning && (
+                <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-bold uppercase leading-none">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  {t("app.dashboard.running", "Running")}
+                </span>
+              )}
               {author && (
                 <div className="text-[10px] text-zinc-500 font-medium truncate leading-none">
                   {author}
@@ -134,6 +144,17 @@ const PayloadButton = ({
         </div>
       )}
       </button>
+      {onMenu && (
+        <button
+          type="button"
+          onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onMenu(r.left, r.bottom + 4) }}
+          aria-label={t("app.dashboard.menu", "Actions")}
+          title={t("app.dashboard.menu", "Actions")}
+          className="absolute top-1.5 right-1.5 z-20 w-7 h-7 flex items-center justify-center rounded-md border border-white/10 bg-ps-black/60 text-zinc-400 hover:text-white hover:border-ps-blue focus:outline-none focus:border-ps-blue"
+        >
+          <EllipsisVertical className="w-4 h-4" />
+        </button>
+      )}
       {(isEditMode && isFavorite) && (
         <div className="absolute bottom-2 right-3 flex items-center gap-2 z-20">
           <button

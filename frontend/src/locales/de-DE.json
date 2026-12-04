@@ -298,5 +298,13 @@
   "active_processes.state": "Zustand",
   "active_processes.port": "Port",
   "active_processes.port_open": "erreichbar",
-  "active_processes.port_closed": "nicht erreichbar"
+  "active_processes.port_closed": "nicht erreichbar",
+  "app.dashboard.running": "Läuft",
+  "app.dashboard.sort_running": "Laufende Payloads zuerst",
+  "app.dashboard.menu": "Aktionen",
+  "app.dashboard.start": "Starten",
+  "app.dashboard.stop": "Beenden",
+  "app.dashboard.stop_confirm": "{{name}} beenden? Diese Prozesse werden beendet: {{processes}}",
+  "app.dashboard.stopped": "{{name}} beendet",
+  "app.dashboard.open_repo": "Repository öffnen"
 }
