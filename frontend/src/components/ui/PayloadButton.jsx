@@ -74,7 +74,7 @@ const PayloadButton = ({
       className={cn(
         "group glass-card rounded-ps-xl flex flex-col h-full border transition-all text-left relative",
         isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10"
-          : isRunning ? "border-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-500/5"
+          : isRunning ? "is-running"
           : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
         isManageMode && isUsb && "opacity-50 grayscale cursor-not-allowed"
       )}
