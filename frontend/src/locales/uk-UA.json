@@ -305,5 +305,8 @@
   "app.dashboard.installed": "Установлено",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Установлено: {{version}}",
-  "app.dashboard.newer_in_catalog": "Новіша: {{version}}"
+  "app.dashboard.newer_in_catalog": "Новіша: {{version}}",
+  "app.dashboard.running_prompt_title": "Уже запущено",
+  "app.dashboard.start_again": "Запустити ще раз",
+  "app.dashboard.running_prompt_message": "{{name}} уже запущено ({{processes}}). Повторний запуск може спричинити проблеми аж до збою консолі."
 }

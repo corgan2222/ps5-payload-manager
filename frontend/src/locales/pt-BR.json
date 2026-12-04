@@ -303,5 +303,8 @@
   "app.dashboard.installed": "Instalado",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Instalado: {{version}}",
-  "app.dashboard.newer_in_catalog": "Mais recente: {{version}}"
+  "app.dashboard.newer_in_catalog": "Mais recente: {{version}}",
+  "app.dashboard.running_prompt_title": "Já em execução",
+  "app.dashboard.start_again": "Iniciar de novo",
+  "app.dashboard.running_prompt_message": "{{name}} já está em execução ({{processes}}). Iniciar uma segunda vez pode causar problemas, até travar o console."
 }

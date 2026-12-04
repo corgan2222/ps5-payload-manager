@@ -303,5 +303,8 @@
   "app.dashboard.installed": "Instalat",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Instalat: {{version}}",
-  "app.dashboard.newer_in_catalog": "Mai nou: {{version}}"
+  "app.dashboard.newer_in_catalog": "Mai nou: {{version}}",
+  "app.dashboard.running_prompt_title": "Rulează deja",
+  "app.dashboard.start_again": "Pornește din nou",
+  "app.dashboard.running_prompt_message": "{{name}} rulează deja ({{processes}}). O a doua pornire poate cauza probleme, până la blocarea consolei."
 }

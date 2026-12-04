@@ -301,5 +301,8 @@
   "app.dashboard.installed": "Installed",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Installed: {{version}}",
-  "app.dashboard.newer_in_catalog": "Newer: {{version}}"
+  "app.dashboard.newer_in_catalog": "Newer: {{version}}",
+  "app.dashboard.running_prompt_title": "Already running",
+  "app.dashboard.start_again": "Start again",
+  "app.dashboard.running_prompt_message": "{{name}} is already running ({{processes}}). Starting it a second time can cause problems, up to a console crash."
 }

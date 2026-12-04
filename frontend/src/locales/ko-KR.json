@@ -299,5 +299,8 @@
   "app.dashboard.installed": "설치됨",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "설치됨: {{version}}",
-  "app.dashboard.newer_in_catalog": "최신: {{version}}"
+  "app.dashboard.newer_in_catalog": "최신: {{version}}",
+  "app.dashboard.running_prompt_title": "이미 실행 중",
+  "app.dashboard.start_again": "다시 시작",
+  "app.dashboard.running_prompt_message": "{{name}}이(가) 이미 실행 중입니다({{processes}}). 한 번 더 시작하면 문제가 생기거나 콘솔이 멈출 수 있습니다."
 }

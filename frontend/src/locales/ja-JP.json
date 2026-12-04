@@ -299,5 +299,8 @@
   "app.dashboard.installed": "インストール済み",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "インストール済み：{{version}}",
-  "app.dashboard.newer_in_catalog": "新バージョン：{{version}}"
+  "app.dashboard.newer_in_catalog": "新バージョン：{{version}}",
+  "app.dashboard.running_prompt_title": "すでに実行中",
+  "app.dashboard.start_again": "もう一度起動",
+  "app.dashboard.running_prompt_message": "{{name}} はすでに実行中です（{{processes}}）。二重に起動すると問題が起き、本体がクラッシュすることもあります。"
 }

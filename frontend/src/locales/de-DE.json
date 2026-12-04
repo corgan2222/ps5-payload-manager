@@ -301,5 +301,8 @@
   "app.dashboard.installed": "Installiert",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Installiert: {{version}}",
-  "app.dashboard.newer_in_catalog": "Neuer: {{version}}"
+  "app.dashboard.newer_in_catalog": "Neuer: {{version}}",
+  "app.dashboard.running_prompt_title": "Läuft bereits",
+  "app.dashboard.start_again": "Nochmal starten",
+  "app.dashboard.running_prompt_message": "{{name}} läuft bereits ({{processes}}). Ein zweiter Start kann Probleme machen, bis hin zum Absturz der Konsole."
 }

@@ -301,5 +301,8 @@
   "app.dashboard.installed": "نصب‌شده",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "نصب‌شده: {{version}}",
-  "app.dashboard.newer_in_catalog": "جدیدتر: {{version}}"
+  "app.dashboard.newer_in_catalog": "جدیدتر: {{version}}",
+  "app.dashboard.running_prompt_title": "در حال اجرا است",
+  "app.dashboard.start_again": "اجرای دوباره",
+  "app.dashboard.running_prompt_message": "{{name}} هم‌اکنون در حال اجراست ({{processes}}). اجرای دوباره می‌تواند مشکل‌ساز شود و حتی کنسول را از کار بیندازد."
 }

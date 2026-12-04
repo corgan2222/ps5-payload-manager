@@ -303,5 +303,8 @@
   "app.dashboard.installed": "Installé",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Installé : {{version}}",
-  "app.dashboard.newer_in_catalog": "Plus récent : {{version}}"
+  "app.dashboard.newer_in_catalog": "Plus récent : {{version}}",
+  "app.dashboard.running_prompt_title": "Déjà en cours",
+  "app.dashboard.start_again": "Relancer",
+  "app.dashboard.running_prompt_message": "{{name}} est déjà en cours d'exécution ({{processes}}). Le lancer une seconde fois peut poser problème, jusqu'au plantage de la console."
 }

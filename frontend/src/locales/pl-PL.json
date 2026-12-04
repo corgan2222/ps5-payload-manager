@@ -305,5 +305,8 @@
   "app.dashboard.installed": "Zainstalowano",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Zainstalowano: {{version}}",
-  "app.dashboard.newer_in_catalog": "Nowsza: {{version}}"
+  "app.dashboard.newer_in_catalog": "Nowsza: {{version}}",
+  "app.dashboard.running_prompt_title": "Już działa",
+  "app.dashboard.start_again": "Uruchom ponownie",
+  "app.dashboard.running_prompt_message": "{{name}} już działa ({{processes}}). Drugie uruchomienie może powodować problemy, aż po zawieszenie konsoli."
 }

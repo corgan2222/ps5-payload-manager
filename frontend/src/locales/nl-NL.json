@@ -301,5 +301,8 @@
   "app.dashboard.installed": "Geïnstalleerd",
   "app.dashboard.usb": "USB-opslag",
   "app.dashboard.installed_version": "Geïnstalleerd: {{version}}",
-  "app.dashboard.newer_in_catalog": "Nieuwer: {{version}}"
+  "app.dashboard.newer_in_catalog": "Nieuwer: {{version}}",
+  "app.dashboard.running_prompt_title": "Al actief",
+  "app.dashboard.start_again": "Opnieuw starten",
+  "app.dashboard.running_prompt_message": "{{name}} is al actief ({{processes}}). Een tweede keer starten kan problemen geven, tot een crash van de console."
 }

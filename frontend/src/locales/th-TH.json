@@ -299,5 +299,8 @@
   "app.dashboard.installed": "ติดตั้งแล้ว",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "ติดตั้งแล้ว: {{version}}",
-  "app.dashboard.newer_in_catalog": "ใหม่กว่า: {{version}}"
+  "app.dashboard.newer_in_catalog": "ใหม่กว่า: {{version}}",
+  "app.dashboard.running_prompt_title": "กำลังทำงานอยู่แล้ว",
+  "app.dashboard.start_again": "เริ่มอีกครั้ง",
+  "app.dashboard.running_prompt_message": "{{name}} กำลังทำงานอยู่แล้ว ({{processes}}) การเริ่มซ้ำอาจทำให้เกิดปัญหา จนถึงขั้นเครื่องค้าง"
 }

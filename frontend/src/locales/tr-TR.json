@@ -301,5 +301,8 @@
   "app.dashboard.installed": "Yüklü",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Yüklü: {{version}}",
-  "app.dashboard.newer_in_catalog": "Daha yeni: {{version}}"
+  "app.dashboard.newer_in_catalog": "Daha yeni: {{version}}",
+  "app.dashboard.running_prompt_title": "Zaten çalışıyor",
+  "app.dashboard.start_again": "Yeniden başlat",
+  "app.dashboard.running_prompt_message": "{{name}} zaten çalışıyor ({{processes}}). İkinci kez başlatmak sorunlara, hatta konsolun çökmesine yol açabilir."
 }

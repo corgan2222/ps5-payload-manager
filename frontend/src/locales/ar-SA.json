@@ -309,5 +309,8 @@
   "app.dashboard.installed": "مثبّت",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "مثبّت: {{version}}",
-  "app.dashboard.newer_in_catalog": "أحدث: {{version}}"
+  "app.dashboard.newer_in_catalog": "أحدث: {{version}}",
+  "app.dashboard.running_prompt_title": "قيد التشغيل بالفعل",
+  "app.dashboard.start_again": "تشغيل مجددًا",
+  "app.dashboard.running_prompt_message": "{{name}} يعمل بالفعل ({{processes}}). تشغيله مرة ثانية قد يسبب مشاكل، وصولًا إلى تعطل الجهاز."
 }

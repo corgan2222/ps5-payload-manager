@@ -301,5 +301,8 @@
   "app.dashboard.installed": "Telepítve",
   "app.dashboard.usb": "USB",
   "app.dashboard.installed_version": "Telepítve: {{version}}",
-  "app.dashboard.newer_in_catalog": "Újabb: {{version}}"
+  "app.dashboard.newer_in_catalog": "Újabb: {{version}}",
+  "app.dashboard.running_prompt_title": "Már fut",
+  "app.dashboard.start_again": "Indítás újra",
+  "app.dashboard.running_prompt_message": "A(z) {{name}} már fut ({{processes}}). A második indítás problémákat okozhat, akár a konzol összeomlását is."
 }
