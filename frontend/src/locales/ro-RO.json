@@ -282,6 +282,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus instalează {{name}}",
+  "external_install.hint": "Instalările de payload așteaptă până se termină.",
   "settings.fullscreen_title": "Ecran complet",
   "settings.fullscreen_desc": "Afișează Payload Manager fără barele browserului. Apasă Esc (sau butonul Înapoi al browserului) pentru a ieși.",
   "settings.fullscreen_enter": "Ecran complet",

@@ -280,6 +280,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus در حال نصب {{name}} است",
+  "external_install.hint": "نصب پیلودها تا پایان این کار منتظر می‌ماند.",
   "settings.fullscreen_title": "تمام‌صفحه",
   "settings.fullscreen_desc": "نمایش Payload Manager بدون نوارهای مرورگر. برای خروج Esc (یا دکمه بازگشت مرورگر) را بزنید.",
   "settings.fullscreen_enter": "تمام‌صفحه",

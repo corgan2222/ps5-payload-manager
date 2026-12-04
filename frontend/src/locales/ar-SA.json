@@ -288,6 +288,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "يقوم ShadowMountPlus بتثبيت {{name}}",
+  "external_install.hint": "تنتظر عمليات تثبيت الحمولات حتى ينتهي ذلك.",
   "settings.fullscreen_title": "ملء الشاشة",
   "settings.fullscreen_desc": "عرض Payload Manager بدون أشرطة المتصفح. اضغط Esc (أو زر الرجوع في المتصفح) للخروج.",
   "settings.fullscreen_enter": "ملء الشاشة",

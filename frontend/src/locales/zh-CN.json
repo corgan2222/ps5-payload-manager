@@ -278,6 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus 正在安装 {{name}}",
+  "external_install.hint": "Payload 安装将等待此操作完成。",
   "settings.fullscreen_title": "全屏",
   "settings.fullscreen_desc": "隐藏浏览器栏显示 Payload 管理器。按 Esc（或浏览器的返回按钮）退出。",
   "settings.fullscreen_enter": "全屏",

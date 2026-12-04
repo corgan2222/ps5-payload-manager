@@ -282,6 +282,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus está instalando {{name}}",
+  "external_install.hint": "As instalações de payloads aguardam até isso terminar.",
   "settings.fullscreen_title": "Tela cheia",
   "settings.fullscreen_desc": "Mostra o Payload Manager sem as barras do navegador. Pressione Esc (ou o botão Voltar do navegador) para sair.",
   "settings.fullscreen_enter": "Tela cheia",

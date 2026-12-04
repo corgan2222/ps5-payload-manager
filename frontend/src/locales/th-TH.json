@@ -278,6 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus กำลังติดตั้ง {{name}}",
+  "external_install.hint": "การติดตั้งเพย์โหลดจะรอจนกว่าจะเสร็จ",
   "settings.fullscreen_title": "เต็มหน้าจอ",
   "settings.fullscreen_desc": "แสดง Payload Manager โดยไม่มีแถบเบราว์เซอร์ กด Esc (หรือปุ่มย้อนกลับของเบราว์เซอร์) เพื่อออก",
   "settings.fullscreen_enter": "เต็มหน้าจอ",

@@ -278,6 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus가 {{name}}을(를) 설치하는 중",
+  "external_install.hint": "페이로드 설치는 이 작업이 끝날 때까지 대기합니다.",
   "settings.fullscreen_title": "전체 화면",
   "settings.fullscreen_desc": "브라우저 막대 없이 페이로드 매니저를 표시합니다. 나가려면 Esc(또는 브라우저의 뒤로 버튼)를 누르세요.",
   "settings.fullscreen_enter": "전체 화면",

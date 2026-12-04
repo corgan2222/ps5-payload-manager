@@ -278,6 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus が {{name}} をインストール中",
+  "external_install.hint": "ペイロードのインストールは完了するまで待機します。",
   "settings.fullscreen_title": "全画面表示",
   "settings.fullscreen_desc": "ブラウザのバーを隠してペイロードマネージャーを表示します。終了するには Esc（またはブラウザの戻るボタン）を押します。",
   "settings.fullscreen_enter": "全画面表示",

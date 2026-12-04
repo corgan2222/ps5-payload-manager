@@ -284,6 +284,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus instaluje {{name}}",
+  "external_install.hint": "Instalacje payloadów czekają, aż to się zakończy.",
   "settings.fullscreen_title": "Pełny ekran",
   "settings.fullscreen_desc": "Wyświetla Payload Manager bez pasków przeglądarki. Naciśnij Esc (lub przycisk Wstecz przeglądarki), aby wyjść.",
   "settings.fullscreen_enter": "Pełny ekran",

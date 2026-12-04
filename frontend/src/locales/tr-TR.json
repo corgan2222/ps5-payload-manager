@@ -280,6 +280,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus {{name}} yüklüyor",
+  "external_install.hint": "Payload kurulumları bu işlem bitene kadar bekler.",
   "settings.fullscreen_title": "Tam ekran",
   "settings.fullscreen_desc": "Payload Manager'ı tarayıcı çubukları olmadan gösterir. Çıkmak için Esc'ye (veya tarayıcının geri düğmesine) basın.",
   "settings.fullscreen_enter": "Tam ekran",

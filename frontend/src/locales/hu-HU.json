@@ -280,6 +280,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "A ShadowMountPlus telepíti: {{name}}",
+  "external_install.hint": "A payloadok telepítése megvárja, amíg ez befejeződik.",
   "settings.fullscreen_title": "Teljes képernyő",
   "settings.fullscreen_desc": "A Payload Manager megjelenítése böngészősávok nélkül. Kilépéshez nyomd meg az Esc-et (vagy a böngésző Vissza gombját).",
   "settings.fullscreen_enter": "Teljes képernyő",

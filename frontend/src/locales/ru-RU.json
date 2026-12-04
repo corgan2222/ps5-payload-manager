@@ -284,6 +284,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus устанавливает {{name}}",
+  "external_install.hint": "Установка пейлоадов ждёт завершения этого процесса.",
   "settings.fullscreen_title": "Полноэкранный режим",
   "settings.fullscreen_desc": "Показывать Payload Manager без панелей браузера. Для выхода нажмите Esc (или кнопку «Назад» в браузере).",
   "settings.fullscreen_enter": "Во весь экран",
