@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-payload-api-') as temp:
         '-fsanitize=address,undefined', '-fno-omit-frame-pointer']
     objects = []
     for name in ['payload_api', 'payload_api_errors', 'update_rules', 'sources', 'repository', 'slot',
-                 'config', 'json_helpers', 'utils', 'sha256']:
+                 'config', 'json_helpers', 'utils', 'sha256', 'github_source']:
         extra = []
         if name == 'repository':
             # The driver supplies the network.

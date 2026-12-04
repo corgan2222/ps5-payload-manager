@@ -133,7 +133,6 @@
   "manage_sources.source_url_label": "URL แหล่งข้อมูล",
   "manage_sources.add_source_btn": "เพิ่มแหล่งข้อมูล",
   "manage_sources.add_new_title": "เพิ่มแหล่งข้อมูลใหม่",
-  "manage_sources.add_new_desc": "วาง URL ไปยังไฟล์ JSON",
   "manage_sources.validating": "กำลังตรวจสอบ...",
   "manage_sources.add_btn": "เพิ่ม",
   "manage_sources.cancel_btn": "ยกเลิก",
@@ -277,5 +276,6 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates."
 }

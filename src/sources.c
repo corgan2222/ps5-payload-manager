@@ -19,6 +19,7 @@
 #include "config.h"
 #include "pldmgr.h"
 #include "payload_mgr.h"
+#include "github_source.h"
 #include "autoload.h"
 
 /* ── Source entry type ─────────────────────────────────────── */
@@ -220,8 +221,12 @@ int sources_add(const char *url, char *msg_buf, size_t msg_size) {
         remove(tmp_path); snprintf(msg_buf, msg_size, "URL is too long"); return -1;
     }
 
-    if (download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT) != 0) {
-        snprintf(msg_buf, msg_size, "URL unreachable or download failed");
+    /* A GitHub repository URL becomes a catalog of its latest release's .elf assets. */
+    int github = github_source_parse(url, (char[128]){0}, 128, (char[128]){0}, 128);
+    if ((github ? github_source_download(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)
+                : download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)) != 0) {
+        snprintf(msg_buf, msg_size, github ? "GitHub repository unreachable or its latest release has no .elf file"
+                                           : "URL unreachable or download failed");
         remove(tmp_path);
         return -1;
     }
@@ -344,7 +349,9 @@ static int ensure_catalog_fresh(const char *url, int force_refresh) {
     int fd = mkstemp(tmp_path);
     if (fd < 0) return -1;
     if (close(fd)) { remove(tmp_path); return -1; }
-    if (download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT) != 0) {
+    int github = github_source_parse(url, (char[128]){0}, 128, (char[128]){0}, 128);
+    if ((github ? github_source_download(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)
+                : download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)) != 0) {
         remove(tmp_path); return -1;
     }
 
