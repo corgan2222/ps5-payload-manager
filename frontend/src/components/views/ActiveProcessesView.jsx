@@ -5,6 +5,7 @@ import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info
 import { useTranslation, Trans } from 'react-i18next'
 import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
+import { resolveProcessPayload } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadIcon from '../ui/PayloadIcon'
 
@@ -35,7 +36,7 @@ const Switch = ({ checked, onChange, label }) => (
   </label>
 )
 
-const ActiveProcessesView = ({ addToast, showConfirm, items = [] }) => {
+const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory = [] }) => {
   const { t } = useTranslation()
   const [processes, setProcesses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -61,23 +62,18 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [] }) => {
 
   const namesByPid = useMemo(() => new Map(processes.map(p => [p.pid, p.name])), [processes])
 
-  // Payload processes usually run as "<name>.elf"; match repository entries by base name.
-  const payloadsByBase = useMemo(() => {
-    const map = new Map()
-    for (const src of sources) for (const p of src.payloads) {
-      const base = getBaseName(p.filename)
-      if (base && !map.has(base)) map.set(base, { ...p, srcId: src.id })
-    }
-    return map
-  }, [sources])
+  const catalog = useMemo(
+    () => sources.flatMap((src) => src.payloads.map((p) => ({ ...p, srcId: src.id }))),
+    [sources]
+  )
 
   const describe = useCallback((proc) => {
-    const payload = /\.(elf|bin)$/i.test(proc.name) ? payloadsByBase.get(getBaseName(proc.name)) : null
+    const match = resolveProcessPayload(proc.name, catalog, launchHistory)
     const system = SYSTEM_PROCESSES[proc.name]
-    const label = proc.title_name || payload?.name ||
+    const label = proc.title_name || match?.name ||
       (system ? t(`active_processes.system.${proc.name}`, system) : null)
-    return { label, payload }
-  }, [payloadsByBase, t])
+    return { label, payload: match?.payload || null }
+  }, [catalog, launchHistory, t])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)
@@ -238,7 +234,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [] }) => {
                         <span>MEM: <span className="text-zinc-300">{p.memory.toFixed(1)} MiB</span></span>
                       </div>
                       {showDetails && <ProcessDetails proc={p} payload={payload}
-                        installed={installedByBase.get(getBaseName(p.name))} parentName={namesByPid.get(p.ppid)} />}
+                        installed={installedByBase.get(getBaseName(payload?.filename || p.name))} parentName={namesByPid.get(p.ppid)} />}
                     </div>
                   </div>
                   <button
@@ -274,6 +270,13 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [] }) => {
   )
 }
 
+// Loaders take whatever is sent to them as a payload, so their port is never a link.
+const portHref = (name, port) => {
+  if (/^elfldr|^pldmgr/.test(name) && port === 9021) return null
+  const scheme = port === 2121 ? 'ftp' : port === 2323 || port === 3232 ? 'telnet' : 'http'
+  return `${scheme}://${window.location.hostname}:${port}`
+}
+
 const ProcessDetails = ({ proc, payload, installed, parentName }) => {
   const { t } = useTranslation()
   const latest = payload?.version
@@ -303,7 +306,9 @@ const ProcessDetails = ({ proc, payload, installed, parentName }) => {
       {proc.state && item(t("active_processes.state", "State"), proc.wchan ? `${proc.state} (${proc.wchan})` : proc.state)}
       {proc.port > 0 && (
         <span>
-          {t("active_processes.port", "Port")}: <span className="text-zinc-300">{proc.port}</span>
+          {t("active_processes.port", "Port")}: {portHref(proc.name, proc.port)
+            ? <a href={portHref(proc.name, proc.port)} target="_blank" rel="noopener noreferrer" className="text-ps-blue hover:underline font-bold">{proc.port}</a>
+            : <span className="text-zinc-300">{proc.port}</span>}
           {proc.listening === true && <span className="text-emerald-400 font-bold"> · {t("active_processes.port_open", "reachable")}</span>}
           {proc.listening === false && <span className="text-red-400 font-bold"> · {t("active_processes.port_closed", "not reachable")}</span>}
         </span>
