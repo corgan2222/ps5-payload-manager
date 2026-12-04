@@ -41,6 +41,7 @@ const StorageHub = ({
   const { sources, repoData, loading, error, fetchRemote, findRepoEntryByBaseName } = useRepository()
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
+  const [collapsedSources, setCollapsedSources] = useState([]) // closed by hand while a search/filter opens all
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [updatingAll, setUpdatingAll] = useState(false)
@@ -599,8 +600,10 @@ const StorageHub = ({
               }
 
               // Auto-expand if there's only 1 source, otherwise respect state or active search
-              const isExpanded =
-                enrichedSources.length === 1 || expandedSource === src.id || search.trim() !== '' || categoryFilter !== ''
+              // A search or category filter opens every catalog, but each can still be closed by hand.
+              const filtering = search.trim() !== '' || categoryFilter !== ''
+              const isExpanded = enrichedSources.length === 1 ||
+                (filtering ? !collapsedSources.includes(src.id) : expandedSource === src.id)
 
               let hasMultipleCategories = false
               let groupedPayloads = {}
@@ -651,7 +654,9 @@ const StorageHub = ({
 
                   {multiSources && (
                     <button
-                      onClick={() => setExpandedSource(isExpanded ? null : src.id)}
+                      onClick={() => filtering
+                        ? setCollapsedSources((ids) => (isExpanded ? [...ids, src.id] : ids.filter((id) => id !== src.id)))
+                        : setExpandedSource(isExpanded ? null : src.id)}
                       className="w-full flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 md:px-6 md:py-5 hover:bg-white/5 transition-colors"
                     >
                       <div className="flex items-center space-x-4">
