@@ -1124,8 +1124,8 @@ function App() {
                   </div>
                 ) : (
                   <div className="space-y-8 md:space-y-12">
-                    {[[txtInstalled, installedItems], [txtUsb, usbItems]].map(([title, list]) => list.length > 0 && (
-                      <div key={title} className="space-y-4">
+                    {[[txtInstalled, installedItems], [txtUsb, usbItems]].map(([title, list], section) => list.length > 0 && (
+                      <div key={title} className={cn("space-y-4", section > 0 && installedItems.length > 0 && "border-t border-white/10 pt-8 md:pt-12")}>
                         <p className="text-sm font-bold tracking-widest uppercase text-zinc-500">{title}</p>
                         <div className={gridCols}>
                           {list.map(makeCard)}
