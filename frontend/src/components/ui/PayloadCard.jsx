@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ArrowUpCircle, ExternalLink, Star } from 'lucide-react';
 import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
+import GithubIcon from './GithubIcon';
 
 const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
   const { t } = useTranslation();
@@ -103,8 +104,8 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
               onKeyDown={(e) => { if (e.key === 'Enter') openRepo(e); }}
               className="inline-flex items-center gap-1 min-w-0 text-[11px] text-zinc-500 font-medium hover:text-ps-blue hover:underline underline-offset-2 cursor-pointer"
             >
-              <span className="truncate">{payload.author || repoUrl.replace(/^https?:\/\/(?:www\.)?github\.com\//i, '')}</span>
-              <ExternalLink className="w-3 h-3 shrink-0 opacity-70" />
+              {/github\.com/i.test(repoUrl) && <GithubIcon className="w-3 h-3 shrink-0" />}
+              <span className="truncate">{repoUrl.replace(/^https?:\/\/(?:www\.)?github\.com\//i, '')}</span>
             </span>
           ) : payload.author && (
             <div className="text-[11px] text-zinc-500 font-medium truncate">
