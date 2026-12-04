@@ -82,9 +82,11 @@ export const RepositoryProvider = ({ children }) => {
       };
       // A catalog without a "port" for a payload borrows it from another catalog listing the same repository.
       const portByRepo = new Map();
+      const starsByRepo = new Map(); // same borrowing for GitHub stars
       for (const src of repoData.sources) for (const p of src.payloads || []) {
         const key = repoOf(p).join('/').toLowerCase();
         if (p.port > 0 && key && !portByRepo.has(key)) portByRepo.set(key, p.port);
+        if (p.stars >= 0 && key && !starsByRepo.has(key)) starsByRepo.set(key, p.stars);
       }
       return repoData.sources.map((src) => ({
         id: src.id || src.url,
@@ -98,6 +100,7 @@ export const RepositoryProvider = ({ children }) => {
               id: p.id || slug(p.name || p.filename),
               icon: iconOf(p),
               port: p.port > 0 ? p.port : portByRepo.get(repoOf(p).join('/').toLowerCase()) || 0,
+              stars: p.stars >= 0 ? p.stars : starsByRepo.get(repoOf(p).join('/').toLowerCase()) ?? -1,
             }))
           : [],
       }));

@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn, cleanDisplayName, parsePayloadName } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ArrowUpCircle, ExternalLink } from 'lucide-react';
+import { CheckCircle2, ArrowUpCircle, ExternalLink, Star } from 'lucide-react';
 import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
 
@@ -104,6 +104,13 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpd
             <div className="text-[11px] text-zinc-500 font-medium truncate">
               {payload.author}
             </div>
+          )}
+
+          {payload.stars >= 0 && (
+            <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 font-medium shrink-0">
+              <Star className="w-3 h-3" />
+              {payload.stars}
+            </span>
           )}
 
           {alsoInstalledFrom && !isInstalled && !isUpdate && (

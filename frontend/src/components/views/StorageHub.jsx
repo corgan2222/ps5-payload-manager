@@ -494,6 +494,8 @@ const StorageHub = ({
                   ? t("storage_hub.sort_category", "Category")
                   : sortMode === 'update_time'
                   ? t("storage_hub.sort_time", "Update Time")
+                  : sortMode === 'stars'
+                  ? t("storage_hub.sort_stars", "GitHub Stars")
                   : t("storage_hub.sort_name", "Name")
               }`}
             >
@@ -508,6 +510,7 @@ const StorageHub = ({
               <option value="name" className="bg-[#121214] text-white">{t("storage_hub.sort_name", "Name")}</option>
               <option value="category" className="bg-[#121214] text-white">{t("storage_hub.sort_category", "Category")}</option>
               <option value="update_time" className="bg-[#121214] text-white">{t("storage_hub.sort_time", "Update Time")}</option>
+              <option value="stars" className="bg-[#121214] text-white">{t("storage_hub.sort_stars", "GitHub Stars")}</option>
             </select>
           </div>
 
@@ -636,6 +639,9 @@ const StorageHub = ({
                     const dateA = a.last_update || ''
                     const dateB = b.last_update || ''
                     return dateB.localeCompare(dateA)
+                  } else if (sortMode === 'stars') {
+                    // Most stars first; payloads without a known count go last, by name.
+                    return (b.stars ?? -1) - (a.stars ?? -1) || (a.name || '').localeCompare(b.name || '')
                   } else if (sortMode === 'name') {
                     const nameA = a.name || a.filename || ''
                     const nameB = b.name || b.filename || ''
