@@ -916,6 +916,10 @@ function App() {
               const shown = dashCategory ? list.filter((d) => entryOf(d)?.category === dashCategory) : list
               return runningFirst ? [...shown.filter(runOf), ...shown.filter((d) => !runOf(d))] : shown
             }
+            // Two sections; favorites (marked with a star) come first within each, in their saved order.
+            const ordered = arrange([...activeFavoriteItems, ...unfavorited])
+            const installedItems = ordered.filter((d) => !d.isUsb)
+            const usbItems = ordered.filter((d) => d.isUsb)
             const stopPayload = (name, run) => showConfirm(
               t("app.dashboard.stop", "Stop"),
               t("app.dashboard.stop_confirm", "Stop {{name}}? These processes will be ended: {{processes}}", { name, processes: run.names.join(', ') }),
@@ -926,8 +930,8 @@ function App() {
               })
             
             // Extract translations to variables for i18next-parser compatibility
-            const txtFavorites = t("app.dashboard.favorites", "Favorites")
-            const txtOthers = t("app.dashboard.others", "Others")
+            const txtInstalled = t("app.dashboard.installed", "Installed")
+            const txtUsb = t("app.dashboard.usb", "USB")
 
             const gridCols = cn(
               "grid gap-4 md:gap-6 transition-all",
@@ -985,6 +989,8 @@ function App() {
 
               const run = runOf(itemObj)
               const entry = entryOf(itemObj)
+              // A USB file whose payload is also installed from a repository: show that version.
+              const installedCopy = isUsb ? items.find((it) => it.kind === 'repo' && norm(it.filename) === norm(itemObj.filename)) : null
               const start = () => loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || itemObj.key || itemObj.path || ''), {
                 name: displayName, path: itemObj.path || itemObj.filename || '', version, icon, sourceName,
               })
@@ -1024,6 +1030,8 @@ function App() {
                   author={author}
                   updateHint={updateHint}
                   isRunning={Boolean(run)}
+                  port={run?.port || 0}
+                  installedVersion={installedCopy?.version || null}
                   onMenu={isFavoriteEditMode || isManageMode ? undefined : openMenu}
                   displayName={displayName}
                   isFavorite={isFavorite}
@@ -1131,28 +1139,14 @@ function App() {
                   </div>
                 ) : (
                   <div className="space-y-8 md:space-y-12">
-                    {activeFavoriteItems.length > 0 && (
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-3">
-                          <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-                          <span className="text-sm font-bold tracking-widest uppercase text-yellow-400">{txtFavorites}</span>
-                        </div>
+                    {[[txtInstalled, installedItems], [txtUsb, usbItems]].map(([title, list]) => list.length > 0 && (
+                      <div key={title} className="space-y-4">
+                        <p className="text-sm font-bold tracking-widest uppercase text-zinc-500">{title}</p>
                         <div className={gridCols}>
-                          {arrange(activeFavoriteItems).map(makeCard)}
-                        </div>
-                        <div className="border-t border-white/5 pt-8">
-                          <p className="text-sm font-bold tracking-widest uppercase text-zinc-500 mb-4">{txtOthers}</p>
-                          <div className={gridCols}>
-                            {arrange(unfavorited).map(makeCard)}
-                          </div>
+                          {list.map(makeCard)}
                         </div>
                       </div>
-                    )}
-                    {activeFavoriteItems.length === 0 && (
-                      <div className={gridCols}>
-                        {arrange(dashboardItems).map(makeCard)}
-                      </div>
-                    )}
+                    ))}
                   </div>
                 )}
               </div>

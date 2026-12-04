@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "จัดการ",
   "app.nav.auto_mobile": "อัตโนมัติ",
   "app.nav.processes_mobile": "โปรเซส",
-  "app.dashboard.favorites": "รายการโปรด",
-  "app.dashboard.others": "อื่นๆ",
   "app.dashboard.editFavorites": "แก้ไขรายการโปรด",
   "app.dashboard.removePayload": "ลบเพย์โหลด",
   "app.dashboard.title_1": "เปิดใช้งาน",
@@ -304,5 +302,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

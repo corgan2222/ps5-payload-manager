@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "Yönet",
   "app.nav.auto_mobile": "Otomatik",
   "app.nav.processes_mobile": "İşlemler",
-  "app.dashboard.favorites": "Favoriler",
-  "app.dashboard.others": "Diğer",
   "app.dashboard.editFavorites": "Favorileri Düzenle",
   "app.dashboard.removePayload": "Payloadı kaldır",
   "app.dashboard.title_1": "Başlat",
@@ -306,5 +304,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

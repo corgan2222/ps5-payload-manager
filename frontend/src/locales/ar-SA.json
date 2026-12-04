@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "إدارة",
   "app.nav.auto_mobile": "تلقائي",
   "app.nav.processes_mobile": "عمليات",
-  "app.dashboard.favorites": "المفضلة",
-  "app.dashboard.others": "أخرى",
   "app.dashboard.editFavorites": "تعديل المفضلة",
   "app.dashboard.removePayload": "إزالة الحمولة",
   "app.dashboard.title_1": "تشغيل",
@@ -314,5 +312,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

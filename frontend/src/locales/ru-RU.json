@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "Управление",
   "app.nav.auto_mobile": "Авто",
   "app.nav.processes_mobile": "Процессы",
-  "app.dashboard.favorites": "Избранное",
-  "app.dashboard.others": "Прочее",
   "app.dashboard.editFavorites": "Изменить избранное",
   "app.dashboard.removePayload": "Удалить пейлоад",
   "app.dashboard.title_1": "Запустить",
@@ -310,5 +308,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

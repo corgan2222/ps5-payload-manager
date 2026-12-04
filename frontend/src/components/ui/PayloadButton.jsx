@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Loader2, Globe, EllipsisVertical, Usb, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
+import { portHref } from '../../utils/processPayload'
 
 const PayloadButton = ({
   path = '',
@@ -17,6 +18,8 @@ const PayloadButton = ({
   author,
   updateHint,
   isRunning,
+  port,
+  installedVersion,
   onMenu,
   displayName,
   isFavorite,
@@ -31,6 +34,8 @@ const PayloadButton = ({
   const safePath = typeof path === 'string' ? path : ''
   const isUsb = Boolean(safePath && safePath.startsWith('/mnt/usb'))
   const iconName = safePath ? safePath.split('/').pop() : (displayName || 'Payload')
+
+  const href = portHref(port, window.location.hostname)
 
   const handleClick = (e) => {
     if (isManageMode) {
@@ -86,6 +91,26 @@ const PayloadButton = ({
                 <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-bold uppercase leading-none">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   {t("app.dashboard.running", "Running")}
+                </span>
+              )}
+              {isRunning && href && (
+                // A span, not <a>: links cannot be nested in the card's <button>.
+                <span
+                  role="link"
+                  tabIndex={0}
+                  onClick={(e) => { e.stopPropagation(); window.open(href, '_blank', 'noopener') }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); window.open(href, '_blank', 'noopener') } }}
+                  className="text-[10px] text-ps-blue font-bold leading-none hover:underline cursor-pointer"
+                >
+                  {t("active_processes.port", "Port")} {port}
+                </span>
+              )}
+              {isRunning && port > 0 && !href && (
+                <span className="text-[10px] text-zinc-400 font-bold leading-none">{t("active_processes.port", "Port")} {port}</span>
+              )}
+              {installedVersion && (
+                <span className="text-[10px] text-emerald-400/90 font-bold leading-none">
+                  {t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
                 </span>
               )}
               {author && (
@@ -144,6 +169,9 @@ const PayloadButton = ({
         </div>
       )}
       </button>
+      {isFavorite && !isEditMode && (
+        <Star className="absolute -top-2 -left-2 z-20 w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow pointer-events-none" />
+      )}
       {onMenu && (
         <button
           type="button"

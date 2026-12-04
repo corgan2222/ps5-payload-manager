@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "Zarządzaj",
   "app.nav.auto_mobile": "Auto",
   "app.nav.processes_mobile": "Procesy",
-  "app.dashboard.favorites": "Ulubione",
-  "app.dashboard.others": "Inne",
   "app.dashboard.editFavorites": "Edytuj ulubione",
   "app.dashboard.removePayload": "Usuń payload",
   "app.dashboard.title_1": "Uruchom",
@@ -310,5 +308,8 @@
   "app.dashboard.stop": "Stop",
   "app.dashboard.stop_confirm": "Stop {{name}}? These processes will be ended: {{processes}}",
   "app.dashboard.stopped": "{{name}} stopped",
-  "app.dashboard.open_repo": "Open repository"
+  "app.dashboard.open_repo": "Open repository",
+  "app.dashboard.installed": "Installed",
+  "app.dashboard.usb": "USB",
+  "app.dashboard.installed_version": "Installed: {{version}}"
 }

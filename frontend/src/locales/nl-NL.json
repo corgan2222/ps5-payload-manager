@@ -30,8 +30,6 @@
   "app.nav.manage_mobile": "Ophalen",
   "app.nav.auto_mobile": "Auto",
   "app.nav.processes_mobile": "Processen",
-  "app.dashboard.favorites": "Favorieten",
-  "app.dashboard.others": "Overige",
   "app.dashboard.editFavorites": "Favorieten bewerken",
   "app.dashboard.removePayload": "Payload verwijderen",
   "app.dashboard.title_1": "Start",
@@ -306,5 +304,8 @@
   "app.dashboard.stop": "Stoppen",
   "app.dashboard.stop_confirm": "{{name}} stoppen? Deze processen worden beëindigd: {{processes}}",
   "app.dashboard.stopped": "{{name}} gestopt",
-  "app.dashboard.open_repo": "Repository openen"
+  "app.dashboard.open_repo": "Repository openen",
+  "app.dashboard.installed": "Geïnstalleerd",
+  "app.dashboard.usb": "USB-opslag",
+  "app.dashboard.installed_version": "Geïnstalleerd: {{version}}"
 }
