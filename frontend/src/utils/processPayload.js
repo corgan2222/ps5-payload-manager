@@ -29,9 +29,10 @@ export function resolveProcessPayload(procName, entries = [], history = []) {
 }
 
 // Port a payload listens on: reported by the backend for well-known payloads,
-// otherwise read from the catalog description ("... on port 2121").
+// else the catalog's "port" field, else read from its description ("... on port 2121").
 export function payloadPort(proc, payload) {
   if (proc?.port > 0) return proc.port;
+  if (Number.isInteger(payload?.port) && payload.port > 0) return payload.port;
   const found = /\bport\s+(\d{2,5})\b/i.exec(payload?.description || '');
   return found ? Number(found[1]) : 0;
 }

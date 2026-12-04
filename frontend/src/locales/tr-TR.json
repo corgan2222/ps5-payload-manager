@@ -133,7 +133,6 @@
   "manage_sources.source_url_label": "Kaynak URL'si",
   "manage_sources.add_source_btn": "Kaynak Ekle",
   "manage_sources.add_new_title": "Yeni Kaynak Ekle",
-  "manage_sources.add_new_desc": "JSON dosyasının URL'sini yapıştırın.",
   "manage_sources.validating": "Doğrulama işlemi devam ediyor...",
   "manage_sources.add_btn": "Ekle",
   "manage_sources.cancel_btn": "İptal Et",
@@ -318,5 +317,6 @@
   "app.dashboard.open_repo": "Open repository",
   "app.dashboard.installed": "Installed",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Installed: {{version}}"
+  "app.dashboard.installed_version": "Installed: {{version}}",
+  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates."
 }

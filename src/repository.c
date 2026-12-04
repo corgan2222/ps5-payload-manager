@@ -88,6 +88,17 @@ int download_to_file(const char *url, const char *out_path) {
     return download_to_file_limited(url, out_path, PLDMGR_PAYLOAD_DOWNLOAD_LIMIT);
 }
 
+static int port_member(const char *key, const char *start, const char *end, void *context) {
+    if (strcmp(key, "port")) return 0;
+    int value = 0;
+    for (const char *c = start; c < end; c++) {
+        if (*c < '0' || *c > '9' || value > 6553) return 0;
+        value = value * 10 + (*c - '0');
+    }
+    if (start < end && value >= 1 && value <= 65535) *(int *)context = value;
+    return 0;
+}
+
 int repository_checksum_valid(const char *checksum) {
     if (!checksum) return 0;
     if (!checksum[0]) return 1; /* Missing/empty remains optional. */
@@ -222,6 +233,9 @@ int parse_repository_payloads(const char *json, RepoPayload **out_items, size_t 
         }
         json_extract_string(p, end + 1, "author", item->author, sizeof(item->author));
         json_extract_string(p, end + 1, "details_url", item->details_url, sizeof(item->details_url));
+        /* Optional "port": a JSON integer 1..65535; anything else means unknown. */
+        item->port = 0;
+        json_visit_object(p, end + 1, port_member, &item->port);
 
         int notes_result = json_extract_string_prefix(p, end + 1, "release_notes",
                                                      item->release_notes, sizeof(item->release_notes));

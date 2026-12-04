@@ -133,7 +133,6 @@
   "manage_sources.source_url_label": "رابط المصدر",
   "manage_sources.add_source_btn": "إضافة مصدر",
   "manage_sources.add_new_title": "إضافة مصدر جديد",
-  "manage_sources.add_new_desc": "لصق عنوان المصدر في مِلَف JSON.",
   "manage_sources.validating": "جاري التحقق...",
   "manage_sources.add_btn": "إضافة",
   "manage_sources.cancel_btn": "إلغاء",
@@ -326,5 +325,6 @@
   "app.dashboard.open_repo": "Open repository",
   "app.dashboard.installed": "Installed",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Installed: {{version}}"
+  "app.dashboard.installed_version": "Installed: {{version}}",
+  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates."
 }

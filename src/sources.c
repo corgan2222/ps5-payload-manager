@@ -19,6 +19,7 @@
 #include "config.h"
 #include "pldmgr.h"
 #include "payload_mgr.h"
+#include "github_source.h"
 #include "autoload.h"
 
 /* ── Source entry type ─────────────────────────────────────── */
@@ -220,8 +221,12 @@ int sources_add(const char *url, char *msg_buf, size_t msg_size) {
         remove(tmp_path); snprintf(msg_buf, msg_size, "URL is too long"); return -1;
     }
 
-    if (download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT) != 0) {
-        snprintf(msg_buf, msg_size, "URL unreachable or download failed");
+    /* A GitHub repository URL becomes a catalog of its latest release's .elf assets. */
+    int github = github_source_parse(url, (char[128]){0}, 128, (char[128]){0}, 128);
+    if ((github ? github_source_download(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)
+                : download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)) != 0) {
+        snprintf(msg_buf, msg_size, github ? "GitHub repository unreachable or its latest release has no .elf file"
+                                           : "URL unreachable or download failed");
         remove(tmp_path);
         return -1;
     }
@@ -344,7 +349,9 @@ static int ensure_catalog_fresh(const char *url, int force_refresh) {
     int fd = mkstemp(tmp_path);
     if (fd < 0) return -1;
     if (close(fd)) { remove(tmp_path); return -1; }
-    if (download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT) != 0) {
+    int github = github_source_parse(url, (char[128]){0}, 128, (char[128]){0}, 128);
+    if ((github ? github_source_download(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)
+                : download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)) != 0) {
         remove(tmp_path); return -1;
     }
 
@@ -723,11 +730,11 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
                     "\"version\":\"%s\",\"checksum\":\"%s\",\"last_update\":\"%s\",\"url\":\"%s\","
                     "\"source\":\"%s\",\"source_direct\":\"%s\","
                     "\"source_id\":\"%s\",\"source_name\":\"%s\",\"category\":\"%s\","
-                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\"}",
+                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\",\"port\":%d}",
                     first_payload ? "" : ",\n",
                     id_pe, name_pe, filename_e, desc_e, ver_e, csum_e, last_upd_e, url_e,
                     src_pe, sd_pe,
-                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e) != 0) {
+                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e, items[pi].port) != 0) {
                     break;
                 }
                 first_payload = 0;
