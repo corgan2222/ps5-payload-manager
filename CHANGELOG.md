@@ -1,3 +1,9 @@
+## v0.7.1 (PLDMGR-NG)
+
+### 🐛 Bug Fixes
+* **Dashboard**: A running payload is marked on one card only (the one launched last, else the installed one) instead of on every installed and USB copy with the same file name.
+* **Favicon**: Browsers that still showed the original icon from their cache load the PLDMGR-NG one.
+
 ## v0.7.0 (PLDMGR-NG)
 
 First PLDMGR-NG release, based on Payload Manager v0.6.5 by PLK.

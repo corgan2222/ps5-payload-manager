@@ -59,3 +59,22 @@ export function runningPayloads(processes = [], entries = [], history = []) {
   }
   return map;
 }
+
+// A process only has a name, so an installed copy and a USB copy of the same payload
+// both match it. Mark one card per running payload: the one launched last (history,
+// most recent first), else the installed one, else the USB file. Key = item key.
+export function runningCards(items = [], running = new Map(), history = []) {
+  const rank = (d) => {
+    const i = history.findIndex((h) => h === d.key || h === d.path);
+    return i < 0 ? history.length + (d.isUsb ? 1 : 0) : i;
+  };
+  const cards = new Map();
+  const taken = new Set();
+  for (const d of [...items].sort((a, b) => rank(a) - rank(b))) {
+    const key = norm(d.filename);
+    if (!running.has(key) || taken.has(key)) continue;
+    taken.add(key);
+    cards.set(d.key, running.get(key));
+  }
+  return cards;
+}
