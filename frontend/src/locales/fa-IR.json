@@ -262,5 +262,16 @@
   "settings.autoload_return_desc": "۳ ثانیه پس از بارگیری موفق همه پیلودها، به‌طور خودکار به داشبورد بازگردید.",
   "settings.autoload_home_title": "رفتن به صفحه اصلی پس از بارگیری خودکار",
   "settings.autoload_home_desc": "۳ ثانیه پس از بارگیری موفق همه پیلودها، به صفحه اصلی PS5 بروید و مرورگر بسته شود. فقط زمانی اعمال می‌شود که Payload Manager خودش مرورگر را باز کرده باشد.",
+  "active_processes.system.SceShellUI": "PS5 home screen / system UI",
+  "active_processes.system.SceShellCore": "System core service",
+  "active_processes.system.SceSysCore.elf": "System core",
+  "active_processes.system.SceSysAvControl.elf": "Audio/video output control",
+  "active_processes.system.SceRedisServer": "System database server",
+  "active_processes.system.SceVideoCoreServer": "Video core service",
+  "active_processes.system.ScePartyDaemon": "Party / voice chat",
+  "active_processes.system.SceVdecProxy.elf": "Video decoder proxy",
+  "active_processes.system.mini-syscore.elf": "Minimal system core",
+  "active_processes.system.eboot.bin": "Running game or app",
+  "storage_hub.category_all": "All",
   "storage_hub.update_all": "Update all ({{count}})"
 }

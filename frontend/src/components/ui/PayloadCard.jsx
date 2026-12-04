@@ -1,8 +1,7 @@
 import React from 'react';
-import { cn, formatVersionTag } from '../../utils/helpers';
+import { cn, cleanDisplayName, parsePayloadName } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ArrowUpCircle } from 'lucide-react';
-import PayloadName from './PayloadName';
 import PayloadIcon from './PayloadIcon';
 
 const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
@@ -36,21 +35,17 @@ const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isI
 
       {/* Content Column */}
       <div className="flex-1 min-w-0 flex flex-col justify-start">
-        {/* Dynamic Header Row: Title on the left, Version on the right */}
-        <div className="flex items-center justify-between gap-2 sm:gap-3 w-full">
-          <PayloadName
-            path={payload.filename}
-            hideVersion={true}
-            displayName={payload.name}
-            className="text-base sm:text-lg text-white font-extrabold min-w-0 flex-1"
-          />
-
-          {payload?.version && (
-            <span
-              className="text-[10px] sm:text-[11px] text-zinc-400 font-bold bg-white/10 px-2 py-0.5 rounded-md uppercase tracking-wider shrink-0 max-w-[80px] sm:max-w-[90px] truncate text-center backdrop-blur-md border border-white/5"
-              title={payload.version}
-            >
-              {formatVersionTag(payload.version)}
+        {/* Title, then ELF file and full version on their own line */}
+        <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">
+          {cleanDisplayName(payload.name, payload.version) || parsePayloadName(payload.filename).displayName}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+          {payload.filename && (
+            <span className="text-[11px] text-zinc-500 font-mono break-all leading-tight">{payload.filename}</span>
+          )}
+          {payload.version && (
+            <span className="text-[10px] sm:text-[11px] text-zinc-400 font-bold bg-white/10 px-2 py-0.5 rounded-md uppercase tracking-wider break-all border border-white/5">
+              {payload.version}
             </span>
           )}
         </div>

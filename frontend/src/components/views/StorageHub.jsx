@@ -40,6 +40,7 @@ const StorageHub = ({
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
   const [search, setSearch] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
   const [updatingAll, setUpdatingAll] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
@@ -118,6 +119,12 @@ const StorageHub = ({
       }
     })
   }, [sources, items, multiSources, self])
+
+  const allCategories = useMemo(() => {
+    const set = new Set()
+    for (const src of enrichedSources) for (const p of src.payloads) if (p.category) set.add(p.category)
+    return [...set].sort()
+  }, [enrichedSources])
 
   // Repository payloads with a newer version than the installed one (conflicts need a user decision).
   const updatable = useMemo(
@@ -520,17 +527,34 @@ const StorageHub = ({
         </div>
       </div>
 
-      {updatable.length > 0 && (
+      {(allCategories.length > 1 || updatable.length > 0) && (
         <div className="flex flex-wrap items-center gap-2 -mt-6">
-          <button
-            type="button"
-            onClick={handleUpdateAll}
-            disabled={updatingAll}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all disabled:opacity-50"
-          >
-            {updatingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpCircle className="w-4 h-4" />}
-            <span>{t("storage_hub.update_all", "Update all ({{count}})", { count: updatable.length })}</span>
-          </button>
+          {updatable.length > 0 && (
+            <button
+              type="button"
+              onClick={handleUpdateAll}
+              disabled={updatingAll}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all disabled:opacity-50 mr-2"
+            >
+              {updatingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpCircle className="w-4 h-4" />}
+              <span>{t("storage_hub.update_all", "Update all ({{count}})", { count: updatable.length })}</span>
+            </button>
+          )}
+          {allCategories.length > 1 && ['', ...allCategories].map((cat) => (
+            <button
+              key={cat || 'all'}
+              type="button"
+              onClick={() => setCategoryFilter(cat)}
+              className={cn(
+                "px-3 py-1.5 rounded-full text-xs font-bold transition-colors border",
+                categoryFilter === cat
+                  ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
+                  : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
+              )}
+            >
+              {cat ? t(`category.${cat}`, cat) : t("storage_hub.category_all", "All")}
+            </button>
+          ))}
         </div>
       )}
 
@@ -554,7 +578,9 @@ const StorageHub = ({
           /* ===== REPOSITORY CATALOGS ===== */
           <div className="space-y-4">
             {enrichedSources.map((src) => {
-              let availablePayloads = [...src.payloads]
+              let availablePayloads = categoryFilter
+                ? src.payloads.filter((p) => p.category === categoryFilter)
+                : [...src.payloads]
 
               if (search.trim() !== '') {
                 const q = search.toLowerCase()
@@ -569,7 +595,7 @@ const StorageHub = ({
 
               // Auto-expand if there's only 1 source, otherwise respect state or active search
               const isExpanded =
-                enrichedSources.length === 1 || expandedSource === src.id || search.trim() !== ''
+                enrichedSources.length === 1 || expandedSource === src.id || search.trim() !== '' || categoryFilter !== ''
 
               let hasMultipleCategories = false
               let groupedPayloads = {}

@@ -262,5 +262,16 @@
   "settings.autoload_return_desc": "Keer automatisch terug naar het dashboard 3 seconden nadat alle payloads met succes zijn geladen.",
   "settings.autoload_home_title": "Naar startscherm na autoload",
   "settings.autoload_home_desc": "Ga 3 seconden nadat alle payloads met succes zijn geladen naar het PS5-startscherm en sluit de browser. Geldt alleen als Payload Manager de browser zelf heeft geopend.",
+  "active_processes.system.SceShellUI": "PS5-startscherm / systeem-UI",
+  "active_processes.system.SceShellCore": "Systeemkerndienst",
+  "active_processes.system.SceSysCore.elf": "Systeemkern",
+  "active_processes.system.SceSysAvControl.elf": "Audio-/video-uitvoer",
+  "active_processes.system.SceRedisServer": "Systeemdatabaseserver",
+  "active_processes.system.SceVideoCoreServer": "Videokerndienst",
+  "active_processes.system.ScePartyDaemon": "Party / spraakchat",
+  "active_processes.system.SceVdecProxy.elf": "Videodecoderproxy",
+  "active_processes.system.mini-syscore.elf": "Minimale systeemkern",
+  "active_processes.system.eboot.bin": "Actief spel of app",
+  "storage_hub.category_all": "Alle",
   "storage_hub.update_all": "Alles bijwerken ({{count}})"
 }
