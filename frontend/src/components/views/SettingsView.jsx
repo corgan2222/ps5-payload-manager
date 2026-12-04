@@ -136,12 +136,14 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
       {/* Startup Settings */}
       <section className="space-y-8">
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <SettingRow
-            title={t("settings.fullscreen_title", "Fullscreen")}
-            description={t("settings.fullscreen_desc", "Show Payload Manager without browser bars. Press Esc (or the browser's back button) to leave.")}
-          >
-            <FullscreenButton t={t} />
-          </SettingRow>
+          {fullscreenSupported() && (
+            <SettingRow
+              title={t("settings.fullscreen_title", "Fullscreen")}
+              description={t("settings.fullscreen_desc", "Show Payload Manager without browser bars. Press Esc (or the browser's back button) to leave.")}
+            >
+              <FullscreenButton t={t} />
+            </SettingRow>
+          )}
 
           <SettingRow
             title={t("settings.language_title", "Language")}
