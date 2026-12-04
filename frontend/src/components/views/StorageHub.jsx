@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect, useRef, useCallback } from 'react'
-import { CloudDownload, ArrowUpCircle, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
+import { CloudDownload, ArrowUpCircle, Plus, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
 import { cn, isPS5, isIOS } from '../../utils/helpers'
@@ -504,6 +504,15 @@ const StorageHub = ({
               <option value="update_time" className="bg-[#121214] text-white">{t("storage_hub.sort_time", "Update Time")}</option>
             </select>
           </div>
+
+          <a
+            href="#/sources"
+            className="p-3 rounded-full transition-colors flex items-center justify-center bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"
+            title={t("storage_hub.manage_sources", "Manage sources")}
+            aria-label={t("storage_hub.manage_sources", "Manage sources")}
+          >
+            <Plus className="w-6 h-6" />
+          </a>
 
           <button
             type="button"

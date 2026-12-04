@@ -286,5 +286,6 @@
   "manage_sources.gh_none": "keiner",
   "manage_sources.gh_detected": "In der README gefunden",
   "manage_sources.gh_not_detected": "Nicht in der README gefunden; setzen, wenn das Payload eine Weboberfläche oder einen Server hat",
-  "manage_sources.gh_category_not_detected": "Aus der README nicht eindeutig; bitte eine wählen"
+  "manage_sources.gh_category_not_detected": "Aus der README nicht eindeutig; bitte eine wählen",
+  "storage_hub.manage_sources": "Quellen verwalten"
 }

@@ -288,5 +288,6 @@
   "manage_sources.gh_none": "none",
   "manage_sources.gh_detected": "Found in the README",
   "manage_sources.gh_not_detected": "Not found in the README; set it if the payload has a web UI or server",
-  "manage_sources.gh_category_not_detected": "Not clear from the README; please choose one"
+  "manage_sources.gh_category_not_detected": "Not clear from the README; please choose one",
+  "storage_hub.manage_sources": "Manage sources"
 }

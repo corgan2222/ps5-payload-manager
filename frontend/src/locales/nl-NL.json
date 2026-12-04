@@ -286,5 +286,6 @@
   "manage_sources.gh_none": "geen",
   "manage_sources.gh_detected": "Gevonden in de README",
   "manage_sources.gh_not_detected": "Niet gevonden in de README; stel in als de payload een webinterface of server heeft",
-  "manage_sources.gh_category_not_detected": "Niet duidelijk uit de README; kies er een"
+  "manage_sources.gh_category_not_detected": "Niet duidelijk uit de README; kies er een",
+  "storage_hub.manage_sources": "Bronnen beheren"
 }
