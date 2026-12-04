@@ -281,6 +281,8 @@
   "payload_detail.license": "Lizenz",
   "payload_detail.archived": "Archiviert",
   "app.dashboard.newer_in_catalog": "Neuer: {{version}}",
+  "storage_hub.install_from_repo": "Aus Repo installieren",
+  "storage_hub.install_from_repo_hint": "Die Repo-Version wird auf Integrität geprüft und bekommt Updates über den Payload Manager; eine USB-Datei aktualisiert sich nie.",
   "active_processes.more_details": "Mehr Details",
   "active_processes.installed_version": "Installiert",
   "active_processes.update_available": "Update verfügbar: {{version}}",
