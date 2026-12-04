@@ -259,5 +259,6 @@
   "settings.autoload_return_title": "กลับหลังโหลดอัตโนมัติ",
   "settings.autoload_return_desc": "กลับไปยังแดชบอร์ดโดยอัตโนมัติ 3 วินาทีหลังจากโหลดเพย์โหลดทั้งหมดสำเร็จ",
   "settings.autoload_home_title": "ไปหน้าหลักหลังโหลดอัตโนมัติ",
-  "settings.autoload_home_desc": "ไปยังหน้าหลักของ PS5 3 วินาทีหลังจากโหลดเพย์โหลดทั้งหมดสำเร็จ และปิดเบราว์เซอร์ ใช้ได้เฉพาะเมื่อ Payload Manager เป็นผู้เปิดเบราว์เซอร์เอง"
+  "settings.autoload_home_desc": "ไปยังหน้าหลักของ PS5 3 วินาทีหลังจากโหลดเพย์โหลดทั้งหมดสำเร็จ และปิดเบราว์เซอร์ ใช้ได้เฉพาะเมื่อ Payload Manager เป็นผู้เปิดเบราว์เซอร์เอง",
+  "storage_hub.update_all": "Update all ({{count}})"
 }

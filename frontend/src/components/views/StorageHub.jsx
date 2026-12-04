@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect, useRef, useCallback } from 'react'
-import { CloudDownload, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
+import { CloudDownload, ArrowUpCircle, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
 import { cn, isPS5, isIOS } from '../../utils/helpers'
@@ -40,6 +40,7 @@ const StorageHub = ({
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
   const [search, setSearch] = useState('')
+  const [updatingAll, setUpdatingAll] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [sortMode, setSortMode] = useState(() => {
@@ -117,6 +118,23 @@ const StorageHub = ({
       }
     })
   }, [sources, items, multiSources, self])
+
+  // Repository payloads with a newer version than the installed one (conflicts need a user decision).
+  const updatable = useMemo(
+    () => enrichedSources.flatMap((src) =>
+      src.payloads.filter((p) => p.isUpdate && !p.statusInfo?.hasConflict).map((p) => ({ p, src }))),
+    [enrichedSources]
+  )
+
+  const handleUpdateAll = async () => {
+    setUpdatingAll(true)
+    try {
+      // Sequential: the daemon installs one payload at a time.
+      for (const { p, src } of updatable) await onInstall(p, src.id, src.url)
+    } finally {
+      setUpdatingAll(false)
+    }
+  }
 
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const resolvedPayloadData = useMemo(() => {
@@ -501,6 +519,20 @@ const StorageHub = ({
           )}
         </div>
       </div>
+
+      {updatable.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 -mt-6">
+          <button
+            type="button"
+            onClick={handleUpdateAll}
+            disabled={updatingAll}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all disabled:opacity-50"
+          >
+            {updatingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpCircle className="w-4 h-4" />}
+            <span>{t("storage_hub.update_all", "Update all ({{count}})", { count: updatable.length })}</span>
+          </button>
+        </div>
+      )}
 
       {/* Cloud Repository Section */}
       <section id="cloud-repository" className="space-y-6 -mx-3 sm:-mx-6 md:-mx-10 lg:-mx-11">
