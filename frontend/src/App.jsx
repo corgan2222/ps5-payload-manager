@@ -1142,6 +1142,7 @@ function App() {
             <ActiveProcessesView
               ip={ip}
               items={items}
+              launchHistory={launchHistory}
               addToast={addToast}
               showConfirm={showConfirm}
             />
