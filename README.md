@@ -23,6 +23,21 @@ Everything for GTA VI in one place. The category is named after the game's title
 
 <p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
 
+### Starter packs
+Not sure what to install? Get Payloads suggests four curated sets (Essentials, Backup & saves, Comfort & maintenance, Developer), shows what you already have and installs the rest with one button.
+
+<p align="center"><img src="./screenshots/starter-packs.png" width="800" /></p>
+
+### Firmware check
+The sidebar shows the console's system firmware. Where an author states which firmware a payload supports, the card shows the range: green when your console is inside it, red when it is not. The ranges come from the READMEs and release notes and are kept in the PS5-Repository-List catalog.
+
+<p align="center"><img src="./screenshots/firmware.png" width="800" /></p>
+
+### Clean up local copies
+Payloads you once copied from USB or uploaded by hand never update. The dashboard finds the ones a repository offers too and swaps them for the repository version; autoload entries and favorites follow. Copies that look newer than the repository version stay unticked.
+
+<p align="center"><img src="./screenshots/cleanup.png" width="800" /></p>
+
 ### Dashboard
 Every card shows whether the payload is running (green border and dot) and has its own row of actions: start or stop, open the payload's port, open its GitHub repository. Installed and USB payloads have their own sections; favorites carry a star. Filter by category or put running payloads first.
 
