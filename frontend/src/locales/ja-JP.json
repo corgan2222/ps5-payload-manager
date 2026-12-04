@@ -277,13 +277,13 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates.",
-  "manage_sources.check_repo_btn": "Check repository",
-  "manage_sources.gh_port": "Port",
-  "manage_sources.gh_category": "Category",
-  "manage_sources.gh_none": "none",
-  "manage_sources.gh_detected": "Found in the README",
-  "manage_sources.gh_not_detected": "Not found in the README; set it if the payload has a web UI or server",
-  "manage_sources.gh_category_not_detected": "Not clear from the README; please choose one",
-  "storage_hub.manage_sources": "Manage sources"
+  "manage_sources.add_new_desc_github": "JSON ファイルの URL、または GitHub リポジトリ（https://github.com/owner/repo）を貼り付けてください。Payload Manager が最新リリースの .elf ファイルを表示し、アップデートにも対応します。",
+  "manage_sources.check_repo_btn": "リポジトリを確認",
+  "manage_sources.gh_port": "ポート",
+  "manage_sources.gh_category": "カテゴリ",
+  "manage_sources.gh_none": "なし",
+  "manage_sources.gh_detected": "README に記載あり",
+  "manage_sources.gh_not_detected": "README に記載なし。ペイロードに Web UI やサーバーがある場合は設定してください",
+  "manage_sources.gh_category_not_detected": "README から判別できません。選択してください",
+  "storage_hub.manage_sources": "ソースを管理"
 }

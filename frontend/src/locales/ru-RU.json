@@ -283,13 +283,13 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates.",
-  "manage_sources.check_repo_btn": "Check repository",
-  "manage_sources.gh_port": "Port",
-  "manage_sources.gh_category": "Category",
-  "manage_sources.gh_none": "none",
-  "manage_sources.gh_detected": "Found in the README",
-  "manage_sources.gh_not_detected": "Not found in the README; set it if the payload has a web UI or server",
-  "manage_sources.gh_category_not_detected": "Not clear from the README; please choose one",
-  "storage_hub.manage_sources": "Manage sources"
+  "manage_sources.add_new_desc_github": "Вставьте URL файла JSON или репозитория GitHub (https://github.com/owner/repo): Payload Manager предложит .elf файлы последнего релиза с обновлениями.",
+  "manage_sources.check_repo_btn": "Проверить репозиторий",
+  "manage_sources.gh_port": "Порт",
+  "manage_sources.gh_category": "Категория",
+  "manage_sources.gh_none": "нет",
+  "manage_sources.gh_detected": "Найдено в README",
+  "manage_sources.gh_not_detected": "Не найдено в README; укажите, если у полезной нагрузки есть веб-интерфейс или сервер",
+  "manage_sources.gh_category_not_detected": "Из README не ясно; выберите вариант",
+  "storage_hub.manage_sources": "Управление источниками"
 }

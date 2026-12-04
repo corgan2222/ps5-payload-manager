@@ -283,13 +283,13 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates.",
-  "manage_sources.check_repo_btn": "Check repository",
+  "manage_sources.add_new_desc_github": "Wklej adres URL pliku JSON lub repozytorium GitHub (https://github.com/owner/repo): Payload Manager zaproponuje wtedy pliki .elf z jego najnowszego wydania wraz z aktualizacjami.",
+  "manage_sources.check_repo_btn": "Sprawdź repozytorium",
   "manage_sources.gh_port": "Port",
-  "manage_sources.gh_category": "Category",
-  "manage_sources.gh_none": "none",
-  "manage_sources.gh_detected": "Found in the README",
-  "manage_sources.gh_not_detected": "Not found in the README; set it if the payload has a web UI or server",
-  "manage_sources.gh_category_not_detected": "Not clear from the README; please choose one",
-  "storage_hub.manage_sources": "Manage sources"
+  "manage_sources.gh_category": "Kategoria",
+  "manage_sources.gh_none": "brak",
+  "manage_sources.gh_detected": "Znaleziono w README",
+  "manage_sources.gh_not_detected": "Nie znaleziono w README; ustaw, jeśli payload ma interfejs WWW lub serwer",
+  "manage_sources.gh_category_not_detected": "Nie wynika z README; wybierz jedną",
+  "storage_hub.manage_sources": "Zarządzaj źródłami"
 }

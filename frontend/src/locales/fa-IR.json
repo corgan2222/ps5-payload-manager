@@ -279,13 +279,13 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates.",
-  "manage_sources.check_repo_btn": "Check repository",
-  "manage_sources.gh_port": "Port",
-  "manage_sources.gh_category": "Category",
-  "manage_sources.gh_none": "none",
-  "manage_sources.gh_detected": "Found in the README",
-  "manage_sources.gh_not_detected": "Not found in the README; set it if the payload has a web UI or server",
-  "manage_sources.gh_category_not_detected": "Not clear from the README; please choose one",
-  "storage_hub.manage_sources": "Manage sources"
+  "manage_sources.add_new_desc_github": "آدرس یک فایل JSON یا یک مخزن GitHub (https://github.com/owner/repo) را جای‌گذاری کنید: Payload Manager فایل‌های .elf آخرین نسخه را همراه با به‌روزرسانی‌ها ارائه می‌دهد.",
+  "manage_sources.check_repo_btn": "بررسی مخزن",
+  "manage_sources.gh_port": "پورت",
+  "manage_sources.gh_category": "دسته‌بندی",
+  "manage_sources.gh_none": "هیچ",
+  "manage_sources.gh_detected": "در README پیدا شد",
+  "manage_sources.gh_not_detected": "در README پیدا نشد؛ اگر پیلود رابط وب یا سرور دارد آن را تنظیم کنید",
+  "manage_sources.gh_category_not_detected": "از روی README مشخص نیست؛ لطفاً یکی را انتخاب کنید",
+  "storage_hub.manage_sources": "مدیریت منابع"
 }
