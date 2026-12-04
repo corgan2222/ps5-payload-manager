@@ -67,7 +67,7 @@ const PayloadButton = ({
         onClick={handleClick}
         disabled={isLoading || (isManageMode && isUsb)}
         title={isManageMode && !isUsb ? t("app.dashboard.removePayload", "Remove Payload") : undefined}
-        className="w-full flex-1 pl-4 pr-3 py-2.5 text-left relative z-10 rounded-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
+        className={cn("w-full flex-1 pl-4 py-2.5 text-left relative z-10 rounded-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue", onMenu ? "pr-9" : "pr-3")}
       >
       <div className="flex items-center justify-between w-full z-10 my-auto">
         <div className="flex flex-1 items-center gap-3.5 min-w-0 min-h-[44px] pr-2">
