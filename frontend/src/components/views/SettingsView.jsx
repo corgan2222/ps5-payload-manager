@@ -1,5 +1,5 @@
-import React, { useState } from 'react'
-import { Terminal, ChevronRight, Globe, Languages, Plug } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { Terminal, ChevronRight, Globe, Languages, Plug, Maximize, Minimize } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../utils/helpers'
 import { LANGUAGE_NAMES } from '../../utils/localeSupport'
@@ -40,6 +40,41 @@ const SettingRow = ({ title, description, children, icon: Icon, vertical }) => (
     )}
   </div>
 )
+
+// Fullscreen for the whole page, with the WebKit prefix older browsers use.
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null
+const fullscreenSupported = () => Boolean(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)
+const toggleFullscreen = () => {
+  const root = document.documentElement
+  if (fullscreenElement()) (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+  else (root.requestFullscreen || root.webkitRequestFullscreen).call(root)
+}
+
+const FullscreenButton = ({ t }) => {
+  const [active, setActive] = useState(() => Boolean(fullscreenElement()))
+  useEffect(() => {
+    const update = () => setActive(Boolean(fullscreenElement()))
+    document.addEventListener('fullscreenchange', update)
+    document.addEventListener('webkitfullscreenchange', update)
+    return () => {
+      document.removeEventListener('fullscreenchange', update)
+      document.removeEventListener('webkitfullscreenchange', update)
+    }
+  }, [])
+  if (!fullscreenSupported()) {
+    return <span className="text-sm text-zinc-500">{t("settings.fullscreen_unsupported", "Not supported by this browser")}</span>
+  }
+  return (
+    <button
+      type="button"
+      onClick={() => { try { toggleFullscreen() } catch { /* the browser refused */ } }}
+      className="inline-flex items-center gap-2 px-5 py-3 bg-ps-blue hover:bg-ps-blue/80 text-white rounded-xl font-bold text-sm transition-all"
+    >
+      {active ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+      {active ? t("settings.fullscreen_exit", "Exit fullscreen") : t("settings.fullscreen_enter", "Fullscreen")}
+    </button>
+  )
+}
 
 const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCache }) => {
   const { t, i18n } = useTranslation()
@@ -101,6 +136,13 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
       {/* Startup Settings */}
       <section className="space-y-8">
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <SettingRow
+            title={t("settings.fullscreen_title", "Fullscreen")}
+            description={t("settings.fullscreen_desc", "Show Payload Manager without browser bars. Press Esc (or the browser's back button) to leave.")}
+          >
+            <FullscreenButton t={t} />
+          </SettingRow>
+
           <SettingRow
             title={t("settings.language_title", "Language")}
             description={t("settings.language_desc", "Change the display language of the application.")}
