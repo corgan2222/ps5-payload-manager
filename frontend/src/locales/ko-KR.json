@@ -278,5 +278,5 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "payload_card.open_releases": "Releases on GitHub"
+  "payload_card.open_releases": "GitHub 릴리스"
 }
