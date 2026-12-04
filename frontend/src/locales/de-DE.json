@@ -273,5 +273,11 @@
   "active_processes.system.mini-syscore.elf": "Minimaler Systemkern",
   "active_processes.system.eboot.bin": "Laufendes Spiel oder App",
   "storage_hub.category_all": "Alle",
-  "storage_hub.update_all": "Alle aktualisieren ({{count}})"
+  "storage_hub.update_all": "Alle aktualisieren ({{count}})",
+  "payload_detail.stars": "Sterne",
+  "payload_detail.forks": "Forks",
+  "payload_detail.open_issues": "Offene Issues",
+  "payload_detail.last_commit": "Letzter Commit {{date}}",
+  "payload_detail.license": "Lizenz",
+  "payload_detail.archived": "Archiviert"
 }

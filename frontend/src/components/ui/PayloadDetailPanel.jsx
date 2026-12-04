@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import PayloadIcon from './PayloadIcon';
 import Modal from './Modal';
 import ReleaseDetails from './ReleaseDetails';
+import RepoStats from './RepoStats';
 
 const GithubIcon = ({ className = "w-4 h-4" }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -266,6 +267,8 @@ const PayloadDetailPanel = ({
               </span>
             )}
           </div>
+
+          {repoUrl && isGitHubUrl(repoUrl) && <RepoStats repoUrl={repoUrl} />}
 
           {/* Short description */}
           {payload.description && (

@@ -38,3 +38,21 @@ export async function fetchReleaseNotes(payload, options = {}, transport = fetch
   }
   return '';
 }
+
+// Repository facts for the detail view (unauthenticated GitHub API: 60 requests/hour per IP).
+export async function fetchRepoStats(repoUrl, options = {}, transport = fetch) {
+  const reference = githubReference(repoUrl);
+  if (!reference) return null;
+  const response = await transport(`https://api.github.com/repos/${reference.repo}`,
+    { ...options, headers: { Accept: 'application/vnd.github+json' } });
+  if (!response.ok) return null;
+  const repo = await response.json();
+  return {
+    stars: repo.stargazers_count ?? 0,
+    forks: repo.forks_count ?? 0,
+    issues: repo.open_issues_count ?? 0,
+    pushedAt: repo.pushed_at || null,
+    license: repo.license?.spdx_id && repo.license.spdx_id !== 'NOASSERTION' ? repo.license.spdx_id : null,
+    archived: Boolean(repo.archived),
+  };
+}

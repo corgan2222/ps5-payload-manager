@@ -273,5 +273,11 @@
   "active_processes.system.mini-syscore.elf": "Minimale systeemkern",
   "active_processes.system.eboot.bin": "Actief spel of app",
   "storage_hub.category_all": "Alle",
-  "storage_hub.update_all": "Alles bijwerken ({{count}})"
+  "storage_hub.update_all": "Alles bijwerken ({{count}})",
+  "payload_detail.stars": "Sterren",
+  "payload_detail.forks": "Forks (kopieën)",
+  "payload_detail.open_issues": "Open meldingen",
+  "payload_detail.last_commit": "Laatste commit {{date}}",
+  "payload_detail.license": "Licentie",
+  "payload_detail.archived": "Gearchiveerd"
 }
