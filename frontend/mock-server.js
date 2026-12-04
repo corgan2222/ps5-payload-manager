@@ -318,7 +318,12 @@ app.post('/shutdown', (req, res) => {
 });
 
 // SSE for logs
-app.get('/processes_list', (req, res) => res.json([]));
+app.get('/processes_list', (req, res) => res.json({ processes: [
+  { pid: 41, name: 'pldmgr.elf', memory: 12.4, is_daemon: true, title_id: '', title_name: '' },
+  { pid: 52, name: 'ftpsrv.elf', memory: 3.1, is_daemon: true, title_id: '', title_name: '' },
+  { pid: 60, name: 'SceShellUI', memory: 410.2, is_daemon: false, title_id: 'NPXS40087', title_name: '' },
+  { pid: 77, name: 'eboot.bin', memory: 5120.0, is_daemon: false, title_id: 'PPSA01234', title_name: 'Astro Demo Game' },
+] }));
 app.get('/history_list', (req, res) => res.json([]));
 app.post('/process_kill', (req, res) => res.json({ ok: true }));
 app.get('/usb_move_check', (req, res) => res.json({

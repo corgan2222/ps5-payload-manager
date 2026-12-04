@@ -264,5 +264,15 @@
   "settings.autoload_return_desc": "Revino automat la panoul principal la 3 secunde după încărcarea cu succes a tuturor payload-urilor.",
   "settings.autoload_home_title": "Ecranul principal după încărcarea automată",
   "settings.autoload_home_desc": "Mergi la ecranul principal al PS5 la 3 secunde după încărcarea cu succes a tuturor payload-urilor, închizând browserul. Se aplică doar dacă Payload Manager a deschis browserul.",
+  "active_processes.system.SceShellUI": "PS5 home screen / system UI",
+  "active_processes.system.SceShellCore": "System core service",
+  "active_processes.system.SceSysCore.elf": "System core",
+  "active_processes.system.SceSysAvControl.elf": "Audio/video output control",
+  "active_processes.system.SceRedisServer": "System database server",
+  "active_processes.system.SceVideoCoreServer": "Video core service",
+  "active_processes.system.ScePartyDaemon": "Party / voice chat",
+  "active_processes.system.SceVdecProxy.elf": "Video decoder proxy",
+  "active_processes.system.mini-syscore.elf": "Minimal system core",
+  "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All"
 }

@@ -262,5 +262,15 @@
   "settings.autoload_return_desc": "3 Sekunden nach dem erfolgreichen Laden aller Payloads automatisch zum Dashboard zurückkehren.",
   "settings.autoload_home_title": "Startbildschirm nach Autoload",
   "settings.autoload_home_desc": "3 Sekunden nach dem erfolgreichen Laden aller Payloads zum PS5-Startbildschirm wechseln und den Browser schließen. Gilt nur, wenn Payload Manager den Browser selbst geöffnet hat.",
+  "active_processes.system.SceShellUI": "PS5-Startbildschirm / System-UI",
+  "active_processes.system.SceShellCore": "Systemkerndienst",
+  "active_processes.system.SceSysCore.elf": "Systemkern",
+  "active_processes.system.SceSysAvControl.elf": "Audio-/Videoausgabe",
+  "active_processes.system.SceRedisServer": "Systemdatenbank-Server",
+  "active_processes.system.SceVideoCoreServer": "Videokerndienst",
+  "active_processes.system.ScePartyDaemon": "Party / Sprachchat",
+  "active_processes.system.SceVdecProxy.elf": "Videodecoder-Proxy",
+  "active_processes.system.mini-syscore.elf": "Minimaler Systemkern",
+  "active_processes.system.eboot.bin": "Laufendes Spiel oder App",
   "storage_hub.category_all": "Alle"
 }
