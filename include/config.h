@@ -61,6 +61,9 @@ int config_update_list_entry(const char *path, const char *old_key, const char *
 
 /* Favorites management */
 int config_get_favorites_csv(char *out_buf, size_t max_size, int *out_file_exists);
+/* USB files whose name contains one of these entries (case-insensitive) are hidden.
+ * Set with USB_BLACKLIST in /set_config; USB_BLACKLIST_DEFAULT until first saved. */
+int config_get_usb_blacklist_csv(char *out_buf, size_t max_size);
 int config_save_favorites_csv(const char *csv);
 int pldmgr_favorites_update_entry(const char *old_key, const char *new_key);
 

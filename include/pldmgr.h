@@ -54,6 +54,8 @@
 #define MENU_VERSION "0.6.5"
 #define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"
 #define FAVORITES_CONFIG_PATH PLDMGR_DATA_DIR "/favorites.txt"
+#define USB_BLACKLIST_PATH PLDMGR_DATA_DIR "/usb_blacklist.txt"
+#define USB_BLACKLIST_DEFAULT "$RECYCLE"
 #define PLDMGR_CONFIG_PATH PLDMGR_DATA_DIR "/pldmgr_config.txt"
 #define REPOSITORY_CACHE_PATH PLDMGR_DATA_DIR "/repository_cache.json"
 #define PAYLOADS_STORAGE_DIR PLDMGR_DATA_DIR "/payloads"

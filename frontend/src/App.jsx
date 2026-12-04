@@ -104,6 +104,11 @@ function App() {
   const [logs, setLogs] = useState([])
   const [payloads, setPayloads] = useState([])
   const [config, setConfig] = useState({})
+  // USB blacklist setting: hide USB files whose name contains an entry (case-insensitive).
+  const isBlockedUsb = useMemo(() => {
+    const blocked = String(config.USB_BLACKLIST || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean)
+    return (path) => path.startsWith('/mnt/usb') && blocked.some((entry) => path.split('/').pop().toLowerCase().includes(entry))
+  }, [config.USB_BLACKLIST])
   const [ip, setIp] = useState('0.0.0.0')
   const [loading, setLoading] = useState(false)
   const [activeLoadingPayload, setActiveLoadingPayload] = useState(null)
@@ -281,6 +286,8 @@ function App() {
     setToasts(prev => prev.filter(t => t.id !== id))
   }
 
+  const visiblePayloads = useMemo(() => payloads.filter((path) => !isBlockedUsb(path)), [payloads, isBlockedUsb])
+
   const dashboardItems = useMemo(() => {
     const list = items
       .filter((it) => it && it.slot && !isSystemPayload(it.filename) && !isSystemPayload(it.name) && it.id !== 'pldmgr')
@@ -309,6 +316,7 @@ function App() {
     }
 
     for (const usbPath of usbPayloads) {
+      if (isBlockedUsb(usbPath)) continue
       const fn = typeof usbPath === 'string' ? usbPath.split('/').pop() : ''
       list.push({
         key: usbPath,
@@ -323,7 +331,7 @@ function App() {
     }
 
     return list
-  }, [items, usbPayloads])
+  }, [items, usbPayloads, isBlockedUsb])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
@@ -1065,7 +1073,7 @@ function App() {
             <StorageHub
               items={items}
               self={selfUpdate}
-              payloads={payloads}
+              payloads={visiblePayloads}
               payloadMeta={payloadMeta}
               onInstall={handleInstall}
               onDelete={handleDelete}
@@ -1102,7 +1110,7 @@ function App() {
           {view === 'autoload' && (
             <AutoloadView
               items={items}
-              payloads={payloads}
+              payloads={visiblePayloads}
               config={config}
               onSaveConfig={handleSaveConfig}
               onToast={addToast}
