@@ -279,5 +279,7 @@
   "payload_detail.open_issues": "Open meldingen",
   "payload_detail.last_commit": "Laatste commit {{date}}",
   "payload_detail.license": "Licentie",
-  "payload_detail.archived": "Gearchiveerd"
+  "payload_detail.archived": "Gearchiveerd",
+  "external_install.title": "ShadowMountPlus installeert {{name}}",
+  "external_install.hint": "Payload-installaties wachten tot dit klaar is."
 }

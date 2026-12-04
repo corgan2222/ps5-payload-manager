@@ -277,5 +277,7 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus 正在安装 {{name}}",
+  "external_install.hint": "Payload 安装将等待此操作完成。"
 }

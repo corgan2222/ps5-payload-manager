@@ -36,6 +36,7 @@ import PayloadButton from './components/ui/PayloadButton'
 import PayloadIcon from './components/ui/PayloadIcon'
 import PayloadName from './components/ui/PayloadName'
 import LogoIcon from './components/ui/LogoIcon'
+import ExternalInstallBar from './components/ui/ExternalInstallBar'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 
 // Views
@@ -859,6 +860,7 @@ function App() {
                 ? "pt-16 px-16 pb-12 flex-1 overflow-y-auto"
                 : "pt-6 px-6 pb-36 md:pt-16 md:px-16 md:pb-12 md:flex-1 md:overflow-y-auto")
         )}>
+          <ExternalInstallBar />
           <ErrorBoundary title={t("app.error.view_error", "View Render Error")} canDismiss>
           {view === 'dashboard' && (() => {
             const itemMap = new Map()

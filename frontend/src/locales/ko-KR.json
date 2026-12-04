@@ -277,5 +277,7 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "external_install.title": "ShadowMountPlus가 {{name}}을(를) 설치하는 중",
+  "external_install.hint": "페이로드 설치는 이 작업이 끝날 때까지 대기합니다."
 }
