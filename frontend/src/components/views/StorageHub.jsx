@@ -597,6 +597,8 @@ const StorageHub = ({
               // Auto-expand if there's only 1 source, otherwise respect state or active search
               // A search or category filter opens every catalog, but each can still be closed by hand.
               const filtering = search.trim() !== '' || categoryFilter !== ''
+              // Sources without a match are hidden while searching or filtering.
+              if (filtering && availablePayloads.length === 0) return null
               const isExpanded = enrichedSources.length === 1 ||
                 (filtering ? !collapsedSources.includes(src.id) : expandedSource === src.id)
 
