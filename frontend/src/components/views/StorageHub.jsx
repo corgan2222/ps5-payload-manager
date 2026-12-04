@@ -11,6 +11,7 @@ import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadCard from '../ui/PayloadCard'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
+import ExternalLinkModal from '../ui/ExternalLinkModal'
 
 const StorageHub = ({
   items = [],
@@ -357,6 +358,9 @@ const StorageHub = ({
 
   return (
     <div className="space-y-12 animate-in fade-in duration-300">
+      {setExternalLinkUrl && (
+        <ExternalLinkModal url={externalLinkUrl} onClose={() => setExternalLinkUrl(null)} />
+      )}
       {/* Conflict Modal */}
       <Modal
         show={Boolean(conflictPrompt)}
@@ -706,6 +710,7 @@ const StorageHub = ({
                                   statusInfo={p.statusInfo}
                                   isUpdate={p.isUpdate}
                                   isInstalled={p.isInstalled}
+                                  onOpenRepo={setExternalLinkUrl}
                                   onClick={() =>
                                     handlePayloadSelect({
                                       payload: p,
@@ -730,6 +735,7 @@ const StorageHub = ({
                               statusInfo={p.statusInfo}
                               isUpdate={p.isUpdate}
                               isInstalled={p.isInstalled}
+                              onOpenRepo={setExternalLinkUrl}
                               onClick={() =>
                                 handlePayloadSelect({
                                   payload: p,
