@@ -28,7 +28,7 @@ import { useRepository } from './contexts/RepositoryContext'
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
 import { slug, compareVersions } from './utils/versions'
-import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatus'
+import { resolveSourceDisplayName, isOfficialSource, isGitHubUrl } from './utils/payloadStatus'
 
 // UI Components
 import Toast from './components/ui/Toast'
@@ -73,7 +73,13 @@ function App() {
   const [usbPayloads, setUsbPayloads] = useState([])
   const [uploadConflictModal, setUploadConflictModal] = useState({ show: false, file: null, folderName: '' })
   const [conflictPrompt, setConflictPrompt] = useState(null)
-  const [externalLinkUrl, setExternalLinkUrl] = useState(null)
+  const [externalLinkUrl, setExternalLinkUrlState] = useState(null)
+  // In a desktop or phone browser GitHub links open right away; the PS5 browser
+  // leaves the dashboard for them, so it keeps the confirmation.
+  const setExternalLinkUrl = useCallback((url) => {
+    if (url && !isPS5 && isGitHubUrl(url)) window.open(url, '_blank', 'noopener,noreferrer')
+    else setExternalLinkUrlState(url)
+  }, [])
   const [installingPayloadId, setInstallingPayloadId] = useState(null)
   const [view, setView] = useState(() => {
     if (typeof window !== 'undefined' && window.location?.hash) {
