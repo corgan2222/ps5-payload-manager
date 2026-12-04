@@ -34,7 +34,7 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
     : labels.get(entry) || entry.split('/').pop()
 
   return (
-    <section className="space-y-6 mt-12">
+    <section className="space-y-6 mt-12 pb-12 shrink-0">
       <div>
         <h3 className="label-caps !text-ps-blue flex items-center space-x-4 text-lg">
           <Layers className="w-6 h-6" />
