@@ -279,5 +279,10 @@
   "payload_detail.open_issues": "Offene Issues",
   "payload_detail.last_commit": "Letzter Commit {{date}}",
   "payload_detail.license": "Lizenz",
-  "payload_detail.archived": "Archiviert"
+  "payload_detail.archived": "Archiviert",
+  "settings.fullscreen_title": "Vollbild",
+  "settings.fullscreen_desc": "Payload Manager ohne Browserleisten anzeigen. Mit Esc (oder der Zurück-Taste des Browsers) verlassen.",
+  "settings.fullscreen_enter": "Vollbild",
+  "settings.fullscreen_exit": "Vollbild beenden",
+  "settings.fullscreen_unsupported": "Von diesem Browser nicht unterstützt"
 }

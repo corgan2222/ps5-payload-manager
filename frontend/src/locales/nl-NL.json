@@ -279,5 +279,10 @@
   "payload_detail.open_issues": "Open meldingen",
   "payload_detail.last_commit": "Laatste commit {{date}}",
   "payload_detail.license": "Licentie",
-  "payload_detail.archived": "Gearchiveerd"
+  "payload_detail.archived": "Gearchiveerd",
+  "settings.fullscreen_title": "Volledig scherm",
+  "settings.fullscreen_desc": "Payload Manager tonen zonder browserbalken. Druk op Esc (of de terugknop van de browser) om te verlaten.",
+  "settings.fullscreen_enter": "Volledig scherm",
+  "settings.fullscreen_exit": "Volledig scherm verlaten",
+  "settings.fullscreen_unsupported": "Niet ondersteund door deze browser"
 }

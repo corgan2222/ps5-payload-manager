@@ -277,5 +277,10 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "settings.fullscreen_title": "全屏",
+  "settings.fullscreen_desc": "隐藏浏览器栏显示 Payload 管理器。按 Esc（或浏览器的返回按钮）退出。",
+  "settings.fullscreen_enter": "全屏",
+  "settings.fullscreen_exit": "退出全屏",
+  "settings.fullscreen_unsupported": "此浏览器不支持"
 }

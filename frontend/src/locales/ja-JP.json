@@ -277,5 +277,10 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "settings.fullscreen_title": "全画面表示",
+  "settings.fullscreen_desc": "ブラウザのバーを隠してペイロードマネージャーを表示します。終了するには Esc（またはブラウザの戻るボタン）を押します。",
+  "settings.fullscreen_enter": "全画面表示",
+  "settings.fullscreen_exit": "全画面表示を終了",
+  "settings.fullscreen_unsupported": "このブラウザでは使用できません"
 }

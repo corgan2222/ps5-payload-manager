@@ -279,5 +279,10 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "settings.fullscreen_title": "تمام‌صفحه",
+  "settings.fullscreen_desc": "نمایش Payload Manager بدون نوارهای مرورگر. برای خروج Esc (یا دکمه بازگشت مرورگر) را بزنید.",
+  "settings.fullscreen_enter": "تمام‌صفحه",
+  "settings.fullscreen_exit": "خروج از تمام‌صفحه",
+  "settings.fullscreen_unsupported": "این مرورگر پشتیبانی نمی‌کند"
 }

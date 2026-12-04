@@ -281,5 +281,10 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "settings.fullscreen_title": "Plein écran",
+  "settings.fullscreen_desc": "Affiche Payload Manager sans les barres du navigateur. Appuyez sur Échap (ou le bouton Retour du navigateur) pour quitter.",
+  "settings.fullscreen_enter": "Plein écran",
+  "settings.fullscreen_exit": "Quitter le plein écran",
+  "settings.fullscreen_unsupported": "Non pris en charge par ce navigateur"
 }

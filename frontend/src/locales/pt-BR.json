@@ -281,5 +281,10 @@
   "payload_detail.open_issues": "Open issues",
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
-  "payload_detail.archived": "Archived"
+  "payload_detail.archived": "Archived",
+  "settings.fullscreen_title": "Tela cheia",
+  "settings.fullscreen_desc": "Mostra o Payload Manager sem as barras do navegador. Pressione Esc (ou o botão Voltar do navegador) para sair.",
+  "settings.fullscreen_enter": "Tela cheia",
+  "settings.fullscreen_exit": "Sair da tela cheia",
+  "settings.fullscreen_unsupported": "Não suportado por este navegador"
 }
