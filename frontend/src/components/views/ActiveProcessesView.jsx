@@ -3,7 +3,23 @@ import { apiFetch, mutationFetch } from '../../utils/mutationRequest'
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info, Trash2 } from 'lucide-react'
 import { useTranslation, Trans } from 'react-i18next'
-import { cn } from '../../utils/helpers'
+import { cn, getBaseName } from '../../utils/helpers'
+import { useRepository } from '../../contexts/RepositoryContext'
+import PayloadIcon from '../ui/PayloadIcon'
+
+// Well-known PS5 system processes; anything else shows its raw name only.
+const SYSTEM_PROCESSES = {
+  'SceShellUI': 'PS5 home screen / system UI',
+  'SceShellCore': 'System core service',
+  'SceSysCore.elf': 'System core',
+  'SceSysAvControl.elf': 'Audio/video output control',
+  'SceRedisServer': 'System database server',
+  'SceVideoCoreServer': 'Video core service',
+  'ScePartyDaemon': 'Party / voice chat',
+  'SceVdecProxy.elf': 'Video decoder proxy',
+  'mini-syscore.elf': 'Minimal system core',
+  'eboot.bin': 'Running game or app',
+}
 
 const ActiveProcessesView = ({ addToast, showConfirm }) => {
   const { t } = useTranslation()
@@ -12,6 +28,25 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
   const [error, setError] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [search, setSearch] = useState('')
+  const { sources } = useRepository()
+
+  // Payload processes usually run as "<name>.elf"; match repository entries by base name.
+  const payloadsByBase = useMemo(() => {
+    const map = new Map()
+    for (const src of sources) for (const p of src.payloads) {
+      const base = getBaseName(p.filename)
+      if (base && !map.has(base)) map.set(base, p)
+    }
+    return map
+  }, [sources])
+
+  const describe = useCallback((proc) => {
+    const payload = /\.(elf|bin)$/i.test(proc.name) ? payloadsByBase.get(getBaseName(proc.name)) : null
+    const system = SYSTEM_PROCESSES[proc.name]
+    const label = proc.title_name || payload?.name ||
+      (system ? t(`active_processes.system.${proc.name}`, system) : null)
+    return { label, payload }
+  }, [payloadsByBase, t])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)
@@ -61,10 +96,11 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
     }
     if (search.trim() !== '') {
       const q = search.toLowerCase()
-      result = result.filter(p => p.name.toLowerCase().includes(q))
+      result = result.filter(p => [p.name, p.title_id, describe(p).label]
+        .some(v => v && v.toLowerCase().includes(q)))
     }
     return result
-  }, [processes, showAll, search])
+  }, [processes, showAll, search, describe])
 
   const handleKill = (proc) => {
     const isCritical = proc.name === 'pldmgr.elf' || proc.name === 'elfldr.elf';
@@ -163,20 +199,27 @@ const ActiveProcessesView = ({ addToast, showConfirm }) => {
           <div className="grid grid-cols-1 gap-4">
             {filteredProcesses.map((p) => {
               const critical = p.name === 'pldmgr.elf' || p.name === 'elfldr.elf';
+              const { label, payload } = describe(p)
               return (
                 <div key={p.pid} className={cn(
                   "glass-card p-4 md:p-6 rounded-2xl flex flex-row items-center justify-between gap-4 border-white/10 hover:border-ps-blue/20 transition-all bg-white/[0.01]"
                 )}>
                   <div className="flex items-center space-x-4 min-w-0 flex-1">
-                    <div className={cn(
-                      "p-3 rounded-xl flex-shrink-0",
-                      p.is_daemon ? "bg-ps-blue/10 text-ps-blue" : "bg-white/5 text-zinc-400"
-                    )}>
-                      <Cpu className="w-6 h-6" />
-                    </div>
+                    {payload?.icon ? (
+                      <PayloadIcon icon={payload.icon} name={p.name} className="w-12 h-12 text-xl shrink-0" />
+                    ) : (
+                      <div className={cn(
+                        "p-3 rounded-xl flex-shrink-0",
+                        p.is_daemon ? "bg-ps-blue/10 text-ps-blue" : "bg-white/5 text-zinc-400"
+                      )}>
+                        <Cpu className="w-6 h-6" />
+                      </div>
+                    )}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-xl font-bold text-white truncate">{p.name}</h3>
-                      <div className="flex items-center space-x-4 text-xs font-mono text-zinc-500 uppercase tracking-wider">
+                      <h3 className="text-xl font-bold text-white break-words">{label || p.name}</h3>
+                      {label && <p className="text-xs font-mono text-zinc-400 break-all">{p.name}</p>}
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-zinc-500 uppercase tracking-wider">
+                        {p.title_id && <span>ID: <span className="text-zinc-300">{p.title_id}</span></span>}
                         <span>PID: <span className="text-zinc-300">{p.pid}</span></span>
                         <span>MEM: <span className="text-zinc-300">{p.memory.toFixed(1)} MiB</span></span>
                       </div>

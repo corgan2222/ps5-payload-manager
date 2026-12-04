@@ -90,6 +90,8 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
                         assert entries[1]['memory'] == 16.0, actual
                         assert entries[1]['is_daemon'] is True, actual
                         assert entries[2]['is_daemon'] is False and entries[3]['is_daemon'] is False, actual
+                        assert entries[2]['title_id'] == 'PPSA01234' and entries[2]['title_name'] == 'Spiel "Q"', actual
+                        assert entries[1]['title_id'] == '' and entries[1]['title_name'] == '', actual
                         assert entries[4]['name'] == 'a"\\\n.elf' and entries[4]['is_daemon'] is True, actual
             attempts = 3 if scenario == 'grow-always' else 2 if scenario == 'grow' else 1
             assert actual['queries'] == actual['lookup_queries'] == attempts, (scenario, actual)
