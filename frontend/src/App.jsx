@@ -108,6 +108,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [activeLoadingPayload, setActiveLoadingPayload] = useState(null)
   const [launchHistory, setLaunchHistory] = useState([])
+  const [appVersion, setAppVersion] = useState('')
   const [toasts, setToasts] = useState([])
   const [loadingPayloads, setLoadingPayloads] = useState(true)
   const [downloadModal, setDownloadModal] = useState({ show: false, name: '', progress: 0 })
@@ -615,6 +616,7 @@ function App() {
       try {
         const verRes = await apiFetch('/version', { signal: controller.signal }).then(r => r.text())
         if (verRes.toLowerCase().includes('<!doctype')) offline = true
+        else if (!controller.aborted) setAppVersion(verRes.trim())
       } catch {
         offline = true
       }
@@ -809,6 +811,11 @@ function App() {
           </nav>
 
           <div className="pt-6 border-t border-white/5">
+            {appVersion && (
+              <p className={cn("pb-3 text-xs font-mono text-zinc-600 select-text", sidebarExpanded ? "px-4" : "text-center text-[10px]")} title={`Payload Manager v${appVersion}`}>
+                v{appVersion}
+              </p>
+            )}
             <NavButton
               sidebar
               sidebarExpanded={sidebarExpanded}
