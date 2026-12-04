@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { Layers, Play, Plus, Trash2, X, Zap, Loader2 } from 'lucide-react'
+import { Layers, Play, Plus, Trash2, X, Zap, Loader2, ChevronUp, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../utils/helpers'
 import { parseGroups, serializeGroups, cleanGroupName } from '../../utils/autoloadGroups'
@@ -14,6 +14,14 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
 
   const save = (next) => onSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(next) })
   const update = (index, change) => save(groups.map((g, i) => (i === index ? { ...g, ...change } : g)))
+  const move = (index, entryIndex, step) => {
+    const entries = [...groups[index].entries]
+    const [entry] = entries.splice(entryIndex, 1)
+    entries.splice(entryIndex + step, 0, entry)
+    update(index, { entries })
+  }
+  // Same look as the move buttons of the base autoload list.
+  const moveButton = "p-1.5 bg-white/5 hover:bg-ps-blue focus:bg-ps-blue hover:text-white focus:text-white text-zinc-400 rounded-lg border border-white/5 hover:border-ps-blue focus:border-ps-blue transition-all disabled:opacity-20 disabled:pointer-events-none"
   const addGroup = (e) => {
     e.preventDefault()
     const name = cleanGroupName(newName)
@@ -80,14 +88,34 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
                   {entry.startsWith('!') && <Zap className="w-4 h-4 shrink-0" />}
                   <span className="break-words min-w-0" title={entry}>{entryLabel(entry)}</span>
                 </span>
-                <button
-                  type="button"
-                  onClick={() => update(index, { entries: group.entries.filter((_, i) => i !== entryIndex) })}
-                  aria-label={t("app.buttons.clear", "Clear")}
-                  className="p-1 text-zinc-500 hover:text-white shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <span className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => move(index, entryIndex, -1)}
+                    disabled={entryIndex === 0}
+                    title={t("autoload.move_up", "Move Up")}
+                    className={moveButton}
+                  >
+                    <ChevronUp className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => move(index, entryIndex, 1)}
+                    disabled={entryIndex === group.entries.length - 1}
+                    title={t("autoload.move_down", "Move Down")}
+                    className={moveButton}
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update(index, { entries: group.entries.filter((_, i) => i !== entryIndex) })}
+                    aria-label={t("app.buttons.clear", "Clear")}
+                    className="p-1 text-zinc-500 hover:text-white"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </span>
               </li>
             ))}
           </ol>
