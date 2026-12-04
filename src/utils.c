@@ -170,7 +170,13 @@ int is_pldmgr_official_source(const char *url) {
     if (!url) return 0;
     size_t n = strlen(url);
     while (n && url[n - 1] == '/') n--;
-    return n == strlen(REPOSITORY_SOURCE_URL) && !strncmp(url, REPOSITORY_SOURCE_URL, n);
+#ifdef PLDMGR_NG
+    /* PLDMGR-NG updates itself from its own catalog; upstream's "pldmgr" entry would replace it with the original. */
+    const char *official = NG_SOURCE_URL;
+#else
+    const char *official = REPOSITORY_SOURCE_URL;
+#endif
+    return n == strlen(official) && !strncmp(url, official, n);
 }
 
 int is_legacy_official_repo_url(const char *url) {

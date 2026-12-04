@@ -16,9 +16,12 @@ export function isOfficialSource(sourceName, sourceUrl) {
   return s === 'official repository' || isOfficialRepoUrl(s);
 }
 
+// PLDMGR-NG updates itself from its own catalog (the built-in second source), not from upstream's.
+export const SELF_UPDATE_REPOSITORY_URL = 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json';
+
 export function isOfficialSelfUpdate(payload, srcUrl) {
   return (payload?.id || slug(payload?.name || payload?.filename)) === 'pldmgr' &&
-    isOfficialRepoUrl(srcUrl);
+    normalizeUrl(srcUrl) === SELF_UPDATE_REPOSITORY_URL;
 }
 
 export function isRepositoryPayloadVisible(payload, srcUrl) {

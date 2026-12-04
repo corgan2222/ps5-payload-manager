@@ -43,7 +43,7 @@ jobs:
           fi
           echo "Release $TAG does not exist. Proceeding."
 
-      - name: Build Payload Manager
+      - name: Build PLDMGR-NG
         run: |
           chmod +x build_release.sh
           ./build_release.sh
@@ -57,14 +57,14 @@ jobs:
           # Get the most recent tag before this release to generate the changelog link
           PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
           
+          # Release notes: this version's section of CHANGELOG.md, then the compare link.
+          awk -v tag="## $TAG" 'index($0, tag) == 1 {on=1; next} on && /^## v/ {exit} on' CHANGELOG.md > notes.md
           if [ -n "$PREV_TAG" ]; then
-            NOTES="Full Changelog: https://github.com/${{ github.repository }}/compare/$PREV_TAG...$TAG"
-          else
-            NOTES="First Release."
+            printf '%s' "Full Changelog: https://github.com/${{ github.repository }}/compare/$PREV_TAG...$TAG" >> notes.md
           fi
           
           # Create the release and upload the ELF file
           gh release create "$TAG" \
-            --title "$TAG" \
-            --notes "$NOTES" \
-            "pldmgr_v${VERSION}.elf"
+            --title "PLDMGR-NG $TAG" \
+            --notes-file notes.md \
+            "pldmgr-ng_v${VERSION}.elf"
