@@ -131,7 +131,6 @@
   "manage_sources.source_url_label": "Адреса джерела",
   "manage_sources.add_source_btn": "Додати джерело",
   "manage_sources.add_new_title": "Додати нове джерело",
-  "manage_sources.add_new_desc": "Вставте адресу файлу JSON.",
   "manage_sources.validating": "Перевірка...",
   "manage_sources.add_btn": "Додати",
   "manage_sources.cancel_btn": "Скасувати",
@@ -304,5 +303,6 @@
   "app.dashboard.open_repo": "Open repository",
   "app.dashboard.installed": "Installed",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Installed: {{version}}"
+  "app.dashboard.installed_version": "Installed: {{version}}",
+  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates."
 }

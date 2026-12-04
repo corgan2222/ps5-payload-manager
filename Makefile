@@ -25,7 +25,7 @@ SRCS := src/main.c src/http_server.c src/config.c src/log_server.c \
         src/payload_mgr.c src/process_mgr.c \
         src/ps5_launcher.c src/notification.c src/utils.c src/autoload.c \
         src/app_installer.c src/history_mgr.c src/slot.c src/http_probe.c \
-        src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c
+        src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c \n        src/github_source.c
 OBJS := $(SRCS:.c=.o)
 ELF  := pldmgr.elf
 
@@ -54,6 +54,7 @@ test-host:
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_escape_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_decode_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_backend_tests.py
+	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_github_source_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_size_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_allocation_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_integrity_tests.py

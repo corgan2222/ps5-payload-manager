@@ -131,7 +131,6 @@
   "manage_sources.source_url_label": "ソースのURL",
   "manage_sources.add_source_btn": "ソースを追加",
   "manage_sources.add_new_title": "新しいソースを追加",
-  "manage_sources.add_new_desc": "JSONファイルのURLを貼り付けてください。",
   "manage_sources.validating": "確認中…",
   "manage_sources.add_btn": "追加",
   "manage_sources.cancel_btn": "キャンセル",
@@ -298,5 +297,6 @@
   "app.dashboard.open_repo": "Open repository",
   "app.dashboard.installed": "Installed",
   "app.dashboard.usb": "USB",
-  "app.dashboard.installed_version": "Installed: {{version}}"
+  "app.dashboard.installed_version": "Installed: {{version}}",
+  "manage_sources.add_new_desc_github": "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates."
 }

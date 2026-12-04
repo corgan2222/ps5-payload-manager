@@ -285,14 +285,14 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
         <form onSubmit={handleAdd} className="p-6 glass-card rounded-2xl border border-white/10 space-y-4">
           <p className="font-bold text-white text-lg">{t("manage_sources.add_new_title", "Add a New Source")}</p>
           <p className="text-sm text-zinc-500">
-            {t("manage_sources.add_new_desc", "Paste the URL to a JSON file.")}
+            {t("manage_sources.add_new_desc_github", "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates.")}
           </p>
           <div className="flex flex-col lg:flex-row gap-3">
             <input
               type="url"
               value={newUrl}
               onChange={e => setNewUrl(e.target.value)}
-              placeholder="https://example.com/payloads.json"
+              placeholder="https://example.com/payloads.json  ·  https://github.com/owner/repo"
               className="flex-1 bg-white/5 border border-white/10 rounded-xl px-5 py-3 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-ps-blue/50 transition-colors w-full"
               autoFocus
               disabled={adding}
