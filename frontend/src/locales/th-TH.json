@@ -278,8 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "app.dashboard.newer_in_catalog": "Newer: {{version}}",
-  "storage_hub.install_from_repo": "Install from repo",
-  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.",
-  "storage_hub.usb_already_installed": "Installed: {{version}} ({{source}})"
+  "app.dashboard.newer_in_catalog": "ใหม่กว่า: {{version}}",
+  "storage_hub.install_from_repo": "ติดตั้งจาก repo",
+  "storage_hub.install_from_repo_hint": "สำเนาจาก repository จะถูกตรวจสอบความสมบูรณ์และได้รับอัปเดตผ่าน Payload Manager ส่วนไฟล์จาก USB จะไม่อัปเดตเลย",
+  "storage_hub.usb_already_installed": "ติดตั้งแล้ว: {{version}} ({{source}})"
 }

@@ -282,8 +282,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "app.dashboard.newer_in_catalog": "Newer: {{version}}",
-  "storage_hub.install_from_repo": "Install from repo",
-  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.",
-  "storage_hub.usb_already_installed": "Installed: {{version}} ({{source}})"
+  "app.dashboard.newer_in_catalog": "Plus récent : {{version}}",
+  "storage_hub.install_from_repo": "Installer depuis le dépôt",
+  "storage_hub.install_from_repo_hint": "La copie du dépôt est vérifiée pour son intégrité et reçoit les mises à jour via Payload Manager ; un fichier USB n'est jamais mis à jour.",
+  "storage_hub.usb_already_installed": "Installé : {{version}} ({{source}})"
 }

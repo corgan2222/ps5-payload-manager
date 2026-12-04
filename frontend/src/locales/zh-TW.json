@@ -278,8 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "app.dashboard.newer_in_catalog": "Newer: {{version}}",
-  "storage_hub.install_from_repo": "Install from repo",
-  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.",
-  "storage_hub.usb_already_installed": "Installed: {{version}} ({{source}})"
+  "app.dashboard.newer_in_catalog": "較新版本：{{version}}",
+  "storage_hub.install_from_repo": "從儲存庫安裝",
+  "storage_hub.install_from_repo_hint": "儲存庫中的副本會進行完整性檢查，並透過 Payload Manager 取得更新；USB 檔案不會更新。",
+  "storage_hub.usb_already_installed": "已安裝：{{version}}（{{source}}）"
 }

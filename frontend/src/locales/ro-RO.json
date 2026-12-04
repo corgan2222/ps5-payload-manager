@@ -282,8 +282,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "app.dashboard.newer_in_catalog": "Newer: {{version}}",
-  "storage_hub.install_from_repo": "Install from repo",
-  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.",
-  "storage_hub.usb_already_installed": "Installed: {{version}} ({{source}})"
+  "app.dashboard.newer_in_catalog": "Mai nou: {{version}}",
+  "storage_hub.install_from_repo": "Instalează din depozit",
+  "storage_hub.install_from_repo_hint": "Copia din depozit este verificată pentru integritate și primește actualizări prin Payload Manager; un fișier USB nu se actualizează niciodată.",
+  "storage_hub.usb_already_installed": "Instalat: {{version}} ({{source}})"
 }

@@ -278,8 +278,8 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "app.dashboard.newer_in_catalog": "Newer: {{version}}",
-  "storage_hub.install_from_repo": "Install from repo",
-  "storage_hub.install_from_repo_hint": "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.",
-  "storage_hub.usb_already_installed": "Installed: {{version}} ({{source}})"
+  "app.dashboard.newer_in_catalog": "최신: {{version}}",
+  "storage_hub.install_from_repo": "저장소에서 설치",
+  "storage_hub.install_from_repo_hint": "저장소 사본은 무결성이 검사되고 페이로드 매니저를 통해 업데이트됩니다. USB 파일은 업데이트되지 않습니다.",
+  "storage_hub.usb_already_installed": "설치됨: {{version}} ({{source}})"
 }
