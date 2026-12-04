@@ -278,7 +278,7 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "settings.usb_blacklist_title": "USB Blacklist",
-  "settings.usb_blacklist_desc": "Hide USB files whose name contains one of these entries (comma-separated, case does not matter).",
-  "settings.save": "Save"
+  "settings.usb_blacklist_title": "USBブラックリスト",
+  "settings.usb_blacklist_desc": "名前にこれらの項目のいずれかを含む USB ファイルを非表示にします（カンマ区切り、大文字小文字は区別しません）。",
+  "settings.save": "保存"
 }

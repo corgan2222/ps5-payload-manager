@@ -284,7 +284,7 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "settings.usb_blacklist_title": "USB Blacklist",
-  "settings.usb_blacklist_desc": "Hide USB files whose name contains one of these entries (comma-separated, case does not matter).",
-  "settings.save": "Save"
+  "settings.usb_blacklist_title": "Чорний список USB",
+  "settings.usb_blacklist_desc": "Приховувати файли USB, в імені яких є один із цих записів (через кому, без урахування регістру).",
+  "settings.save": "Зберегти"
 }

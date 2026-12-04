@@ -280,7 +280,7 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "settings.usb_blacklist_title": "USB Blacklist",
-  "settings.usb_blacklist_desc": "Hide USB files whose name contains one of these entries (comma-separated, case does not matter).",
-  "settings.save": "Save"
+  "settings.usb_blacklist_title": "USB Kara Listesi",
+  "settings.usb_blacklist_desc": "Adı bu girdilerden birini içeren USB dosyalarını gizle (virgülle ayırın, büyük/küçük harf fark etmez).",
+  "settings.save": "Kaydet"
 }

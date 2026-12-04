@@ -278,7 +278,7 @@
   "payload_detail.last_commit": "Last commit {{date}}",
   "payload_detail.license": "License",
   "payload_detail.archived": "Archived",
-  "settings.usb_blacklist_title": "USB Blacklist",
-  "settings.usb_blacklist_desc": "Hide USB files whose name contains one of these entries (comma-separated, case does not matter).",
-  "settings.save": "Save"
+  "settings.usb_blacklist_title": "USB 黑名單",
+  "settings.usb_blacklist_desc": "隱藏名稱中包含以下任一項目的 USB 檔案（以逗號分隔，不區分大小寫）。",
+  "settings.save": "儲存"
 }
