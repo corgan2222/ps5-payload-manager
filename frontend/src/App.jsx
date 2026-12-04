@@ -13,7 +13,8 @@ import {
   Terminal,
   X,
   Star,
-  Trash2
+  Trash2,
+  Activity
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -31,6 +32,10 @@ import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatu
 // UI Components
 import Toast from './components/ui/Toast'
 import Modal from './components/ui/Modal'
+import CardMenu from './components/ui/CardMenu'
+import ExternalLinkModal from './components/ui/ExternalLinkModal'
+import { runningPayloads, norm } from './utils/processPayload'
+import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
 import PayloadIcon from './components/ui/PayloadIcon'
@@ -108,6 +113,11 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [activeLoadingPayload, setActiveLoadingPayload] = useState(null)
   const [launchHistory, setLaunchHistory] = useState([])
+  // Dashboard: which payloads are running, optional "running first" order, category filter, card menu.
+  const [dashProcesses, setDashProcesses] = useState([])
+  const [runningFirst, setRunningFirst] = useState(() => localStorage.getItem('dashRunningFirst') === '1')
+  const [dashCategory, setDashCategory] = useState('')
+  const [cardMenu, setCardMenu] = useState(null)
   const [toasts, setToasts] = useState([])
   const [loadingPayloads, setLoadingPayloads] = useState(true)
   const [downloadModal, setDownloadModal] = useState({ show: false, name: '', progress: 0 })
@@ -258,6 +268,24 @@ function App() {
       } catch { return null }
     } catch { return null }
   }, [])
+
+  const refreshProcesses = useCallback(async () => {
+    const data = await api('/processes_list')
+    if (Array.isArray(data?.processes)) setDashProcesses(data.processes)
+  }, [api])
+  useEffect(() => {
+    if (view !== 'dashboard') return undefined
+    const first = setTimeout(refreshProcesses, 0)
+    const interval = setInterval(refreshProcesses, 10000)
+    return () => { clearTimeout(first); clearInterval(interval) }
+  }, [view, refreshProcesses])
+  const catalog = useMemo(() => sources.flatMap((src) => src.payloads), [sources])
+  const running = useMemo(() => runningPayloads(dashProcesses, catalog, launchHistory), [dashProcesses, catalog, launchHistory])
+  const catalogByNorm = useMemo(() => {
+    const map = new Map()
+    for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
+    return map
+  }, [catalog])
 
   const showConfirm = (title, message, onConfirm) => {
     setConfirmModal({
@@ -870,6 +898,24 @@ function App() {
               .filter(Boolean)
             const activeFavoriteKeys = new Set(activeFavoriteItems.map(d => d.key))
             const unfavorited = dashboardItems.filter(d => !activeFavoriteKeys.has(d.key))
+
+            // Catalog entry and running processes of a dashboard item (repo, local or USB).
+            const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
+              catalogByNorm.get(norm(d.filename)) || null
+            const runOf = (d) => running.get(norm(d.filename)) || null
+            const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
+            const arrange = (list) => {
+              const shown = dashCategory ? list.filter((d) => entryOf(d)?.category === dashCategory) : list
+              return runningFirst ? [...shown.filter(runOf), ...shown.filter((d) => !runOf(d))] : shown
+            }
+            const stopPayload = (name, run) => showConfirm(
+              t("app.dashboard.stop", "Stop"),
+              t("app.dashboard.stop_confirm", "Stop {{name}}? These processes will be ended: {{processes}}", { name, processes: run.names.join(', ') }),
+              async () => {
+                for (const pid of run.pids) await mutationFetch(`/process_kill?pid=${pid}`).catch(() => { })
+                addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
+                setTimeout(refreshProcesses, 1000)
+              })
             
             // Extract translations to variables for i18next-parser compatibility
             const txtFavorites = t("app.dashboard.favorites", "Favorites")
@@ -923,6 +969,17 @@ function App() {
                 }
               }
 
+              const run = runOf(itemObj)
+              const entry = entryOf(itemObj)
+              const start = () => loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || itemObj.key || itemObj.path || ''), {
+                name: displayName, path: itemObj.path || itemObj.filename || '', version, icon, sourceName,
+              })
+              // Never offer to stop the manager itself or the loader it depends on.
+              const stoppable = run && !run.names.some((n) => /^(pldmgr|elfldr)/.test(n))
+              const openMenu = (x, y) => setCardMenu({
+                x, y, name: displayName, isRunning: Boolean(run), port: run?.port || 0, repoUrl: getRepoUrl(entry),
+                onStart: start, onStop: stoppable ? () => stopPayload(displayName, run) : null, onOpenRepo: setExternalLinkUrl,
+              })
               const pathProp = itemObj.isUsb ? itemObj.path : (itemObj.path || itemObj.filename || itemObj.slot || '')
               const slotOrKey = itemObj.slot || itemObj.key || itemObj.path || ''
               const favIndex = favoritePayloads.indexOf(itemObj.key)
@@ -951,6 +1008,8 @@ function App() {
                   icon={icon}
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false}
                   author={author}
+                  isRunning={Boolean(run)}
+                  onMenu={isFavoriteEditMode || isManageMode ? undefined : openMenu}
                   displayName={displayName}
                   isFavorite={isFavorite}
                   isLaunched={launchHistory.includes(itemObj.key) || launchHistory.includes(itemObj.path)}
@@ -983,6 +1042,16 @@ function App() {
                   </h2>
                   <div className="flex items-center space-x-3">
                     <button
+                      onClick={() => { localStorage.setItem('dashRunningFirst', runningFirst ? '0' : '1'); setRunningFirst(!runningFirst) }}
+                      className={cn(
+                        "p-3 rounded-full transition-colors flex items-center justify-center",
+                        runningFirst ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"
+                      )}
+                      title={t("app.dashboard.sort_running", "Running payloads first")}
+                    >
+                      <Activity className="w-6 h-6" />
+                    </button>
+                    <button
                       onClick={() => { setIsManageMode(!isManageMode); setIsFavoriteEditMode(false); }}
                       className={cn(
                         "p-3 rounded-full transition-colors flex items-center justify-center",
@@ -1004,6 +1073,27 @@ function App() {
                     </button>
                   </div>
                 </div>
+                {dashCategories.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-2 -mt-4">
+                    {['', ...dashCategories].map((cat) => (
+                      <button
+                        key={cat || 'all'}
+                        type="button"
+                        onClick={() => setDashCategory(cat)}
+                        className={cn(
+                          "px-3 py-1.5 rounded-full text-xs font-bold transition-colors border",
+                          dashCategory === cat
+                            ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
+                            : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
+                        )}
+                      >
+                        {cat ? t(`category.${cat}`, cat) : t("storage_hub.category_all", "All")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <CardMenu menu={cardMenu} onClose={() => setCardMenu(null)} />
+                <ExternalLinkModal url={externalLinkUrl} onClose={() => setExternalLinkUrl(null)} />
                 {loadingPayloads ? (
                   <div className={gridCols}>
                     {Array.from({ length: 4 }).map((_, i) => (
@@ -1033,19 +1123,19 @@ function App() {
                           <span className="text-sm font-bold tracking-widest uppercase text-yellow-400">{txtFavorites}</span>
                         </div>
                         <div className={gridCols}>
-                          {activeFavoriteItems.map(makeCard)}
+                          {arrange(activeFavoriteItems).map(makeCard)}
                         </div>
                         <div className="border-t border-white/5 pt-8">
                           <p className="text-sm font-bold tracking-widest uppercase text-zinc-500 mb-4">{txtOthers}</p>
                           <div className={gridCols}>
-                            {unfavorited.map(makeCard)}
+                            {arrange(unfavorited).map(makeCard)}
                           </div>
                         </div>
                       </div>
                     )}
                     {activeFavoriteItems.length === 0 && (
                       <div className={gridCols}>
-                        {dashboardItems.map(makeCard)}
+                        {arrange(dashboardItems).map(makeCard)}
                       </div>
                     )}
                   </div>

@@ -291,5 +291,13 @@
   "active_processes.state": "Status",
   "active_processes.port": "Poort",
   "active_processes.port_open": "bereikbaar",
-  "active_processes.port_closed": "niet bereikbaar"
+  "active_processes.port_closed": "niet bereikbaar",
+  "app.dashboard.running": "Actief",
+  "app.dashboard.sort_running": "Actieve payloads eerst",
+  "app.dashboard.menu": "Acties",
+  "app.dashboard.start": "Starten",
+  "app.dashboard.stop": "Stoppen",
+  "app.dashboard.stop_confirm": "{{name}} stoppen? Deze processen worden beëindigd: {{processes}}",
+  "app.dashboard.stopped": "{{name}} gestopt",
+  "app.dashboard.open_repo": "Repository openen"
 }
