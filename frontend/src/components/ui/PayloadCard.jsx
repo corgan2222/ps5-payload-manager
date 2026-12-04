@@ -24,31 +24,29 @@ const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isI
           : "border-white/10 hover:border-ps-blue/50"
       )}
     >
-      {/* Icon on the left */}
-      <div className="shrink-0 self-start">
+      {/* Icon on the left, full version centered below it */}
+      <div className="shrink-0 self-start flex flex-col items-center gap-2 w-16 sm:w-20">
         <PayloadIcon
           icon={payload.icon}
           name={payload.filename}
           className="w-16 h-16 sm:w-20 sm:h-20 text-2xl shadow-md"
         />
+        {payload.version && (
+          <span className="max-w-full text-center text-[10px] sm:text-[11px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded-md uppercase tracking-wider break-all border border-white/5">
+            {payload.version}
+          </span>
+        )}
       </div>
 
       {/* Content Column */}
       <div className="flex-1 min-w-0 flex flex-col justify-start">
-        {/* Title, then ELF file and full version on their own line */}
+        {/* Title with the ELF file directly below */}
         <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">
           {cleanDisplayName(payload.name, payload.version) || parsePayloadName(payload.filename).displayName}
         </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-          {payload.filename && (
-            <span className="text-[11px] text-zinc-500 font-mono break-all leading-tight">{payload.filename}</span>
-          )}
-          {payload.version && (
-            <span className="text-[10px] sm:text-[11px] text-zinc-400 font-bold bg-white/10 px-2 py-0.5 rounded-md uppercase tracking-wider break-all border border-white/5">
-              {payload.version}
-            </span>
-          )}
-        </div>
+        {payload.filename && (
+          <div className="text-[11px] text-zinc-500 font-mono break-all leading-tight">{payload.filename}</div>
+        )}
 
         {/* Description (max 3 lines) */}
         <p className={cn(
