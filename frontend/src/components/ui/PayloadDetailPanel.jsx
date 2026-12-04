@@ -262,7 +262,7 @@ const PayloadDetailPanel = ({
               );
             })()}
             {payload.filename && (
-              <span className="font-mono text-zinc-500 text-xs truncate max-w-[220px]" title={payload.filename}>
+              <span className="font-mono text-zinc-500 text-xs break-all" title={payload.filename}>
                 {payload.filename}
               </span>
             )}

@@ -512,9 +512,7 @@ function App() {
     setTimeout(() => setDownloadModal({ show: false }), 800)
   }
 
-  const handleInstall = async (p, sourceId, repoUrl, options = {}) => {
-    performInstall(p, sourceId, repoUrl, options)
-  }
+  const handleInstall = (p, sourceId, repoUrl, options = {}) => performInstall(p, sourceId, repoUrl, options)
 
   const performInstall = async (p, sourceId, repoUrl, options = {}) => {
     setConfirmModal({ show: false })

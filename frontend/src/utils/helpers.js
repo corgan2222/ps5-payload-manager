@@ -58,14 +58,6 @@ export const isSystemPayload = (filename) => {
   );
 };
 
-export const formatVersionTag = (version, maxLen = 8) => {
-  if (!version || typeof version !== 'string') return '';
-  const trimmed = version.trim();
-  if (trimmed.length <= maxLen) return trimmed;
-  const keepCount = Math.max(1, maxLen - 2);
-  return `...${trimmed.slice(-keepCount)}`;
-};
-
 export const formatSourceTag = (sourceName, maxLen = 20) => {
   if (!sourceName || typeof sourceName !== 'string') return '';
   const trimmed = sourceName.trim();
