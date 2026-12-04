@@ -140,7 +140,8 @@ app.get('/list_payloads', (req, res) => {
       "/data/pldmgr/goldhen_v2.4b17.elf",
       "/data/pldmgr/etaHEN_1.8.elf",
       "/data/pldmgr/kstuff.elf",
-      "/mnt/usb0/pldmgr/linux_loader.elf"
+      "/mnt/usb0/pldmgr/linux_loader.elf",
+      "/mnt/usb0/pldmgr/ftpsrv_v0.19.elf"
     ],
     meta: {
       // payloads with no entry here = local/direct upload (no badge shown)
@@ -320,7 +321,8 @@ app.post('/shutdown', (req, res) => {
 // SSE for logs
 app.get('/processes_list', (req, res) => res.json({ processes: [
   { pid: 41, name: 'pldmgr.elf', memory: 12.4, is_daemon: true, title_id: '', title_name: '' },
-  { pid: 52, name: 'ftpsrv.elf', memory: 3.1, is_daemon: true, title_id: '', title_name: '' },
+  { pid: 52, name: 'ftpsrv.elf', memory: 3.1, is_daemon: true, title_id: '', title_name: '', ppid: 99, threads: 1, uptime: 7380, cpu_ms: 840, state: 'sleep', wchan: 'accept', port: 2121, listening: req.query.details === '1' ? true : null },
+  { pid: 99, name: 'elfldr.elf', memory: 7.0, is_daemon: true, title_id: '', title_name: '', ppid: 71, threads: 2, uptime: 7400, cpu_ms: 12100, state: 'sleep', wchan: 'accept', port: 9021, listening: null },
   { pid: 60, name: 'SceShellUI', memory: 410.2, is_daemon: false, title_id: 'NPXS40087', title_name: '' },
   { pid: 77, name: 'eboot.bin', memory: 5120.0, is_daemon: false, title_id: 'PPSA01234', title_name: 'Astro Demo Game' },
 ] }));

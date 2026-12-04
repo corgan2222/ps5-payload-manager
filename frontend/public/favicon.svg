@@ -1,16 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#0095ff"/>
-  <g transform="translate(60, 64) scale(16)" fill="#ffffff">
-    <!-- Sidebar Line -->
-    <rect x="2" y="4" width="2.5" height="16" rx="1"/>
-    
-    <!-- Payload Grid -->
-    <rect x="7.5" y="7" width="4" height="4" rx="1"/>
-    <rect x="13" y="7" width="4" height="4" rx="1"/>
-    <rect x="18.5" y="7" width="4" height="4" rx="1"/>
-    
-    <rect x="7.5" y="13" width="4" height="4" rx="1"/>
-    <rect x="13" y="13" width="4" height="4" rx="1"/>
-    <rect x="18.5" y="13" width="4" height="4" rx="1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14101f"/>
+      <stop offset="0.65" stop-color="#4a2240"/>
+      <stop offset="1" stop-color="#9a4a4a"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3c98b"/>
+      <stop offset="1" stop-color="#b8506a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="32" cy="40" r="17" fill="url(#sun)" opacity="0.8"/>
+  <rect x="10" y="44" width="44" height="2.5" fill="#4a2240"/>
+  <rect x="10" y="50" width="44" height="3" fill="#4a2240"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Bebas Neue, Impact, Arial Black, sans-serif" font-weight="bold" font-size="34"
+        fill="#ffffff" stroke="#7fd3cc" stroke-width="1.2">NG</text>
 </svg>

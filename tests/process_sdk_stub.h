@@ -16,13 +16,22 @@
 struct kinfo_proc {
     int ki_structsize;
     char pad0[68];
-    pid_t ki_pid;
-    char pad1[188];
-    int64_t ki_rssize;
-    char pad2[122];
-    char ki_tdname[17];
+    pid_t ki_pid;               /* 72 */
+    pid_t ki_ppid;              /* 76 */
+    char pad1[184];
+    int64_t ki_rssize;          /* 264 */
+    char pad2[56];
+    uint64_t ki_runtime;        /* 328 */
+    struct { int64_t tv_sec, tv_usec; } ki_start; /* 336 */
     char pad3[36];
-    char ki_comm[20];
-    char tail[621];
+    char ki_stat;               /* 388 */
+    char pad4[5];
+    char ki_tdname[17];         /* 394 */
+    char ki_wmesg[9];           /* 411 */
+    char pad5[27];
+    char ki_comm[20];           /* 447 */
+    char pad6[129];
+    int ki_numthreads;          /* 596 */
+    char tail[488];
 };
 #endif

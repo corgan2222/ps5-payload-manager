@@ -42,6 +42,14 @@ int config_handle_set_json(const char *data) {
     test_post_size = strlen(data);
     return strcmp(data, "fail_test") == 0 ? -1 : (strcmp(data, "invalid_test") == 0 ? CONFIG_INVALID : 0);
 }
+int config_get_autoload_groups_csv(char *out, size_t size) {
+    if (size) out[0] = '\0';
+    return 0;
+}
+int config_get_usb_blacklist_csv(char *out, size_t size) {
+    if (size) out[0] = '\0';
+    return 0;
+}
 int config_get_favorites_csv(char *out, size_t size, int *exists) {
     if (size) out[0] = '\0';
     *exists = 0;
@@ -100,6 +108,7 @@ int payload_mgr_usb_move(const char *path, const char *mode, int keep, char *out
 }
 size_t payload_mgr_list_json(char *out, size_t size) { return json(out, size, "{\"items\":[]}"); }
 size_t process_list_json(char *out, size_t size) { return json(out, size, "{\"processes\":[]}"); }
+size_t process_list_json_ex(char *out, size_t size, int probe_ports) { (void)probe_ports; return process_list_json(out, size); }
 int process_kill(int pid) { test_mutation_calls++; return pid == 123 ? 0 : -1; }
 size_t history_mgr_to_json(char *out, size_t size) { return json(out, size, "{\"history\":[]}"); }
 size_t repository_list_json(char *out, size_t size, int refresh) {

@@ -25,7 +25,8 @@ SRCS := src/main.c src/http_server.c src/config.c src/log_server.c \
         src/payload_mgr.c src/process_mgr.c \
         src/ps5_launcher.c src/notification.c src/utils.c src/autoload.c \
         src/app_installer.c src/history_mgr.c src/slot.c src/http_probe.c \
-        src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c
+        src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c \
+        src/github_source.c
 OBJS := $(SRCS:.c=.o)
 ELF  := pldmgr.elf
 
@@ -43,6 +44,12 @@ ICON_PNG_HEADER := include/assets_icon_png.h
 
 # Compiler Flags
 CFLAGS := -Os -Wall -ffunction-sections -fdata-sections $(INCLUDES)
+# PLDMGR-NG: built-in PS5-Repository-List source (see include/pldmgr.h)
+CFLAGS += -DPLDMGR_NG
+# make DEV=1: test build that runs next to an installed Payload Manager (see include/pldmgr.h)
+ifeq ($(DEV),1)
+CFLAGS += -DPLDMGR_DEV
+endif
 LDFLAGS := -Wl,--gc-sections
 
 all: $(ELF)
@@ -54,6 +61,7 @@ test-host:
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_escape_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_decode_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_backend_tests.py
+	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_github_source_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_size_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_allocation_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_integrity_tests.py
@@ -89,7 +97,7 @@ frontend-build:
 	COMMIT=$$(git rev-parse --short HEAD 2>/dev/null || echo "unknown"); \
 	git diff --quiet || COMMIT="DEV"; \
 	DATE=$$(date -u +"%Y-%m-%d %H:%M:%S UTC"); \
-	TITLE="Payload Manager v$$VERSION by PLK ($$COMMIT, built at $$DATE)"; \
+	TITLE="PLDMGR-NG v$$VERSION, based on Payload Manager by PLK ($$COMMIT, built at $$DATE)"; \
 	echo "Updating title in index.html to: $$TITLE"; \
 	TMP=$$(mktemp "$${TMPDIR:-/tmp}/pldmgr.XXXXXX"); \
 	sed "s|\[\[TITLE_PLACEHOLDER\]\]|$$TITLE|g" frontend/dist/index.html > $$TMP; \

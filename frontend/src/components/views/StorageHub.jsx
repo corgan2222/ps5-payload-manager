@@ -1,16 +1,18 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect, useRef, useCallback } from 'react'
-import { CloudDownload, ArrowUpCircle, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
+import { CloudDownload, CheckCircle2, ArrowUpCircle, Plus, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
-import { cn, isPS5, isIOS } from '../../utils/helpers'
+import { cn, isPS5, isIOS, parsePayloadName, getBaseName } from '../../utils/helpers'
 import { getPayloadStatus, resolveSourceDisplayName, isRepositoryPayloadVisible, pinUpdatesFirst } from '../../utils/payloadStatus'
-import { slug } from '../../utils/versions'
+import { slug, compareVersions } from '../../utils/versions'
 import { formatSyncTime } from '../../utils/syncTime'
 import PayloadName from '../ui/PayloadName'
 import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadCard from '../ui/PayloadCard'
+import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
+import ExternalLinkModal from '../ui/ExternalLinkModal'
 
 const StorageHub = ({
   items = [],
@@ -36,9 +38,10 @@ const StorageHub = ({
   const { t, i18n } = useTranslation()
   const multiSources = config?.MULTI_SOURCES_ENABLED === true
 
-  const { sources, repoData, loading, error, fetchRemote } = useRepository()
+  const { sources, repoData, loading, error, fetchRemote, findRepoEntryByBaseName } = useRepository()
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
+  const [collapsedSources, setCollapsedSources] = useState([]) // closed by hand while a search/filter opens all
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [updatingAll, setUpdatingAll] = useState(false)
@@ -357,6 +360,9 @@ const StorageHub = ({
 
   return (
     <div className="space-y-12 animate-in fade-in duration-300">
+      {setExternalLinkUrl && (
+        <ExternalLinkModal url={externalLinkUrl} onClose={() => setExternalLinkUrl(null)} />
+      )}
       {/* Conflict Modal */}
       <Modal
         show={Boolean(conflictPrompt)}
@@ -488,6 +494,8 @@ const StorageHub = ({
                   ? t("storage_hub.sort_category", "Category")
                   : sortMode === 'update_time'
                   ? t("storage_hub.sort_time", "Update Time")
+                  : sortMode === 'stars'
+                  ? t("storage_hub.sort_stars", "GitHub Stars")
                   : t("storage_hub.sort_name", "Name")
               }`}
             >
@@ -502,8 +510,18 @@ const StorageHub = ({
               <option value="name" className="bg-[#121214] text-white">{t("storage_hub.sort_name", "Name")}</option>
               <option value="category" className="bg-[#121214] text-white">{t("storage_hub.sort_category", "Category")}</option>
               <option value="update_time" className="bg-[#121214] text-white">{t("storage_hub.sort_time", "Update Time")}</option>
+              <option value="stars" className="bg-[#121214] text-white">{t("storage_hub.sort_stars", "GitHub Stars")}</option>
             </select>
           </div>
+
+          <a
+            href="#/sources"
+            className="p-3 rounded-full transition-colors flex items-center justify-center bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"
+            title={t("storage_hub.manage_sources", "Manage sources")}
+            aria-label={t("storage_hub.manage_sources", "Manage sources")}
+          >
+            <Plus className="w-6 h-6" />
+          </a>
 
           <button
             type="button"
@@ -594,8 +612,12 @@ const StorageHub = ({
               }
 
               // Auto-expand if there's only 1 source, otherwise respect state or active search
-              const isExpanded =
-                enrichedSources.length === 1 || expandedSource === src.id || search.trim() !== '' || categoryFilter !== ''
+              // A search or category filter opens every catalog, but each can still be closed by hand.
+              const filtering = search.trim() !== '' || categoryFilter !== ''
+              // Sources without a match are hidden while searching or filtering.
+              if (filtering && availablePayloads.length === 0) return null
+              const isExpanded = enrichedSources.length === 1 ||
+                (filtering ? !collapsedSources.includes(src.id) : expandedSource === src.id)
 
               let hasMultipleCategories = false
               let groupedPayloads = {}
@@ -617,6 +639,9 @@ const StorageHub = ({
                     const dateA = a.last_update || ''
                     const dateB = b.last_update || ''
                     return dateB.localeCompare(dateA)
+                  } else if (sortMode === 'stars') {
+                    // Most stars first; payloads without a known count go last, by name.
+                    return (b.stars ?? -1) - (a.stars ?? -1) || (a.name || '').localeCompare(b.name || '')
                   } else if (sortMode === 'name') {
                     const nameA = a.name || a.filename || ''
                     const nameB = b.name || b.filename || ''
@@ -646,7 +671,9 @@ const StorageHub = ({
 
                   {multiSources && (
                     <button
-                      onClick={() => setExpandedSource(isExpanded ? null : src.id)}
+                      onClick={() => filtering
+                        ? setCollapsedSources((ids) => (isExpanded ? [...ids, src.id] : ids.filter((id) => id !== src.id)))
+                        : setExpandedSource(isExpanded ? null : src.id)}
                       className="w-full flex items-center justify-between px-4 py-3.5 sm:px-6 sm:py-4 md:px-6 md:py-5 hover:bg-white/5 transition-colors"
                     >
                       <div className="flex items-center space-x-4">
@@ -706,6 +733,7 @@ const StorageHub = ({
                                   statusInfo={p.statusInfo}
                                   isUpdate={p.isUpdate}
                                   isInstalled={p.isInstalled}
+                                  onOpenRepo={setExternalLinkUrl}
                                   onClick={() =>
                                     handlePayloadSelect({
                                       payload: p,
@@ -730,6 +758,7 @@ const StorageHub = ({
                               statusInfo={p.statusInfo}
                               isUpdate={p.isUpdate}
                               isInstalled={p.isInstalled}
+                              onOpenRepo={setExternalLinkUrl}
                               onClick={() =>
                                 handlePayloadSelect({
                                   payload: p,
@@ -808,28 +837,61 @@ const StorageHub = ({
             payloads
               .filter((p) => p.includes('/mnt/usb'))
               .map((path) => {
+                const match = findRepoEntryByBaseName(path)
+                // Offer the repository copy when it is the same version or newer and not installed yet.
+                const fileVersion = parsePayloadName(path).version
+                // Already installed (from any source)? Then show that instead of offering it again.
+                const base = getBaseName(path)
+                const installed = items.find((item) => item.kind === 'repo' && getBaseName(item.filename) === base)
+                const offerRepo = match && !installed &&
+                  (!fileVersion || !match.version || compareVersions(match.version, fileVersion) >= 0)
                 return (
                   <div
                     key={path}
                     className="group flex flex-row items-center justify-between p-4 md:p-6 glass-card rounded-ps-2xl border-white/10 hover:border-ps-blue/30 gap-4"
                   >
-                    <div className="flex items-center space-x-4 md:space-x-6 min-w-0">
-                      <div className="p-3 md:p-4 bg-white/5 rounded-2xl group-hover:bg-ps-blue/10 transition-colors shrink-0">
-                        <Usb className="w-6 h-6 md:w-8 md:h-8 text-zinc-400 group-hover:text-ps-blue transition-colors" />
-                      </div>
+                    <div className="flex items-center space-x-4 md:space-x-6 min-w-0 flex-1">
+                      {match?.icon ? (
+                        <PayloadIcon icon={match.icon} name={path.split('/').pop()} className="w-14 h-14 md:w-16 md:h-16 text-xl shrink-0" />
+                      ) : (
+                        <div className="p-3 md:p-4 bg-white/5 rounded-2xl group-hover:bg-ps-blue/10 transition-colors shrink-0">
+                          <Usb className="w-6 h-6 md:w-8 md:h-8 text-zinc-400 group-hover:text-ps-blue transition-colors" />
+                        </div>
+                      )}
                       <div className="space-y-1 min-w-0 flex-1">
-                        <PayloadName path={path} className="text-xl md:text-2xl text-white" stacked hideIcon={true} />
+                        <PayloadName path={path} displayName={match?.name || null} className="text-xl md:text-2xl text-white [&_.truncate]:whitespace-normal [&_.truncate]:break-words" stacked hideIcon={true} />
                         <p className="text-[10px] text-zinc-600 font-medium font-mono uppercase tracking-tighter opacity-60 truncate">
                           {path}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center shrink-0">
+                    <div className="flex flex-col items-stretch gap-2 shrink-0">
+                      {installed && (
+                        <div className="flex items-center gap-2 text-xs md:text-sm text-emerald-400 font-bold max-w-[16rem]">
+                          <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5 shrink-0" />
+                          <span className="break-words">
+                            {t("storage_hub.usb_already_installed", "Installed: {{version}} ({{source}})", {
+                              version: installed.version || '?',
+                              source: installed.source_name || resolveSourceDisplayName(installed, sources),
+                            })}
+                          </span>
+                        </div>
+                      )}
+                      {offerRepo && (
+                        <button
+                          onClick={() => onInstall(match, match.source_id, match.source_url)}
+                          title={t("storage_hub.install_from_repo_hint", "The repository copy is checked for integrity and gets updates through Payload Manager; a USB file never updates.")}
+                          className="flex items-center space-x-2 px-3 py-2 bg-ps-blue hover:bg-ps-blue/80 text-white rounded-lg font-bold text-xs transition-all"
+                        >
+                          <CloudDownload className="w-4 h-4" />
+                          <span>{t("storage_hub.install_from_repo", "Install from repo")}{match.version ? ` (${match.version})` : ''}</span>
+                        </button>
+                      )}
                       <button
                         onClick={() => onImportFromUsb(path)}
-                        className="flex items-center space-x-2 md:space-x-3 px-4 md:px-6 py-3 md:py-4 bg-white/5 hover:bg-ps-blue text-white rounded-xl font-bold text-xs md:text-sm transition-all border border-white/10 hover:border-ps-blue group/btn"
+                        className="flex items-center space-x-2 px-3 py-2 bg-white/5 hover:bg-ps-blue text-white rounded-lg font-bold text-xs transition-all border border-white/10 hover:border-ps-blue group/btn"
                       >
-                        <Database className="w-4 h-4 md:w-5 md:h-5 text-ps-blue group-hover/btn:text-white transition-colors" />
+                        <Database className="w-4 h-4 text-ps-blue group-hover/btn:text-white transition-colors" />
                         <span>{t("storage_hub.move_internal_btn", "Move to Internal")}</span>
                       </button>
                     </div>

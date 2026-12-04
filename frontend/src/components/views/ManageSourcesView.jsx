@@ -7,6 +7,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react'
 import { useTranslation } from 'react-i18next'
 import { cn, isPS5 } from '../../utils/helpers'
+import { CATEGORIES, parseGitHubRepo, sourceUrlWithOptions, detectPort, detectCategory } from '../../utils/githubSource'
 
 const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
   const { t } = useTranslation()
@@ -15,6 +16,8 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
   const [newUrl, setNewUrl] = useState('')
   const [adding, setAdding] = useState(false)
   const [addError, setAddError] = useState('')
+  // GitHub repository: port and category suggested from its README, editable before adding.
+  const [ghOptions, setGhOptions] = useState(null)
   const [showAddForm, setShowAddForm] = useState(false)
 
   useEffect(() => {
@@ -66,13 +69,31 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
     )
   }
 
+  const inspectGitHub = async ({ owner, repo }) => {
+    const api = `https://api.github.com/repos/${owner}/${repo}`
+    const [readme, info] = await Promise.all([
+      fetch(`${api}/readme`, { headers: { Accept: 'application/vnd.github.raw' } }).then(r => (r.ok ? r.text() : '')).catch(() => ''),
+      fetch(api).then(r => (r.ok ? r.json() : {})).catch(() => ({})),
+    ])
+    const port = detectPort(readme, repo)
+    const category = detectCategory(`${info.description || ''}\n${(info.topics || []).join(' ')}\n${readme}`)
+    setGhOptions({ port, category, detectedPort: port, detectedCategory: category })
+  }
+
   const handleAdd = async (e) => {
     e.preventDefault()
     setAddError('')
     if (!newUrl.trim()) return
+    const gitHub = parseGitHubRepo(newUrl)
     setAdding(true)
+    if (gitHub && !ghOptions) {
+      await inspectGitHub(gitHub)
+      setAdding(false)
+      return
+    }
     try {
-      const res = await mutationFetch(`/sources_add?url=${encodeURIComponent(newUrl.trim())}`)
+      const url = gitHub ? sourceUrlWithOptions(newUrl, ghOptions) : newUrl.trim()
+      const res = await mutationFetch(`/sources_add?url=${encodeURIComponent(url)}`)
       const data = await res.json()
       if (data.ok) {
         // Reload sources list
@@ -80,6 +101,7 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
         const listData = await listRes.json()
         if (listData?.sources) setSources(listData.sources)
         setNewUrl('')
+        setGhOptions(null)
         setShowAddForm(false)
         addToast(t("manage_sources.added", "\"{{name}}\" added", { name: data.name }))
       } else {
@@ -285,14 +307,14 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
         <form onSubmit={handleAdd} className="p-6 glass-card rounded-2xl border border-white/10 space-y-4">
           <p className="font-bold text-white text-lg">{t("manage_sources.add_new_title", "Add a New Source")}</p>
           <p className="text-sm text-zinc-500">
-            {t("manage_sources.add_new_desc", "Paste the URL to a JSON file.")}
+            {t("manage_sources.add_new_desc_github", "Paste the URL to a JSON file, or a GitHub repository (https://github.com/owner/repo): Payload Manager then offers the .elf files of its latest release, with updates.")}
           </p>
           <div className="flex flex-col lg:flex-row gap-3">
             <input
               type="url"
               value={newUrl}
-              onChange={e => setNewUrl(e.target.value)}
-              placeholder="https://example.com/payloads.json"
+              onChange={e => { setNewUrl(e.target.value); setGhOptions(null) }}
+              placeholder="https://example.com/payloads.json  ·  https://github.com/owner/repo"
               className="flex-1 bg-white/5 border border-white/10 rounded-xl px-5 py-3 text-white text-sm placeholder-zinc-600 focus:outline-none focus:border-ps-blue/50 transition-colors w-full"
               autoFocus
               disabled={adding}
@@ -304,11 +326,13 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
                 className="flex-1 md:flex-initial flex items-center justify-center space-x-2 px-6 py-3 bg-ps-blue hover:bg-ps-blue/80 disabled:opacity-50 text-white rounded-xl font-bold transition-all whitespace-nowrap"
               >
                 {adding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                <span>{adding ? t("manage_sources.validating", "Validating...") : t("manage_sources.add_btn", "Add")}</span>
+                <span>{adding ? t("manage_sources.validating", "Validating...")
+                  : parseGitHubRepo(newUrl) && !ghOptions ? t("manage_sources.check_repo_btn", "Check repository")
+                  : t("manage_sources.add_btn", "Add")}</span>
               </button>
               <button
                 type="button"
-                onClick={() => { setShowAddForm(false); setNewUrl(''); setAddError('') }}
+                onClick={() => { setShowAddForm(false); setNewUrl(''); setAddError(''); setGhOptions(null) }}
                 disabled={adding}
                 className="flex-1 md:flex-initial px-5 py-3 bg-white/5 hover:bg-white/10 text-white rounded-xl font-bold transition-all text-center whitespace-nowrap"
               >
@@ -316,6 +340,43 @@ const ManageSourcesView = ({ onBack, ip, addToast, showConfirm }) => {
               </button>
             </div>
           </div>
+          {ghOptions && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="space-y-1 text-sm">
+                <span className="font-bold text-zinc-300">{t("manage_sources.gh_port", "Port")}</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="65535"
+                  value={ghOptions.port || ''}
+                  onChange={e => setGhOptions({ ...ghOptions, port: Number.parseInt(e.target.value, 10) || null })}
+                  placeholder={t("manage_sources.gh_none", "none")}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-ps-blue/50"
+                />
+                <span className="block text-xs text-zinc-500">
+                  {ghOptions.detectedPort
+                    ? t("manage_sources.gh_detected", "Found in the README")
+                    : t("manage_sources.gh_not_detected", "Not found in the README; set it if the payload has a web UI or server")}
+                </span>
+              </label>
+              <label className="space-y-1 text-sm">
+                <span className="font-bold text-zinc-300">{t("manage_sources.gh_category", "Category")}</span>
+                <select
+                  value={ghOptions.category || ''}
+                  onChange={e => setGhOptions({ ...ghOptions, category: e.target.value || null })}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-ps-blue/50"
+                >
+                  <option value="" className="bg-[#121214]">{t("manage_sources.gh_none", "none")}</option>
+                  {CATEGORIES.map(c => <option key={c} value={c} className="bg-[#121214]">{t(`category.${c}`, c)}</option>)}
+                </select>
+                <span className="block text-xs text-zinc-500">
+                  {ghOptions.detectedCategory
+                    ? t("manage_sources.gh_detected", "Found in the README")
+                    : t("manage_sources.gh_category_not_detected", "Not clear from the README; please choose one")}
+                </span>
+              </label>
+            </div>
+          )}
           {addError && (
             <div className="flex items-center space-x-3 text-red-400 text-sm">
               <AlertTriangle className="w-4 h-4 shrink-0" />

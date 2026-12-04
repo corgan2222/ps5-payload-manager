@@ -13,7 +13,8 @@ import {
   Terminal,
   X,
   Star,
-  Trash2
+  Trash2,
+  Activity
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,17 +26,22 @@ import { useRepository } from './contexts/RepositoryContext'
 
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
-import { slug } from './utils/versions'
+import { slug, compareVersions } from './utils/versions'
 import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatus'
 
 // UI Components
 import Toast from './components/ui/Toast'
 import Modal from './components/ui/Modal'
+import CardMenu from './components/ui/CardMenu'
+import ExternalLinkModal from './components/ui/ExternalLinkModal'
+import { runningPayloads, norm } from './utils/processPayload'
+import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
 import PayloadIcon from './components/ui/PayloadIcon'
 import PayloadName from './components/ui/PayloadName'
 import LogoIcon from './components/ui/LogoIcon'
+import ExternalInstallBar from './components/ui/ExternalInstallBar'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 
 // Views
@@ -48,13 +54,14 @@ import MoveFromUsbView from './components/views/MoveFromUsbView'
 import LogViewer from './components/views/LogViewer'
 import ManageSourcesView from './components/views/ManageSourcesView'
 import ActiveProcessesView from './components/views/ActiveProcessesView'
+import AutoloadGroups from './components/views/AutoloadGroups'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
 
 function App() {
   const { t } = useTranslation();
-  const { getRepoEntry, findRepoEntryById, fetchRemote, clearCache, sources } = useRepository()
+  const { getRepoEntry, findRepoEntryById, findRepoEntryByBaseName, fetchRemote, clearCache, sources } = useRepository()
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
   const [usbPayloads, setUsbPayloads] = useState([])
@@ -104,10 +111,22 @@ function App() {
   const [logs, setLogs] = useState([])
   const [payloads, setPayloads] = useState([])
   const [config, setConfig] = useState({})
+  // USB blacklist setting: hide USB files whose name contains an entry (case-insensitive).
+  const isBlockedUsb = useMemo(() => {
+    const blocked = String(config.USB_BLACKLIST || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean)
+    return (path) => path.startsWith('/mnt/usb') && blocked.some((entry) => path.split('/').pop().toLowerCase().includes(entry))
+  }, [config.USB_BLACKLIST])
   const [ip, setIp] = useState('0.0.0.0')
   const [loading, setLoading] = useState(false)
   const [activeLoadingPayload, setActiveLoadingPayload] = useState(null)
   const [launchHistory, setLaunchHistory] = useState([])
+  // Dashboard: which payloads are running, optional "running first" order, category filter, card menu.
+  const [dashProcesses, setDashProcesses] = useState([])
+  const [runningFirst, setRunningFirst] = useState(() => localStorage.getItem('dashRunningFirst') === '1')
+  const [dashCategory, setDashCategory] = useState('')
+  const [cardMenu, setCardMenu] = useState(null)
+  const [appVersion, setAppVersion] = useState('')
+  const [runningPrompt, setRunningPrompt] = useState(null)
   const [toasts, setToasts] = useState([])
   const [loadingPayloads, setLoadingPayloads] = useState(true)
   const [downloadModal, setDownloadModal] = useState({ show: false, name: '', progress: 0 })
@@ -259,6 +278,24 @@ function App() {
     } catch { return null }
   }, [])
 
+  const refreshProcesses = useCallback(async () => {
+    const data = await api('/processes_list')
+    if (Array.isArray(data?.processes)) setDashProcesses(data.processes)
+  }, [api])
+  useEffect(() => {
+    if (view !== 'dashboard') return undefined
+    const first = setTimeout(refreshProcesses, 0)
+    const interval = setInterval(refreshProcesses, 10000)
+    return () => { clearTimeout(first); clearInterval(interval) }
+  }, [view, refreshProcesses])
+  const catalog = useMemo(() => sources.flatMap((src) => src.payloads), [sources])
+  const running = useMemo(() => runningPayloads(dashProcesses, catalog, launchHistory), [dashProcesses, catalog, launchHistory])
+  const catalogByNorm = useMemo(() => {
+    const map = new Map()
+    for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
+    return map
+  }, [catalog])
+
   const showConfirm = (title, message, onConfirm) => {
     setConfirmModal({
       show: true,
@@ -280,6 +317,8 @@ function App() {
   const removeToast = (id) => {
     setToasts(prev => prev.filter(t => t.id !== id))
   }
+
+  const visiblePayloads = useMemo(() => payloads.filter((path) => !isBlockedUsb(path)), [payloads, isBlockedUsb])
 
   const dashboardItems = useMemo(() => {
     const list = items
@@ -309,6 +348,7 @@ function App() {
     }
 
     for (const usbPath of usbPayloads) {
+      if (isBlockedUsb(usbPath)) continue
       const fn = typeof usbPath === 'string' ? usbPath.split('/').pop() : ''
       list.push({
         key: usbPath,
@@ -323,7 +363,7 @@ function App() {
     }
 
     return list
-  }, [items, usbPayloads])
+  }, [items, usbPayloads, isBlockedUsb])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
@@ -577,6 +617,21 @@ function App() {
     setTimeout(() => setDownloadModal({ show: false }), 800)
   }
 
+  // Load a group by hand: its entries one after another, honouring "!<ms>" delays.
+  const [runningGroup, setRunningGroup] = useState(null)
+  const runGroup = async (group) => {
+    setRunningGroup(group.name)
+    const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+    try {
+      for (const entry of group.entries) {
+        if (entry.startsWith('!')) await pause(Number(entry.slice(1)) || 0)
+        else { await loadPayload(entry); await pause(1600) } // loadPayload shows its own progress for 1.5 s
+      }
+    } finally {
+      setRunningGroup(null)
+    }
+  }
+
   const handleImportFromUsb = (path) => {
     setMoveFromUsbPath(path)
     navigate('move_from_usb', { path })
@@ -615,6 +670,7 @@ function App() {
       try {
         const verRes = await apiFetch('/version', { signal: controller.signal }).then(r => r.text())
         if (verRes.toLowerCase().includes('<!doctype')) offline = true
+        else if (!controller.aborted) setAppVersion(verRes.trim())
       } catch {
         offline = true
       }
@@ -741,6 +797,29 @@ function App() {
       </Modal>
 
       <Modal
+        show={Boolean(runningPrompt)}
+        title={t("app.dashboard.running_prompt_title", "Already running")}
+        onClose={() => setRunningPrompt(null)}
+        footer={
+          <div className="flex flex-col sm:flex-row w-full gap-3">
+            <button type="button" onClick={() => setRunningPrompt(null)} className="flex-1 py-3 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-white font-bold uppercase text-sm transition-all">
+              {t("app.buttons.cancel", "Cancel")}
+            </button>
+            <button type="button" onClick={() => { const prompt = runningPrompt; setRunningPrompt(null); prompt.onStart() }} className="flex-1 py-3 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-black uppercase text-sm transition-all">
+              {t("app.dashboard.start_again", "Start again")}
+            </button>
+            {runningPrompt?.onStop && (
+              <button type="button" onClick={() => { const prompt = runningPrompt; setRunningPrompt(null); prompt.onStop() }} className="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black uppercase text-sm transition-all">
+                {t("app.dashboard.stop", "Stop")}
+              </button>
+            )}
+          </div>
+        }
+      >
+        {runningPrompt && t("app.dashboard.running_prompt_message", "{{name}} is already running ({{processes}}). Starting it a second time can cause problems, up to a console crash.", { name: runningPrompt.name, processes: runningPrompt.processes })}
+      </Modal>
+
+      <Modal
         show={uploadConflictModal.show}
         title={t("app.modals.overwrite.title", "Upload Payload")}
         onClose={() => setUploadConflictModal({ show: false, file: null, folderName: '' })}
@@ -793,10 +872,8 @@ function App() {
               <Menu className="w-6 h-6" />
             </button>
             <div className={cn("flex items-center space-x-3 transition-all duration-500", sidebarExpanded ? "opacity-100 scale-100" : "opacity-0 scale-90 absolute pointer-events-none")}>
-              <div className="p-2 bg-ps-blue rounded-xl">
-                <LogoIcon className="w-6 h-6 text-white" />
-              </div>
-              <span className="text-2xl font-bold tracking-tight text-white">PLDMGR</span>
+              <LogoIcon className="w-10 h-10 shrink-0 drop-shadow-[0_0_6px_rgba(184,80,106,0.35)]" />
+              <span className="text-2xl font-bold tracking-tight text-white">PLDMGR<span className="text-[#e2876a]">-NG</span></span>
             </div>
           </div>
 
@@ -809,6 +886,17 @@ function App() {
           </nav>
 
           <div className="pt-6 border-t border-white/5">
+            {appVersion && (
+              <a
+                href="https://github.com/corgan2222/ps5-payload-manager/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn("block pb-3 text-xs font-mono text-zinc-500 hover:text-ps-blue hover:underline underline-offset-2", sidebarExpanded ? "px-4" : "text-center text-[10px]")}
+                title={`PLDMGR-NG v${appVersion}`}
+              >
+                v{appVersion}
+              </a>
+            )}
             <NavButton
               sidebar
               sidebarExpanded={sidebarExpanded}
@@ -853,12 +941,13 @@ function App() {
           "custom-scrollbar max-w-[1800px] mx-auto w-full min-w-0 flex flex-col",
           view === 'autoload'
             ? (isPS5
-                ? "pt-8 px-12 pb-6 flex-1 min-h-0 overflow-hidden"
-                : "pt-6 px-6 pb-24 md:pt-8 md:px-12 md:pb-6 md:flex-1 md:min-h-0 md:overflow-hidden")
+                ? "pt-8 px-12 pb-6 flex-1 min-h-0 overflow-y-auto"
+                : "pt-6 px-6 pb-24 md:pt-8 md:px-12 md:pb-6 md:flex-1 md:min-h-0 md:overflow-y-auto")
             : (isPS5
-                ? "pt-16 px-16 pb-12 flex-1 overflow-y-auto"
-                : "pt-6 px-6 pb-36 md:pt-16 md:px-16 md:pb-12 md:flex-1 md:overflow-y-auto")
+                ? "pt-8 px-16 pb-12 flex-1 overflow-y-auto"
+                : "pt-6 px-6 pb-36 md:pt-8 md:px-16 md:pb-12 md:flex-1 md:overflow-y-auto")
         )}>
+          <ExternalInstallBar />
           <ErrorBoundary title={t("app.error.view_error", "View Render Error")} canDismiss>
           {view === 'dashboard' && (() => {
             const itemMap = new Map()
@@ -870,10 +959,33 @@ function App() {
               .filter(Boolean)
             const activeFavoriteKeys = new Set(activeFavoriteItems.map(d => d.key))
             const unfavorited = dashboardItems.filter(d => !activeFavoriteKeys.has(d.key))
+
+            // Catalog entry and running processes of a dashboard item (repo, local or USB).
+            const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
+              catalogByNorm.get(norm(d.filename)) || null
+            const runOf = (d) => running.get(norm(d.filename)) || null
+            const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
+            const arrange = (list) => {
+              const shown = dashCategory ? list.filter((d) => entryOf(d)?.category === dashCategory) : list
+              return runningFirst ? [...shown.filter(runOf), ...shown.filter((d) => !runOf(d))] : shown
+            }
+            // Two sections; favorites (marked with a star) come first within each, in their saved order.
+            const ordered = arrange([...activeFavoriteItems, ...unfavorited])
+            const installedItems = ordered.filter((d) => !d.isUsb)
+            const usbItems = ordered.filter((d) => d.isUsb)
+            const killPayload = async (name, run) => {
+              for (const pid of run.pids) await mutationFetch(`/process_kill?pid=${pid}`).catch(() => { })
+              addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
+              setTimeout(refreshProcesses, 1000)
+            }
+            const stopPayload = (name, run) => showConfirm(
+              t("app.dashboard.stop", "Stop"),
+              t("app.dashboard.stop_confirm", "Stop {{name}}? These processes will be ended: {{processes}}", { name, processes: run.names.join(', ') }),
+              () => killPayload(name, run))
             
             // Extract translations to variables for i18next-parser compatibility
-            const txtFavorites = t("app.dashboard.favorites", "Favorites")
-            const txtOthers = t("app.dashboard.others", "Others")
+            const txtInstalled = t("app.dashboard.installed", "Installed")
+            const txtUsb = t("app.dashboard.usb", "USB")
 
             const gridCols = cn(
               "grid gap-4 md:gap-6 transition-all",
@@ -900,11 +1012,17 @@ function App() {
               let icon = null
               let sourceName = null
               let repositoryName = null
+              let updateHint = null
 
               if (isUsb) {
                 const parsed = parsePayloadName(itemObj.filename)
-                displayName = parsed.displayName
+                // Known payload? Use the catalog's name, icon and author; flag a newer catalog version.
+                const match = findRepoEntryByBaseName(itemObj.filename)
+                displayName = match?.name || parsed.displayName
                 version = parsed.version
+                icon = match?.icon || null
+                author = match?.author || null
+                if (match?.version && version && compareVersions(match.version, version) > 0) updateHint = match.version
               } else if (itemObj.kind === 'local') {
                 const parsed = parsePayloadName(itemObj.filename)
                 displayName = parsed.displayName
@@ -923,6 +1041,19 @@ function App() {
                 }
               }
 
+              const run = runOf(itemObj)
+              const entry = entryOf(itemObj)
+              // A USB file whose payload is also installed from a repository: show that version.
+              const installedCopy = isUsb ? items.find((it) => it.kind === 'repo' && norm(it.filename) === norm(itemObj.filename)) : null
+              const start = () => loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || itemObj.key || itemObj.path || ''), {
+                name: displayName, path: itemObj.path || itemObj.filename || '', version, icon, sourceName,
+              })
+              // Never offer to stop the manager itself or the loader it depends on.
+              const stoppable = run && !run.names.some((n) => /^(pldmgr|elfldr)/.test(n))
+              const openMenu = (x, y) => setCardMenu({
+                x, y, name: displayName, isRunning: Boolean(run), port: run?.port || 0, repoUrl: getRepoUrl(entry),
+                onStart: start, onStop: stoppable ? () => stopPayload(displayName, run) : null, onOpenRepo: setExternalLinkUrl,
+              })
               const pathProp = itemObj.isUsb ? itemObj.path : (itemObj.path || itemObj.filename || itemObj.slot || '')
               const slotOrKey = itemObj.slot || itemObj.key || itemObj.path || ''
               const favIndex = favoritePayloads.indexOf(itemObj.key)
@@ -939,6 +1070,11 @@ function App() {
                       return
                     }
                     if (isFavoriteEditMode) toggleFavorite(itemObj.key)
+                    // Already running: starting it again can crash the console, so ask what to do.
+                    else if (run) setRunningPrompt({
+                      name: displayName, processes: run.names.join(', '), onStart: start,
+                      onStop: stoppable ? () => killPayload(displayName, run) : null,
+                    })
                     else loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || slotOrKey), {
                       name: displayName, path: pathProp, version, icon,
                       sourceName,
@@ -951,6 +1087,15 @@ function App() {
                   icon={icon}
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false}
                   author={author}
+                  updateHint={updateHint}
+                  isRunning={Boolean(run)}
+                  port={run?.port || 0}
+                  installedVersion={installedCopy?.version || null}
+                  repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}
+                  onOpenRepo={setExternalLinkUrl}
+                  onStart={start}
+                  onStop={stoppable ? () => stopPayload(displayName, run) : null}
+                  onMenu={isFavoriteEditMode || isManageMode ? undefined : openMenu}
                   displayName={displayName}
                   isFavorite={isFavorite}
                   isLaunched={launchHistory.includes(itemObj.key) || launchHistory.includes(itemObj.path)}
@@ -983,6 +1128,16 @@ function App() {
                   </h2>
                   <div className="flex items-center space-x-3">
                     <button
+                      onClick={() => { localStorage.setItem('dashRunningFirst', runningFirst ? '0' : '1'); setRunningFirst(!runningFirst) }}
+                      className={cn(
+                        "p-3 rounded-full transition-colors flex items-center justify-center",
+                        runningFirst ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"
+                      )}
+                      title={t("app.dashboard.sort_running", "Running payloads first")}
+                    >
+                      <Activity className="w-6 h-6" />
+                    </button>
+                    <button
                       onClick={() => { setIsManageMode(!isManageMode); setIsFavoriteEditMode(false); }}
                       className={cn(
                         "p-3 rounded-full transition-colors flex items-center justify-center",
@@ -1004,6 +1159,27 @@ function App() {
                     </button>
                   </div>
                 </div>
+                {dashCategories.length > 1 && (
+                  <div className="flex flex-wrap items-center gap-2 -mt-4">
+                    {['', ...dashCategories].map((cat) => (
+                      <button
+                        key={cat || 'all'}
+                        type="button"
+                        onClick={() => setDashCategory(cat)}
+                        className={cn(
+                          "px-3 py-1.5 rounded-full text-xs font-bold transition-colors border",
+                          dashCategory === cat
+                            ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
+                            : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
+                        )}
+                      >
+                        {cat ? t(`category.${cat}`, cat) : t("storage_hub.category_all", "All")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <CardMenu menu={cardMenu} onClose={() => setCardMenu(null)} />
+                <ExternalLinkModal url={externalLinkUrl} onClose={() => setExternalLinkUrl(null)} />
                 {loadingPayloads ? (
                   <div className={gridCols}>
                     {Array.from({ length: 4 }).map((_, i) => (
@@ -1026,28 +1202,14 @@ function App() {
                   </div>
                 ) : (
                   <div className="space-y-8 md:space-y-12">
-                    {activeFavoriteItems.length > 0 && (
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-3">
-                          <Star className="w-5 h-5 text-yellow-400 fill-yellow-400" />
-                          <span className="text-sm font-bold tracking-widest uppercase text-yellow-400">{txtFavorites}</span>
-                        </div>
+                    {[[txtInstalled, installedItems], [txtUsb, usbItems]].map(([title, list], section) => list.length > 0 && (
+                      <div key={title} className={cn("space-y-4", section > 0 && installedItems.length > 0 && "border-t border-white/10 pt-8 md:pt-12")}>
+                        <p className="text-sm font-bold tracking-widest uppercase text-zinc-500">{title}</p>
                         <div className={gridCols}>
-                          {activeFavoriteItems.map(makeCard)}
-                        </div>
-                        <div className="border-t border-white/5 pt-8">
-                          <p className="text-sm font-bold tracking-widest uppercase text-zinc-500 mb-4">{txtOthers}</p>
-                          <div className={gridCols}>
-                            {unfavorited.map(makeCard)}
-                          </div>
+                          {list.map(makeCard)}
                         </div>
                       </div>
-                    )}
-                    {activeFavoriteItems.length === 0 && (
-                      <div className={gridCols}>
-                        {dashboardItems.map(makeCard)}
-                      </div>
-                    )}
+                    ))}
                   </div>
                 )}
               </div>
@@ -1058,7 +1220,7 @@ function App() {
             <StorageHub
               items={items}
               self={selfUpdate}
-              payloads={payloads}
+              payloads={visiblePayloads}
               payloadMeta={payloadMeta}
               onInstall={handleInstall}
               onDelete={handleDelete}
@@ -1093,9 +1255,11 @@ function App() {
           )}
 
           {view === 'autoload' && (
+            // Slightly less than a window high, so the groups heading below peeks in.
+            <div className="h-[calc(100%-5.5rem)] min-h-[24rem] shrink-0 flex flex-col">
             <AutoloadView
               items={items}
-              payloads={payloads}
+              payloads={visiblePayloads}
               config={config}
               onSaveConfig={handleSaveConfig}
               onToast={addToast}
@@ -1105,6 +1269,16 @@ function App() {
               }}
               delayModal={autoloadDelayModal}
               setDelayModal={setAutoloadDelayModal}
+            />
+            </div>
+          )}
+          {view === 'autoload' && (
+            <AutoloadGroups
+              config={config}
+              onSaveConfig={handleSaveConfig}
+              options={dashboardItems.map((d) => ({ key: d.isUsb ? d.path : d.slot, label: d.name || d.filename }))}
+              onRun={runGroup}
+              runningGroup={runningGroup}
             />
           )}
 
@@ -1134,6 +1308,8 @@ function App() {
           {view === 'processes' && (
             <ActiveProcessesView
               ip={ip}
+              items={items}
+              launchHistory={launchHistory}
               addToast={addToast}
               showConfirm={showConfirm}
             />

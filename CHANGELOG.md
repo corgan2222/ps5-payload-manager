@@ -1,3 +1,17 @@
+## v0.7.0 (PLDMGR-NG)
+
+First PLDMGR-NG release, based on Payload Manager v0.6.5 by PLK.
+
+### 🚀 Features & UX Improvements
+* **PLDMGR-NG**: New name, icon and coral accent colour. The PS5-Repository-List catalog ships as a second built-in source.
+* **Dashboard**: Redesigned cards with running state, port and GitHub links and a card menu (start/stop, port, repository); sections for installed and USB payloads; "running first" order; category filter.
+* **Active Processes**: Shows the payload, game or system service a process belongs to; optional details (uptime, CPU time, threads, parent, state, port with reachability check).
+* **Get Payloads**: Category filter, "Update all", sort by GitHub stars, GitHub info in the details, links to repository and releases, ELF file and full version on cards.
+* **Sources**: GitHub repositories as sources (latest release's `.elf` files), with port and category suggested from the README; optional `port` and `stars` catalog fields.
+* **USB payloads**: Matched to catalog entries (icon, name, newer version hint), "Install from repo", blacklist setting.
+* **Autoload groups**: Named groups on top of the base list, each optionally loaded at startup or by hand.
+* **Other**: ShadowMountPlus install progress bar, fullscreen option (where the browser supports it), version in the sidebar, translations for all new texts.
+
 ## v0.6.5
 
 ### 🚀 Features & UX Improvements

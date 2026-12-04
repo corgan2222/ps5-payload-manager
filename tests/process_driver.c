@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 #include "process_mgr.h"
 #include "process_records.h"
@@ -47,7 +48,7 @@ int test_kill(pid_t pid, int signal) {
 int test_read_file_text(const char *path, char **out_buf, size_t *out_size) {
     static const char json[] = "{\"localizedParameters\":{\"defaultLanguage\" : \"de-DE\","
         "\"ar-AE\":{\"titleName\":\"wrong\"},\"de-DE\": {\"titleName\": \"Spiel \\\"Q\\\"\"}}}";
-    if (strcmp(path, "/user/app/PPSA01234/sce_sys/param.json")) return -1;
+    if (strcmp(path, "/user/appmeta/PPSA01234/param.json")) return -1;
     *out_buf = strdup(json);
     *out_size = strlen(json);
     return 0;
@@ -102,6 +103,12 @@ int main(int argc, char **argv) {
     } else {
         add_record(467, getpid(), "pldmgr.elf", 100);
         add_record(1088, 41, "pldmgr.elf", 1024);
+        {   /* Detail fields of the full-size record (offsets from process_sdk_stub.h). */
+            unsigned char *r = bytes + 467;
+            pid_t ppid = 7; int threads = 3; uint64_t runtime = 2500000; int64_t start = (int64_t)time(NULL) - 100;
+            memcpy(r + 76, &ppid, 4); memcpy(r + 596, &threads, 4); memcpy(r + 328, &runtime, 8);
+            memcpy(r + 336, &start, 8); r[388] = 3; memcpy(r + 411, "accept\0\0", 9);
+        }
         add_record(469, 42, "game.elf", 2048);
         add_record(467, 43, "mini-syscore.elf", 0);
         add_record(467, 44, "a\"\\\n.elf", 1);

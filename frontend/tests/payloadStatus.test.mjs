@@ -276,7 +276,8 @@ test('isGitHubUrl accurately identifies GitHub repo URLs vs third party URLs', (
 });
 
 test('self-update is always installed, only newer versions offer an update, and pending versions suppress it', () => {
-  const srcUrl = 'https://itsplk.github.io/ps5-payloads-mirror/payloads.json/';
+  // PLDMGR-NG: the self-update comes from its own catalog.
+  const srcUrl = 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json/';
   const payload = { id: 'pldmgr', version: 'v0.6.0', checksum: 'new' };
   const self = { running_version: '0.5.2', pending_version: '' };
   const items = [{ kind: 'repo', id: 'pldmgr', source_url: OTHER_URL, version: '0.5.1' }];

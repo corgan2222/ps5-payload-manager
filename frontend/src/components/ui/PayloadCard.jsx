@@ -1,15 +1,28 @@
 import React from 'react';
 import { cn, cleanDisplayName, parsePayloadName } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, ArrowUpCircle } from 'lucide-react';
+import { CheckCircle2, ArrowUpCircle, ExternalLink, Star } from 'lucide-react';
+import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
+import GithubIcon from './GithubIcon';
 
-const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
+const PayloadCard = ({ payload, onClick, onOpenRepo, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
   const { t } = useTranslation();
 
   const isUpdate = statusInfo ? statusInfo.isUpdate : Boolean(isUpdateProp);
   const isInstalled = statusInfo ? statusInfo.isInstalled : Boolean(isInstalledProp);
   const alsoInstalledFrom = statusInfo?.alsoInstalledFrom;
+  const repoUrl = onOpenRepo ? getRepoUrl(payload) : null;
+  const openRepo = (e) => {
+    e.stopPropagation();
+    onOpenRepo(repoUrl);
+  };
+  // GitHub repositories: the release list right after the title.
+  const releasesUrl = repoUrl && /^https?:\/\/(www\.)?github\.com\//i.test(repoUrl) ? `${repoUrl.replace(/\/$/, '')}/releases` : null;
+  const openReleases = (e) => {
+    e.stopPropagation();
+    onOpenRepo(releasesUrl);
+  };
 
   return (
     <button
@@ -24,31 +37,49 @@ const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isI
           : "border-white/10 hover:border-ps-blue/50"
       )}
     >
-      {/* Icon on the left */}
-      <div className="shrink-0 self-start">
+      {/* Icon on the left, full version centered below it */}
+      <div className="shrink-0 self-start flex flex-col items-center gap-2 w-16 sm:w-20">
         <PayloadIcon
           icon={payload.icon}
           name={payload.filename}
           className="w-16 h-16 sm:w-20 sm:h-20 text-2xl shadow-md"
         />
+        {payload.version && (
+          <span className="max-w-full text-center text-[10px] sm:text-[11px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded-md uppercase tracking-wider break-all border border-white/5">
+            {payload.version}
+          </span>
+        )}
+        {payload.stars >= 0 && (
+          <span className="inline-flex items-center gap-1 text-[11px] text-zinc-400 font-bold" title="GitHub">
+            <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+            {payload.stars}
+          </span>
+        )}
       </div>
 
       {/* Content Column */}
       <div className="flex-1 min-w-0 flex flex-col justify-start">
-        {/* Title, then ELF file and full version on their own line */}
+        {/* Title with the ELF file directly below */}
         <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">
           {cleanDisplayName(payload.name, payload.version) || parsePayloadName(payload.filename).displayName}
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-          {payload.filename && (
-            <span className="text-[11px] text-zinc-500 font-mono break-all leading-tight">{payload.filename}</span>
-          )}
-          {payload.version && (
-            <span className="text-[10px] sm:text-[11px] text-zinc-400 font-bold bg-white/10 px-2 py-0.5 rounded-md uppercase tracking-wider break-all border border-white/5">
-              {payload.version}
+          {releasesUrl && (
+            // A span, not <a>: links cannot be nested in the card's <button>.
+            <span
+              role="link"
+              tabIndex={0}
+              title={t("payload_card.open_releases", "Releases on GitHub")}
+              aria-label={t("payload_card.open_releases", "Releases on GitHub")}
+              onClick={openReleases}
+              onKeyDown={(e) => { if (e.key === 'Enter') openReleases(e); }}
+              className="inline-flex align-middle ml-2 p-0.5 rounded text-zinc-500 hover:text-ps-blue cursor-pointer"
+            >
+              <ExternalLink className="w-4 h-4" />
             </span>
           )}
         </div>
+        {payload.filename && (
+          <div className="text-[11px] text-zinc-500 font-mono break-all leading-tight">{payload.filename}</div>
+        )}
 
         {/* Description (max 3 lines) */}
         <p className={cn(
@@ -63,7 +94,20 @@ const PayloadCard = ({ payload, onClick, statusInfo, isUpdate: isUpdateProp, isI
           "flex flex-wrap items-center gap-x-3 gap-y-1 mt-2",
           isUpdate ? "pr-20 sm:pr-24" : isInstalled ? "pr-7 sm:pr-8" : ""
         )}>
-          {payload.author && (
+          {repoUrl ? (
+            // A span, not <a>: links cannot be nested in the card's <button>.
+            <span
+              role="link"
+              tabIndex={0}
+              title={repoUrl}
+              onClick={openRepo}
+              onKeyDown={(e) => { if (e.key === 'Enter') openRepo(e); }}
+              className="inline-flex items-center gap-1 min-w-0 text-[11px] text-zinc-500 font-medium hover:text-ps-blue hover:underline underline-offset-2 cursor-pointer"
+            >
+              {/github\.com/i.test(repoUrl) && <GithubIcon className="w-3 h-3 shrink-0" />}
+              <span className="truncate">{repoUrl.replace(/^https?:\/\/(?:www\.)?github\.com\//i, '')}</span>
+            </span>
+          ) : payload.author && (
             <div className="text-[11px] text-zinc-500 font-medium truncate">
               {payload.author}
             </div>

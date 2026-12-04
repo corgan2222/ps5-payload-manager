@@ -452,7 +452,7 @@ const AutoloadView = ({
         </div>
         <button
           onClick={() => handleToggle(true)}
-          className="px-8 md:px-12 py-5 md:py-6 bg-ps-blue text-white text-lg md:text-2xl font-extrabold rounded-2xl md:rounded-[1.5rem] hover:bg-ps-blue/80 transition-all transform active:scale-95 shadow-[0_0_40px_rgba(0,149,255,0.3)]"
+          className="px-8 md:px-12 py-5 md:py-6 bg-ps-blue text-white text-lg md:text-2xl font-extrabold rounded-2xl md:rounded-[1.5rem] hover:bg-ps-blue/80 transition-all transform active:scale-95 shadow-[0_0_40px_rgba(224, 122, 95,0.3)]"
         >
           {t("autoload.enable_btn", "Enable Autoload")}
         </button>

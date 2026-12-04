@@ -16,9 +16,12 @@ export function isOfficialSource(sourceName, sourceUrl) {
   return s === 'official repository' || isOfficialRepoUrl(s);
 }
 
+// PLDMGR-NG updates itself from its own catalog (the built-in second source), not from upstream's.
+export const SELF_UPDATE_REPOSITORY_URL = 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json';
+
 export function isOfficialSelfUpdate(payload, srcUrl) {
   return (payload?.id || slug(payload?.name || payload?.filename)) === 'pldmgr' &&
-    isOfficialRepoUrl(srcUrl);
+    normalizeUrl(srcUrl) === SELF_UPDATE_REPOSITORY_URL;
 }
 
 export function isRepositoryPayloadVisible(payload, srcUrl) {
@@ -40,6 +43,16 @@ export function pinUpdatesFirst(payloads = []) {
 export function normalizeUrl(url) {
   if (!url || typeof url !== 'string') return '';
   return url.trim().replace(/\/+$/, '');
+}
+
+// Repository page of a catalog entry (explicit field, else the release URL without /releases).
+export function getRepoUrl(p) {
+  if (!p) return null;
+  if (p.repository) return p.repository;
+  if (p.repo_url) return p.repo_url;
+  if (p.source) return p.source.replace(/\/releases(\/.*)?$/, '');
+  if (p.source_direct) return p.source_direct.replace(/\/releases(\/.*)?$/, '');
+  return null;
 }
 
 export function isGitHubUrl(url) {

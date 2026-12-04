@@ -88,6 +88,22 @@ int download_to_file(const char *url, const char *out_path) {
     return download_to_file_limited(url, out_path, PLDMGR_PAYLOAD_DOWNLOAD_LIMIT);
 }
 
+/* Optional numeric members: plain JSON integers only. */
+static int number_member(const char *key, const char *start, const char *end, void *context) {
+    RepoPayload *item = context;
+    int is_port = !strcmp(key, "port");
+    if (!is_port && strcmp(key, "stars")) return 0;
+    int value = 0;
+    for (const char *c = start; c < end; c++) {
+        if (*c < '0' || *c > '9' || value > 99999999) return 0;
+        value = value * 10 + (*c - '0');
+    }
+    if (start >= end) return 0;
+    if (is_port) { if (value >= 1 && value <= 65535) item->port = value; }
+    else item->stars = value;
+    return 0;
+}
+
 int repository_checksum_valid(const char *checksum) {
     if (!checksum) return 0;
     if (!checksum[0]) return 1; /* Missing/empty remains optional. */
@@ -222,6 +238,10 @@ int parse_repository_payloads(const char *json, RepoPayload **out_items, size_t 
         }
         json_extract_string(p, end + 1, "author", item->author, sizeof(item->author));
         json_extract_string(p, end + 1, "details_url", item->details_url, sizeof(item->details_url));
+        /* Optional "port" (integer 1..65535) and "stars" (integer); anything else means unknown. */
+        item->port = 0;
+        item->stars = -1;
+        json_visit_object(p, end + 1, number_member, item);
 
         int notes_result = json_extract_string_prefix(p, end + 1, "release_notes",
                                                      item->release_notes, sizeof(item->release_notes));

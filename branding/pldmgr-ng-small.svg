@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14101f"/>
+      <stop offset="0.65" stop-color="#4a2240"/>
+      <stop offset="1" stop-color="#9a4a4a"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3c98b"/>
+      <stop offset="1" stop-color="#b8506a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="32" cy="40" r="17" fill="url(#sun)" opacity="0.8"/>
+  <rect x="10" y="44" width="44" height="2.5" fill="#4a2240"/>
+  <rect x="10" y="50" width="44" height="3" fill="#4a2240"/>
+  <text x="32" y="41" text-anchor="middle" font-family="Bebas Neue, Impact, Arial Black, sans-serif" font-weight="bold" font-size="34"
+        fill="#ffffff" stroke="#7fd3cc" stroke-width="1.2">NG</text>
+</svg>

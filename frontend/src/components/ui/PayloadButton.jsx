@@ -1,8 +1,10 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, Usb, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
+import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
+import GithubIcon from './GithubIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
+import { portHref } from '../../utils/processPayload'
 
 const PayloadButton = ({
   path = '',
@@ -15,6 +17,15 @@ const PayloadButton = ({
   icon,
   showIcon = true,
   author,
+  isRunning,
+  port,
+  installedVersion,
+  updateHint,
+  repoUrl,
+  onOpenRepo,
+  onStart,
+  onStop,
+  onMenu,
   displayName,
   isFavorite,
   isLaunched,
@@ -28,6 +39,13 @@ const PayloadButton = ({
   const safePath = typeof path === 'string' ? path : ''
   const isUsb = Boolean(safePath && safePath.startsWith('/mnt/usb'))
   const iconName = safePath ? safePath.split('/').pop() : (displayName || 'Payload')
+
+  const href = portHref(port, window.location.hostname)
+  const chip = "inline-flex items-center gap-1 px-1.5 py-1 rounded text-[10px] font-bold leading-none"
+  const action = "flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 cursor-pointer hover:bg-white/10 focus:outline-none focus:bg-ps-blue/20 transition-colors"
+  const startStop = "flex-none w-16 rounded-bl-ps-xl"
+  // Not while removing payloads or editing favorites: there the whole card is the action.
+  const actions = Boolean(onStart) && !isEditMode && !isManageMode
 
   const handleClick = (e) => {
     if (isManageMode) {
@@ -52,9 +70,12 @@ const PayloadButton = ({
 
   return (
     <div
+      onContextMenu={onMenu ? (e) => { e.preventDefault(); onMenu(e.clientX, e.clientY) } : undefined}
       className={cn(
-        "group glass-card rounded-ps-xl flex flex-col justify-center border transition-all text-left relative min-h-[72px]",
-        isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10" : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
+        "group glass-card rounded-ps-xl flex flex-col h-full border transition-all text-left relative",
+        isManageMode ? "border-red-500/20 hover:border-red-500 hover:bg-red-500/10"
+          : isRunning ? "is-running"
+          : "border-white/5 hover:border-ps-blue hover:bg-ps-blue/5",
         isManageMode && isUsb && "opacity-50 grayscale cursor-not-allowed"
       )}
     >
@@ -62,74 +83,100 @@ const PayloadButton = ({
         onClick={handleClick}
         disabled={isLoading || (isManageMode && isUsb)}
         title={isManageMode && !isUsb ? t("app.dashboard.removePayload", "Remove Payload") : undefined}
-        className="w-full flex-1 pl-4 pr-3 py-2.5 text-left relative z-10 rounded-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
+        className="w-full flex-1 text-left relative z-10 rounded-t-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
       >
-      <div className="flex items-center justify-between w-full z-10 my-auto">
-        <div className="flex flex-1 items-center gap-3.5 min-w-0 min-h-[44px] pr-2">
-          {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-11 h-11 text-xl shrink-0" />}
-          <div className="min-w-0 flex-1 flex flex-col justify-center">
-            <div className="flex items-center gap-2 text-white text-lg md:text-xl font-bold leading-snug break-words min-w-0">
-              {isUsb && <Usb className="w-5 h-5 text-ps-blue shrink-0" />}
-              <span className="min-w-0">{cleanDisplayName(displayName, version) || parsePayloadName(safePath).displayName}</span>
+        {/* Icon, title, one row of chips, then where the file lives */}
+        <div className="flex items-start gap-3.5 w-full p-4 pb-2">
+          {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl shrink-0" />}
+          <div className="min-w-0 flex-1">
+            <div className="text-white text-lg font-bold leading-tight break-words line-clamp-2">
+              {cleanDisplayName(displayName, version) || parsePayloadName(safePath).displayName}
             </div>
-            {!isUsb && iconName && (
-              <div className="text-[11px] text-zinc-500 font-mono break-all leading-tight mt-0.5" title={safePath}>{iconName}</div>
-            )}
-            <div className="flex flex-wrap items-center gap-2 mt-0.5">
-              {version && <span className="text-[10px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded uppercase leading-none break-all">{version}</span>}
-              {author && (
-                <div className="text-[10px] text-zinc-500 font-medium truncate leading-none">
-                  {author}
-                </div>
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
+              {version && <span className={cn(chip, "text-zinc-300 bg-white/10 uppercase break-all")}>{version}</span>}
+              {installedVersion && (
+                <span className={cn(chip, "text-emerald-300 bg-emerald-500/10")}>
+                  {t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
+                </span>
               )}
-            </div>
-            {sourceName && !isUsb && (
-              <div className="flex items-center mt-0.5">
-                <span className="inline-flex items-center gap-1 text-[10px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded uppercase shrink-0 max-w-full select-none leading-none" title={sourceName}>
-                  <Globe className="w-3 h-3 text-zinc-400 shrink-0" />
+              {updateHint && (
+                <span className={cn(chip, "text-amber-300 bg-amber-500/15")}>
+                  {t("app.dashboard.newer_in_catalog", "Newer: {{version}}", { version: updateHint })}
+                </span>
+              )}
+              {sourceName && !isUsb && (
+                <span className={cn(chip, "text-zinc-400 bg-white/10 uppercase max-w-full")} title={sourceName}>
+                  <Globe className="w-3 h-3 shrink-0" />
                   <span className="truncate">{formatSourceTag(sourceName)}</span>
                 </span>
+              )}
+              {author && !repoUrl && <span className="text-[11px] text-zinc-500 font-medium truncate">{author}</span>}
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 self-center">
+            {isEditMode && (
+              <Star className={cn("w-5 h-5", isFavorite ? "text-yellow-400 fill-yellow-400" : "text-zinc-600 opacity-50")} />
+            )}
+            {isManageMode && !isUsb && <Trash2 className="w-5 h-5 text-red-500 opacity-50 group-hover:opacity-100 transition-opacity" />}
+            {isLaunched && !isEditMode && !isManageMode && !isLoading && (
+              <div className="group/tooltip relative text-green-400">
+                <CheckCircle2 className="w-5 h-5" />
+                <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-ps-black border border-white/10 shadow-lg text-xs font-bold text-white rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
+                  {t("app.dashboard.launched_tooltip", "Launched recently")}
+                </div>
               </div>
             )}
+            {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {isEditMode && (
-            <div
-              className={cn(
-                "p-1 rounded-lg transition-all",
-                isFavorite ? "text-yellow-400 opacity-100" : "text-zinc-600 opacity-50"
-              )}
-            >
-              <Star className={cn("w-5 h-5", isFavorite && "fill-yellow-400")} />
-            </div>
-          )}
-          {isManageMode && !isUsb && (
-            <div
-              className="p-1.5 rounded-lg text-red-500 transition-all opacity-50 group-hover:opacity-100"
-            >
-              <Trash2 className="w-5 h-5" />
-            </div>
-          )}
-          {isLaunched && !isEditMode && !isManageMode && !isLoading && (
-            <div className="group/tooltip relative p-1 text-green-400">
-              <CheckCircle2 className="w-5 h-5" />
-              <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-ps-black border border-white/10 shadow-lg text-xs font-bold text-white rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
-                {t("app.dashboard.launched_tooltip", "Launched recently")}
-              </div>
-            </div>
-          )}
-          {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
+        <div className="flex items-center gap-1.5 px-4 pb-3 text-[11px] font-mono text-zinc-400" title={safePath}>
+          {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
+          <span className="truncate">{isUsb ? safePath : iconName}</span>
         </div>
-      </div>
-      {isUsb && (
-        <div className="mt-1.5 text-[10px] text-zinc-500 font-medium truncate opacity-60 group-hover:opacity-100 transition-opacity z-10 select-none">
-          {safePath}
+      </button>
+      {/* Action row: start or stop, the payload's port, its repository */}
+      {actions && (
+        <div className="relative z-10 mt-auto flex border-t border-white/5 text-xs font-bold">
+          {isRunning && (
+            <span className="flex-none w-9 flex items-center justify-center border-r border-white/5" title={t("app.dashboard.running", "Running")}>
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            </span>
+          )}
+          {isRunning ? (
+            <button type="button" onClick={onStop || undefined} disabled={!onStop} className={cn(action, "flex-none w-12 text-red-400 disabled:opacity-40")}
+              title={t("app.dashboard.stop", "Stop")} aria-label={t("app.dashboard.stop", "Stop")}>
+              <Square className="w-4 h-4 shrink-0" />
+            </button>
+          ) : (
+            <button type="button" onClick={onStart} disabled={isLoading} className={cn(action, startStop, "text-emerald-400")}
+              title={t("app.dashboard.start", "Start")} aria-label={t("app.dashboard.start", "Start")}>
+              <Play className="w-4 h-4 shrink-0" />
+            </button>
+          )}
+          {port > 0 && (href && isRunning ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" title={href} className={cn(action, "text-ps-blue border-l border-white/5")}>
+              <Plug className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{port}</span>
+            </a>
+          ) : (
+            <span className={cn(action, "text-zinc-500 border-l border-white/5 hover:bg-transparent cursor-default")} title={t("active_processes.port", "Port")}>
+              <Plug className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{port}</span>
+            </span>
+          ))}
+          {repoUrl && onOpenRepo && (
+            <button type="button" onClick={() => onOpenRepo(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl hover:text-white")}>
+              <GithubIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\//i, '')}</span>
+            </button>
+          )}
         </div>
       )}
-      </button>
+      {isFavorite && !isEditMode && (
+        <Star className="absolute -top-2 -left-2 z-20 w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow pointer-events-none" />
+      )}
       {(isEditMode && isFavorite) && (
-        <div className="absolute bottom-2 right-3 flex items-center gap-2 z-20">
+        <div className="absolute top-3 right-3 flex items-center gap-2 z-20">
           <button
             onClick={(e) => { if (canMoveLeft) handleMove(e, -1); }}
             aria-label={t("app.dashboard.move_left", "Move Left")}

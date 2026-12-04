@@ -1,5 +1,5 @@
 #!/bin/bash
-# Payload Manager - Versioned Build Script
+# PLDMGR-NG - Versioned Build Script
 
 # 1. Extract version from include/pldmgr.h
 VERSION=$(grep '#define MENU_VERSION' include/pldmgr.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
@@ -9,10 +9,11 @@ if [ -z "$VERSION" ]; then
     exit 1
 fi
 
-OUTPUT_ELF="pldmgr_v${VERSION}.elf"
+# The name has to start with "pldmgr": the self-update only accepts such files.
+OUTPUT_ELF="pldmgr-ng_v${VERSION}.elf"
 IMAGE_NAME="ps5-payload-sdk-pldmgr"
 
-echo "--- Building Payload Manager v$VERSION ---"
+echo "--- Building PLDMGR-NG v$VERSION ---"
 
 # 2. Build React Frontend (on Host)
 echo "[1/3] Building React Frontend..."

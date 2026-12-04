@@ -7,8 +7,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        'ps-blue': '#0095ff',
-        'ps-blue-glow': 'rgba(0, 149, 255, 0.4)',
+        'ps-blue': '#e07a5f',
+        'ps-blue-glow': 'rgba(224, 122, 95, 0.4)',
         'ps-black': '#08080a',
         'ps-surface': '#101014',
         'ps-card': 'rgba(24, 24, 28, 0.8)',

@@ -19,6 +19,7 @@
 #include "config.h"
 #include "pldmgr.h"
 #include "payload_mgr.h"
+#include "github_source.h"
 #include "autoload.h"
 
 /* ── Source entry type ─────────────────────────────────────── */
@@ -34,11 +35,21 @@ typedef struct {
 
 static pthread_mutex_t sources_mutex = PTHREAD_MUTEX_INITIALIZER;
 typedef struct { SourceEntry *entries; int count; int found; } SourceParse;
+#ifdef PLDMGR_NG
+#define BUILTIN_SOURCES 2
+#else
+#define BUILTIN_SOURCES 1
+#endif
 static void default_source(SourceEntry *out) {
     memset(out, 0, sizeof(SourceEntry) * MAX_SOURCES);
     snprintf(out[0].id, sizeof(out[0].id), "default");
     snprintf(out[0].name, sizeof(out[0].name), "Official Repository");
     snprintf(out[0].url, sizeof(out[0].url), "%s", REPOSITORY_SOURCE_URL);
+#ifdef PLDMGR_NG
+    snprintf(out[1].id, sizeof(out[1].id), "%s", NG_SOURCE_ID);
+    snprintf(out[1].name, sizeof(out[1].name), "%s", NG_SOURCE_NAME);
+    snprintf(out[1].url, sizeof(out[1].url), "%s", NG_SOURCE_URL);
+#endif
 }
 static int source_item(const char *start, const char *end, void *context) {
     SourceParse *parse = context;
@@ -48,6 +59,10 @@ static int source_item(const char *start, const char *end, void *context) {
         json_extract_string(start, end, "url", entry.url, sizeof(entry.url)) ||
         !entry.id[0] || !entry.name[0] || !entry.url[0]) return -1;
     if (!strcmp(entry.id, "default")) return 0;
+#ifdef PLDMGR_NG
+    /* Built in now; a copy the user added by hand has the same URL, so its payloads stay matched. */
+    if (!strcmp(entry.id, NG_SOURCE_ID) || !strcmp(entry.url, NG_SOURCE_URL)) return 0;
+#endif
     if (is_legacy_official_repo_url(entry.url)) {
         snprintf(entry.url, sizeof(entry.url), "%s", REPOSITORY_SOURCE_URL);
     }
@@ -65,12 +80,12 @@ static int source_member(const char *key, const char *start, const char *end, vo
 }
 static int parse_sources(const char *json, size_t size, SourceEntry *out, int *out_count) {
     default_source(out);
-    SourceParse parse = {.entries=out, .count=1};
+    SourceParse parse = {.entries=out, .count=BUILTIN_SOURCES};
     if (json_visit_object(json, json + size, source_member, &parse) || !parse.found) return -1;
     *out_count = parse.count; return 0;
 }
 static int load_sources(SourceEntry *out, int *out_count) {
-    default_source(out); *out_count = 1;
+    default_source(out); *out_count = BUILTIN_SOURCES;
     char *json = NULL; size_t size = 0;
     if (read_file_text(SOURCES_CONFIG_PATH, &json, &size)) return errno == ENOENT ? 0 : -1;
     int result = parse_sources(json, size, out, out_count);
@@ -220,8 +235,12 @@ int sources_add(const char *url, char *msg_buf, size_t msg_size) {
         remove(tmp_path); snprintf(msg_buf, msg_size, "URL is too long"); return -1;
     }
 
-    if (download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT) != 0) {
-        snprintf(msg_buf, msg_size, "URL unreachable or download failed");
+    /* A GitHub repository URL becomes a catalog of its latest release's .elf assets. */
+    int github = github_source_parse(url, (char[128]){0}, 128, (char[128]){0}, 128);
+    if ((github ? github_source_download(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)
+                : download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)) != 0) {
+        snprintf(msg_buf, msg_size, github ? "GitHub repository unreachable or its latest release has no .elf file"
+                                           : "URL unreachable or download failed");
         remove(tmp_path);
         return -1;
     }
@@ -261,8 +280,8 @@ int sources_add(const char *url, char *msg_buf, size_t msg_size) {
 }
 
 static int remove_source(int index, char *msg_buf, size_t msg_size) {
-    if (index <= 0) {
-        snprintf(msg_buf, msg_size, "Cannot remove the default source");
+    if (index < BUILTIN_SOURCES) {
+        snprintf(msg_buf, msg_size, "Cannot remove a built-in source");
         return -1;
     }
 
@@ -344,7 +363,9 @@ static int ensure_catalog_fresh(const char *url, int force_refresh) {
     int fd = mkstemp(tmp_path);
     if (fd < 0) return -1;
     if (close(fd)) { remove(tmp_path); return -1; }
-    if (download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT) != 0) {
+    int github = github_source_parse(url, (char[128]){0}, 128, (char[128]){0}, 128);
+    if ((github ? github_source_download(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)
+                : download_to_file_limited(url, tmp_path, PLDMGR_MANIFEST_DOWNLOAD_LIMIT)) != 0) {
         remove(tmp_path); return -1;
     }
 
@@ -723,11 +744,11 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
                     "\"version\":\"%s\",\"checksum\":\"%s\",\"last_update\":\"%s\",\"url\":\"%s\","
                     "\"source\":\"%s\",\"source_direct\":\"%s\","
                     "\"source_id\":\"%s\",\"source_name\":\"%s\",\"category\":\"%s\","
-                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\"}",
+                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\",\"port\":%d,\"stars\":%d}",
                     first_payload ? "" : ",\n",
                     id_pe, name_pe, filename_e, desc_e, ver_e, csum_e, last_upd_e, url_e,
                     src_pe, sd_pe,
-                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e) != 0) {
+                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e, items[pi].port, items[pi].stars) != 0) {
                     break;
                 }
                 first_payload = 0;

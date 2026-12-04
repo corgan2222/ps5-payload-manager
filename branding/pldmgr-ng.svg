@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0a14"/>
+      <stop offset="0.38" stop-color="#1d1430"/>
+      <stop offset="0.62" stop-color="#4a2240"/>
+      <stop offset="0.76" stop-color="#9a4a4a"/>
+      <stop offset="0.82" stop-color="#c77a5a"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3c98b"/>
+      <stop offset="0.55" stop-color="#e2876a"/>
+      <stop offset="1" stop-color="#b8506a"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16111f"/>
+      <stop offset="1" stop-color="#07060b"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.48" stop-color="#f6ece8"/>
+      <stop offset="0.52" stop-color="#e9b9b0"/>
+      <stop offset="1" stop-color="#f1dcd6"/>
+    </linearGradient>
+    <filter id="glowPink" x="-20%" y="-40%" width="140%" height="180%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="glowCyan" x="-30%" y="-50%" width="160%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="sunGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <clipPath id="sunClip">
+      <circle cx="512" cy="560" r="250"/>
+    </clipPath>
+  </defs>
+
+  <!-- sky -->
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <!-- stars -->
+  <g fill="#ffffff" opacity="0.45">
+    <circle cx="140" cy="120" r="3"/><circle cx="260" cy="70" r="2"/><circle cx="410" cy="150" r="2.5"/>
+    <circle cx="640" cy="90" r="2"/><circle cx="780" cy="160" r="3"/><circle cx="900" cy="80" r="2"/>
+    <circle cx="560" cy="200" r="1.8"/><circle cx="90" cy="250" r="1.8"/><circle cx="950" cy="260" r="2"/>
+  </g>
+
+  <!-- sun with synthwave stripes -->
+  <circle cx="512" cy="560" r="270" fill="#e2876a" opacity="0.25" filter="url(#sunGlow)"/>
+  <g clip-path="url(#sunClip)">
+    <rect x="262" y="310" width="500" height="500" fill="url(#sun)"/>
+    <g fill="#4a2240">
+      <rect x="262" y="590" width="500" height="10"/>
+      <rect x="262" y="625" width="500" height="14"/>
+      <rect x="262" y="662" width="500" height="18"/>
+      <rect x="262" y="702" width="500" height="22"/>
+      <rect x="262" y="746" width="500" height="26"/>
+    </g>
+  </g>
+
+  <!-- sea with neon grid -->
+  <rect y="770" width="1024" height="254" fill="url(#sea)"/>
+  <g stroke="#c77a5a" stroke-width="2.5" opacity="0.3" fill="none">
+    <line x1="0" y1="770" x2="1024" y2="770" stroke-width="5"/>
+    <line x1="0" y1="800" x2="1024" y2="800"/>
+    <line x1="0" y1="840" x2="1024" y2="840"/>
+    <line x1="0" y1="895" x2="1024" y2="895"/>
+    <line x1="0" y1="970" x2="1024" y2="970"/>
+    <line x1="512" y1="770" x2="512" y2="1024"/>
+    <line x1="440" y1="770" x2="250" y2="1024"/>
+    <line x1="584" y1="770" x2="774" y2="1024"/>
+    <line x1="370" y1="770" x2="-10" y2="1024"/>
+    <line x1="654" y1="770" x2="1034" y2="1024"/>
+    <line x1="300" y1="770" x2="-260" y2="1024"/>
+    <line x1="724" y1="770" x2="1284" y2="1024"/>
+  </g>
+
+  <!-- palm trees (silhouettes) -->
+  <g fill="#06050a">
+    <!-- left palm -->
+    <path d="M150 1024 C165 880 190 720 238 560 L254 566 C212 724 190 884 186 1024 Z"/>
+    <path d="M246 562 C190 510 110 505 40 548 C110 520 180 528 238 575 Z"/>
+    <path d="M246 562 C210 480 140 440 60 452 C140 462 200 505 236 572 Z"/>
+    <path d="M246 562 C260 470 230 400 170 360 C220 410 240 480 238 566 Z"/>
+    <path d="M246 562 C300 490 370 470 440 490 C370 492 310 520 252 574 Z"/>
+    <path d="M246 562 C320 540 390 560 430 610 C380 575 320 566 254 578 Z"/>
+    <path d="M246 562 C230 610 190 650 130 670 C190 640 220 605 238 565 Z"/>
+    <!-- right palm -->
+    <path d="M898 1024 C880 900 850 760 800 610 L784 616 C826 764 852 904 860 1024 Z"/>
+    <path d="M792 612 C850 560 930 555 1000 598 C930 570 860 578 800 625 Z"/>
+    <path d="M792 612 C830 530 900 490 980 502 C900 512 840 555 802 622 Z"/>
+    <path d="M792 612 C780 520 810 450 870 410 C820 460 800 530 800 616 Z"/>
+    <path d="M792 612 C740 540 670 520 600 540 C670 542 730 570 788 624 Z"/>
+    <path d="M792 612 C730 600 670 620 640 665 C685 630 735 620 786 628 Z"/>
+  </g>
+
+  <!-- wordmark -->
+  <g filter="url(#glowPink)">
+    <text x="512" y="470" text-anchor="middle" font-family="Bebas Neue" font-weight="bold" font-size="300"
+          letter-spacing="6" fill="url(#chrome)" stroke="#b8506a" stroke-width="3">PLDMGR</text>
+  </g>
+  <g filter="url(#glowCyan)" transform="rotate(-10 640 640)">
+    <text x="640" y="680" text-anchor="middle" font-family="Brush Script MT" font-style="italic" font-size="300"
+          fill="#7fd3cc" stroke="#d9f3f0" stroke-width="2">NG</text>
+  </g>
+</svg>

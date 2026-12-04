@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatSourceTag, parsePayloadName, getBaseName, cleanDisplayName, isSystemPayload } from '../src/utils/helpers.js';
+import { formatDuration, formatSourceTag, parsePayloadName, getBaseName, cleanDisplayName, isSystemPayload } from '../src/utils/helpers.js';
 
 test('formatSourceTag formats and truncates long source names with trailing ellipsis', () => {
   assert.equal(formatSourceTag('Homebrew Repo'), 'Homebrew Repo');
@@ -112,12 +112,22 @@ test('pldmgr payloads are correctly filtered from repository payload lists', () 
 
 
 test('repository visibility admits only the official self-update and retains system payload guards', async () => {
-  const { isRepositoryPayloadVisible, OFFICIAL_REPOSITORY_URL } = await import('../src/utils/payloadStatus.js');
+  const { isRepositoryPayloadVisible, OFFICIAL_REPOSITORY_URL: UPSTREAM_URL, SELF_UPDATE_REPOSITORY_URL: OFFICIAL_REPOSITORY_URL } = await import('../src/utils/payloadStatus.js');
   const payload = { id: 'pldmgr', name: 'pldmgr', filename: 'pldmgr_v0.6.0.elf' };
   assert.equal(isRepositoryPayloadVisible(payload, OFFICIAL_REPOSITORY_URL), true);
-  for (const url of ['https://custom.invalid', `${OFFICIAL_REPOSITORY_URL}?custom=1`, `${OFFICIAL_REPOSITORY_URL}.evil`]) {
+  // PLDMGR-NG: upstream's own "pldmgr" entry is not its self-update.
+  for (const url of [UPSTREAM_URL, 'https://custom.invalid', `${OFFICIAL_REPOSITORY_URL}?custom=1`, `${OFFICIAL_REPOSITORY_URL}.evil`]) {
     assert.equal(isRepositoryPayloadVisible(payload, url), false);
   }
   assert.equal(isRepositoryPayloadVisible({ id: 'tool', filename: 'payload-manager.elf' }, OFFICIAL_REPOSITORY_URL), false);
   assert.equal(isSystemPayload(payload.filename), true);
+});
+
+test('formatDuration keeps the two largest units', () => {
+  assert.equal(formatDuration(0), '0s');
+  assert.equal(formatDuration(59.9), '59s');
+  assert.equal(formatDuration(190), '3m 10s');
+  assert.equal(formatDuration(7380), '2h 03m');
+  assert.equal(formatDuration(100000), '1d 3h');
+  assert.equal(formatDuration(-5), '0s');
 });

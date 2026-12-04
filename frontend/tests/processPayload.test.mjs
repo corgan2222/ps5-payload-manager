@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, norm } from '../src/utils/processPayload.js';
+
+const entries = [
+  { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
+  { name: 'ftpsrv (drakmor)', filename: 'ftpsrv-drakmor_1.16-ng-stable.elf' },
+  { name: 'OnionHEN', filename: 'onionHEN_v1.0.0-beta2.elf' },
+  { name: 'kstuff', filename: 'kstuff.elf' },
+  { name: 'kstuff-lite', filename: 'kstuff-lite_1.0.elf' },
+];
+
+test('helper processes resolve to their payload by an unambiguous first-word prefix', () => {
+  assert.equal(resolveProcessPayload('onion_daemon.elf', entries).name, 'OnionHEN');
+  assert.equal(resolveProcessPayload('onion_elfldr.elf', entries).name, 'OnionHEN');
+  assert.equal(resolveProcessPayload('kstuff.elf', entries).name, 'kstuff');
+  assert.equal(resolveProcessPayload('kstuff_helper.elf', entries), null, 'two kstuff variants: ambiguous');
+  assert.equal(resolveProcessPayload('abc_x.elf', entries), null, 'short words never prefix-match');
+  assert.equal(resolveProcessPayload('SceShellUI', entries), null);
+});
+
+test('launch history wins over the catalog and works without a catalog entry', () => {
+  const history = ['/data/pldmgr/payloads/repo/ftpsrv-drakmor@e8/ftpsrv-drakmor_1.16-ng-stable.elf', '/mnt/usb0/my_tool-1.2.elf'];
+  assert.equal(resolveProcessPayload('ftpsrv.elf', entries, history).name, 'ftpsrv (drakmor)');
+  assert.equal(resolveProcessPayload('ftpsrv.elf', entries).name, 'ftpsrv');
+  assert.deepEqual(resolveProcessPayload('my_tool.elf', entries, history), { payload: null, file: 'my_tool-1.2.elf', name: 'my tool' });
+});
+
+test('ports come from the backend, else from the description; the loader port is never a link', () => {
+  assert.equal(payloadPort({ port: 2121 }, null), 2121);
+  assert.equal(payloadPort({ port: 0 }, { port: 10101, description: 'on port 80' }), 10101);
+  assert.equal(payloadPort({ port: 0 }, { description: 'A web server that accepts connections on port 8080' }), 8080);
+  assert.equal(payloadPort({ port: 0 }, { description: 'supports 4 ports' }), 0);
+  assert.equal(portHref(2121, 'ps5'), 'ftp://ps5:2121');
+  assert.equal(portHref(8080, 'ps5'), 'http://ps5:8080');
+  assert.equal(portHref(9021, 'ps5'), null);
+});
+
+test('running payloads group helper processes under the payload file that was launched', () => {
+  const processes = [
+    { pid: 1, name: 'onion_daemon.elf', is_daemon: true, port: 0 },
+    { pid: 2, name: 'onion_util.elf', is_daemon: true, port: 0 },
+    { pid: 3, name: 'ftpsrv.elf', is_daemon: true, port: 2121 },
+    { pid: 4, name: 'SceShellUI', is_daemon: false, port: 0 },
+  ];
+  const running = runningPayloads(processes, entries);
+  assert.deepEqual(running.get(norm('OnionHEN.elf')).pids, [1, 2]);
+  assert.equal(running.get(norm('ftpsrv_v0.19.elf')).port, 2121);
+  assert.equal(running.size, 2);
+});
