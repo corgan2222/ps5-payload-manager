@@ -10,6 +10,7 @@ import PayloadName from '../ui/PayloadName'
 import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadCard from '../ui/PayloadCard'
+import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
 import ExternalLinkModal from '../ui/ExternalLinkModal'
 
@@ -37,7 +38,7 @@ const StorageHub = ({
   const { t, i18n } = useTranslation()
   const multiSources = config?.MULTI_SOURCES_ENABLED === true
 
-  const { sources, repoData, loading, error, fetchRemote } = useRepository()
+  const { sources, repoData, loading, error, fetchRemote, findRepoEntryByBaseName } = useRepository()
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
   const [search, setSearch] = useState('')
@@ -814,17 +815,22 @@ const StorageHub = ({
             payloads
               .filter((p) => p.includes('/mnt/usb'))
               .map((path) => {
+                const match = findRepoEntryByBaseName(path)
                 return (
                   <div
                     key={path}
                     className="group flex flex-row items-center justify-between p-4 md:p-6 glass-card rounded-ps-2xl border-white/10 hover:border-ps-blue/30 gap-4"
                   >
                     <div className="flex items-center space-x-4 md:space-x-6 min-w-0">
-                      <div className="p-3 md:p-4 bg-white/5 rounded-2xl group-hover:bg-ps-blue/10 transition-colors shrink-0">
-                        <Usb className="w-6 h-6 md:w-8 md:h-8 text-zinc-400 group-hover:text-ps-blue transition-colors" />
-                      </div>
+                      {match?.icon ? (
+                        <PayloadIcon icon={match.icon} name={path.split('/').pop()} className="w-14 h-14 md:w-16 md:h-16 text-xl shrink-0" />
+                      ) : (
+                        <div className="p-3 md:p-4 bg-white/5 rounded-2xl group-hover:bg-ps-blue/10 transition-colors shrink-0">
+                          <Usb className="w-6 h-6 md:w-8 md:h-8 text-zinc-400 group-hover:text-ps-blue transition-colors" />
+                        </div>
+                      )}
                       <div className="space-y-1 min-w-0 flex-1">
-                        <PayloadName path={path} className="text-xl md:text-2xl text-white" stacked hideIcon={true} />
+                        <PayloadName path={path} displayName={match?.name || null} className="text-xl md:text-2xl text-white" stacked hideIcon={true} />
                         <p className="text-[10px] text-zinc-600 font-medium font-mono uppercase tracking-tighter opacity-60 truncate">
                           {path}
                         </p>

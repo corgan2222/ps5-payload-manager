@@ -15,6 +15,7 @@ const PayloadButton = ({
   icon,
   showIcon = true,
   author,
+  updateHint,
   displayName,
   isFavorite,
   isLaunched,
@@ -81,6 +82,11 @@ const PayloadButton = ({
                 <div className="text-[10px] text-zinc-500 font-medium truncate leading-none">
                   {author}
                 </div>
+              )}
+              {updateHint && (
+                <span className="text-[10px] text-amber-400 font-bold leading-none">
+                  {t("app.dashboard.newer_in_catalog", "Newer: {{version}}", { version: updateHint })}
+                </span>
               )}
             </div>
             {sourceName && !isUsb && (

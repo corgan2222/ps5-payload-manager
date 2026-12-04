@@ -280,6 +280,7 @@
   "payload_detail.last_commit": "Laatste commit {{date}}",
   "payload_detail.license": "Licentie",
   "payload_detail.archived": "Gearchiveerd",
+  "app.dashboard.newer_in_catalog": "Nieuwer: {{version}}",
   "active_processes.more_details": "Meer details",
   "active_processes.installed_version": "Geïnstalleerd",
   "active_processes.update_available": "Update beschikbaar: {{version}}",

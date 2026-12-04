@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { slug } from '../utils/versions';
+import { getBaseName } from '../utils/helpers';
 import { createRepositoryIconCache } from '../utils/repositoryIcons';
 import { normalizeUrl } from '../utils/payloadStatus';
 
@@ -186,6 +187,22 @@ export const RepositoryProvider = ({ children }) => {
     [repoIndex]
   );
 
+  // Loose files (USB) are named like "kstuff-1.15.elf": match catalog entries by
+  // base name, ignoring version suffixes. First source wins.
+  const entriesByBaseName = useMemo(() => {
+    const map = new Map();
+    repoIndex.forEach((srcMap) => srcMap.forEach((entry) => {
+      const base = getBaseName(entry.filename);
+      if (base && !map.has(base)) map.set(base, entry);
+    }));
+    return map;
+  }, [repoIndex]);
+
+  const findRepoEntryByBaseName = useCallback(
+    (filename) => entriesByBaseName.get(getBaseName(filename)) || null,
+    [entriesByBaseName]
+  );
+
   return (
     <RepositoryContext.Provider
       value={{
@@ -199,6 +216,7 @@ export const RepositoryProvider = ({ children }) => {
         getRepoEntry,
         findRepoEntryById,
         findRepoEntryByFilename,
+        findRepoEntryByBaseName,
       }}
     >
       {children}
