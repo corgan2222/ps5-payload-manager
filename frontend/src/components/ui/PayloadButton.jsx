@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, EllipsisVertical, ExternalLink, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
+import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import GithubIcon from './GithubIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
@@ -23,6 +23,8 @@ const PayloadButton = ({
   updateHint,
   repoUrl,
   onOpenRepo,
+  onStart,
+  onStop,
   onMenu,
   displayName,
   isFavorite,
@@ -40,6 +42,9 @@ const PayloadButton = ({
 
   const href = portHref(port, window.location.hostname)
   const chip = "inline-flex items-center gap-1 px-1.5 py-1 rounded text-[10px] font-bold leading-none"
+  const action = "flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 hover:bg-white/5 focus:outline-none focus:bg-ps-blue/20 transition-colors"
+  // Not while removing payloads or editing favorites: there the whole card is the action.
+  const actions = Boolean(onStart) && !isEditMode && !isManageMode
 
   const handleClick = (e) => {
     if (isManageMode) {
@@ -76,16 +81,16 @@ const PayloadButton = ({
         onClick={handleClick}
         disabled={isLoading || (isManageMode && isUsb)}
         title={isManageMode && !isUsb ? t("app.dashboard.removePayload", "Remove Payload") : undefined}
-        className="w-full flex-1 flex flex-col text-left relative z-10 rounded-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
+        className="w-full flex-1 text-left relative z-10 rounded-t-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
       >
-        {/* Icon, then title with one row of chips below it */}
+        {/* Icon, title, one row of chips, then where the file lives */}
         <div className="flex items-start gap-3.5 w-full p-4 pb-3">
           {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl shrink-0" />}
           <div className="min-w-0 flex-1">
-            <div className="text-white text-lg font-bold leading-tight break-words line-clamp-2 min-h-[1.5rem]">
+            <div className="text-white text-lg font-bold leading-tight break-words line-clamp-2">
               {cleanDisplayName(displayName, version) || parsePayloadName(safePath).displayName}
             </div>
-            <div className={cn("flex flex-wrap items-center gap-1.5 mt-2", onMenu && "pr-6")}>
+            <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {version && <span className={cn(chip, "text-zinc-300 bg-white/10 uppercase break-all")}>{version}</span>}
               {isRunning && (
                 <span className={cn(chip, "text-emerald-300 bg-emerald-500/15 uppercase")}>
@@ -93,22 +98,6 @@ const PayloadButton = ({
                   {t("app.dashboard.running", "Running")}
                 </span>
               )}
-              {isRunning && port > 0 && (href ? (
-                // A span, not <a>: links cannot be nested in the card's <button>.
-                <span
-                  role="link"
-                  tabIndex={0}
-                  onClick={(e) => { e.stopPropagation(); window.open(href, '_blank', 'noopener') }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); window.open(href, '_blank', 'noopener') } }}
-                  title={href}
-                  className={cn(chip, "text-ps-blue bg-ps-blue/15 hover:bg-ps-blue/25 cursor-pointer underline underline-offset-2")}
-                >
-                  {t("active_processes.port", "Port")} {port}
-                  <ExternalLink className="w-3 h-3" />
-                </span>
-              ) : (
-                <span className={cn(chip, "text-zinc-300 bg-white/10")}>{t("active_processes.port", "Port")} {port}</span>
-              ))}
               {installedVersion && (
                 <span className={cn(chip, "text-emerald-300 bg-emerald-500/10")}>
                   {t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
@@ -125,20 +114,11 @@ const PayloadButton = ({
                   <span className="truncate">{formatSourceTag(sourceName)}</span>
                 </span>
               )}
-              {repoUrl && onOpenRepo ? (
-                // A span, not <a>: links cannot be nested in the card's <button>.
-                <span
-                  role="link"
-                  tabIndex={0}
-                  title={repoUrl}
-                  onClick={(e) => { e.stopPropagation(); onOpenRepo(repoUrl) }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onOpenRepo(repoUrl) } }}
-                  className="inline-flex items-center gap-1 min-w-0 text-[11px] text-zinc-400 font-medium hover:text-ps-blue hover:underline underline-offset-2 cursor-pointer"
-                >
-                  <GithubIcon className="w-3 h-3 shrink-0" />
-                  <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\//i, '')}</span>
-                </span>
-              ) : author && <span className="text-[11px] text-zinc-500 font-medium truncate">{author}</span>}
+              {author && !repoUrl && <span className="text-[11px] text-zinc-500 font-medium truncate">{author}</span>}
+            </div>
+            <div className="flex items-center gap-1.5 mt-2 text-[11px] font-mono text-zinc-400" title={safePath}>
+              {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
+              <span className="truncate">{isUsb ? safePath : iconName}</span>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0 self-center">
@@ -157,25 +137,42 @@ const PayloadButton = ({
             {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
           </div>
         </div>
-        {/* Footer: where the file lives (USB drive or internal storage) */}
-        <div className="mt-auto w-full flex items-center gap-2 px-4 py-2 border-t border-white/5 text-[11px] font-mono text-zinc-400" title={safePath}>
-          {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
-          <span className="truncate">{isUsb ? safePath : iconName}</span>
-        </div>
       </button>
+      {/* Action row: start or stop, the payload's port, its repository */}
+      {actions && (
+        <div className="relative z-10 mt-auto flex border-t border-white/5 text-xs font-bold">
+          {isRunning ? (
+            <button type="button" onClick={onStop || undefined} disabled={!onStop} className={cn(action, "text-red-400 rounded-bl-ps-xl disabled:opacity-40")}>
+              <Square className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t("app.dashboard.stop", "Stop")}</span>
+            </button>
+          ) : (
+            <button type="button" onClick={onStart} disabled={isLoading} className={cn(action, "text-emerald-400 rounded-bl-ps-xl")}>
+              <Play className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{t("app.dashboard.start", "Start")}</span>
+            </button>
+          )}
+          {port > 0 && (href && isRunning ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" title={href} className={cn(action, "text-ps-blue border-l border-white/5")}>
+              <Plug className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{port}</span>
+            </a>
+          ) : (
+            <span className={cn(action, "text-zinc-500 border-l border-white/5 hover:bg-transparent cursor-default")} title={t("active_processes.port", "Port")}>
+              <Plug className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{port}</span>
+            </span>
+          ))}
+          {repoUrl && onOpenRepo && (
+            <button type="button" onClick={() => onOpenRepo(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl")}>
+              <GithubIcon className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\//i, '')}</span>
+            </button>
+          )}
+        </div>
+      )}
       {isFavorite && !isEditMode && (
         <Star className="absolute -top-2 -left-2 z-20 w-5 h-5 text-yellow-400 fill-yellow-400 drop-shadow pointer-events-none" />
-      )}
-      {onMenu && (
-        <button
-          type="button"
-          onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); onMenu(r.left, r.bottom + 4) }}
-          aria-label={t("app.dashboard.menu", "Actions")}
-          title={t("app.dashboard.menu", "Actions")}
-          className="absolute bottom-10 right-2 z-20 w-7 h-7 flex items-center justify-center rounded-md border border-white/10 bg-ps-black/60 text-zinc-400 hover:text-white hover:border-ps-blue focus:outline-none focus:border-ps-blue"
-        >
-          <EllipsisVertical className="w-4 h-4" />
-        </button>
       )}
       {(isEditMode && isFavorite) && (
         <div className="absolute top-3 right-3 flex items-center gap-2 z-20">
