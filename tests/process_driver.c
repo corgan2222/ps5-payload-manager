@@ -8,6 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <pthread.h>
+#include <unistd.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #include "process_mgr.h"
 #include "process_records.h"
@@ -88,12 +93,71 @@ static void add_record(int size, pid_t pid, const char *name, int64_t rss) {
     memcpy(start + 447, name, strlen(name) + 1);
     length += (size_t)size;
 }
+static void web_title_checks(void) {
+    char title[16];
+    const char *page = "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><TITLE>\n Home Screen Manager </TITLE>";
+    assert(web_page_title(page, strlen(page), title, sizeof(title)) == 1 && !strcmp(title, "Home Screen Man"));
+    const char *bare = "HTTP/1.0 302 Found\r\nLocation: /ui\r\n\r\n";
+    assert(web_page_title(bare, strlen(bare), title, sizeof(title)) == 1 && title[0] == '\0');
+    const char *denied = "HTTP/1.1 403 Forbidden\r\n\r\n<title>x</title>";
+    assert(web_page_title(denied, strlen(denied), title, sizeof(title)) == 0);
+    assert(web_page_title("220 FTP ready\r\n", 15, title, sizeof(title)) == 0);
+    assert(web_page_title("HTTP/1.1 200", 12, title, sizeof(title)) == 1);
+    assert(web_page_title(page, 8, title, sizeof(title)) == 0);
+    const char *open_tag = "HTTP/1.1 200 OK\r\n\r\n<title>cut off";
+    assert(web_page_title(open_tag, strlen(open_tag), title, sizeof(title)) == 1 && !strcmp(title, "cut off"));
+}
+
+/* One page on a loopback port; the background scan has to find it with its title. */
+static int probe_listener;
+static void *serve_probe(void *argument) {
+    (void)argument;
+    for (;;) {
+        int client = accept(probe_listener, NULL, NULL);
+        if (client < 0) return NULL;
+        char request[512];
+        (void)recv(client, request, sizeof(request), 0);
+        static const char page[] = "HTTP/1.0 200 OK\r\nContent-Type: text/html\r\n\r\n<title>Probe Page</title>";
+        (void)send(client, page, sizeof(page) - 1, 0);
+        close(client);
+    }
+}
+static void web_scan_check(void) {
+    struct sockaddr_in address = {0};
+    socklen_t length = sizeof(address);
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    probe_listener = socket(AF_INET, SOCK_STREAM, 0);
+    assert(probe_listener >= 0 && !bind(probe_listener, (struct sockaddr *)&address, sizeof(address)) && !listen(probe_listener, 16));
+    assert(!getsockname(probe_listener, (struct sockaddr *)&address, &length));
+    pthread_t thread;
+    assert(!pthread_create(&thread, NULL, serve_probe, NULL));
+    char output[8192], expected[64];
+    snprintf(expected, sizeof(expected), "{\"port\":%u,\"title\":\"Probe Page\"}", ntohs(address.sin_port));
+    assert(web_ports_json(output, sizeof(output)) && strstr(output, "\"scanning\":true"));
+    for (int i = 0; i < 600 && strstr(output, "\"scanning\":true"); i++) {
+        usleep(100000);
+        assert(web_ports_json(output, sizeof(output)));
+    }
+    assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2); scenario = argv[1];
+    if (!strcmp(scenario, "web-title")) { web_title_checks(); puts("{\"web_title\":true}"); return 0; }
+    if (!strcmp(scenario, "web-scan")) { web_scan_check(); puts("{\"web_scan\":true}"); return 0; }
     if (!strcmp(scenario, "empty")) length = 0;
     else if (!strcmp(scenario, "short-header")) length = 3;
     else if (!strcmp(scenario, "zero")) {
         add_record(467, 41, "pldmgr.elf", 0); memset(bytes, 0, 4);
+    }
+    else if (!strcmp(scenario, "child")) {
+        /* A payload without ".elf" counts when a payload started it; kernel threads and apps do not. */
+        pid_t parent = 41, none = 0;
+        add_record(467, 41, "elfldr.elf", 0);
+        add_record(467, 45, "HomeScreenManager", 0); memcpy(bytes + length - 467 + 76, &parent, 4);
+        add_record(467, 46, "intr", 0); memcpy(bytes + length - 467 + 76, &none, 4);
+        add_record(467, 42, "eboot.bin", 0); memcpy(bytes + length - 467 + 76, &parent, 4);
     }
     else if (!strcmp(scenario, "negative") ||
              !strcmp(scenario, "short") || !strcmp(scenario, "short-list") || !strcmp(scenario, "oversized")) {

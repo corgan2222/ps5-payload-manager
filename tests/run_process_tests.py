@@ -104,3 +104,14 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
             assert actual['fetches'] <= attempts and actual['lookup_fetches'] <= attempts, (scenario, actual)
             print('Process records:', scenario, 'passed')
         print(f'Process records: {len(errors) + len(valid)} sanitizer scenarios passed')
+        result = subprocess.run([str(binary), 'child'], capture_output=True, text=True, timeout=5)
+        assert result.returncode == 0, 'child: ' + result.stderr
+        daemons = {e['name']: e['is_daemon'] for e in json.loads(result.stdout)['data']['processes']}
+        assert daemons == {'elfldr.elf': True, 'HomeScreenManager': True, 'intr': False, 'eboot.bin': False}, daemons
+        print('Process records: payload started by a payload passed')
+        result = subprocess.run([str(binary), 'web-title'], capture_output=True, text=True, timeout=5)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'web_title': True}, result.stderr
+        print('Web ports: status and title parsing passed')
+        result = subprocess.run([str(binary), 'web-scan'], capture_output=True, text=True, timeout=90)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'web_scan': True}, result.stderr
+        print('Web ports: background scan finds a local page passed')

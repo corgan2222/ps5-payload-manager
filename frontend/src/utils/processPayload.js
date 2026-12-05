@@ -62,6 +62,18 @@ export function webCandidates(processes = [], describe, host) {
   return [...byPort.values()].sort((a, b) => a.port - b.port);
 }
 
+// The console's web ports ({port, title} from /web_ports) as list entries. A running payload known to
+// use the port gives its name and icon, else the page title, else the port number names it.
+export function webInterfaces(ports = [], candidates = [], host) {
+  const byPort = new Map(candidates.map((c) => [c.port, c]));
+  return ports
+    .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
+    .map((p) => {
+      const known = byPort.get(p.port);
+      return { port: p.port, url: `http://${host}:${p.port}`, name: known?.name || p.title || `Port ${p.port}`, title: p.title || '', payload: known?.payload || null };
+    });
+}
+
 // Which dashboard files are running: key = normalized payload file, value = pids and port.
 export function runningPayloads(processes = [], entries = [], history = []) {
   const map = new Map();
