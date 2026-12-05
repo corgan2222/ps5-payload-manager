@@ -1,12 +1,13 @@
 import React from 'react'
-import { cn, isPS5 } from '../../utils/helpers'
+import { cn, isPS5, middleClick } from '../../utils/helpers'
 
-const NavButton = ({ active, onClick, icon: _Icon, label, mobileLabel, className, sidebar, sidebarExpanded, showSeparator, isDonate }) => {
+const NavButton = ({ active, onClick, href, icon: _Icon, label, mobileLabel, className, sidebar, sidebarExpanded, showSeparator, isDonate }) => {
   return (
     <div className="flex items-center flex-1 md:flex-none min-w-max">
       {showSeparator && <div className="w-px h-6 bg-white/10 md:hidden" />}
       <button
         onClick={onClick}
+        {...middleClick(href)}
         className={cn(
           "flex items-center transition-all border group relative outline-none",
           sidebar

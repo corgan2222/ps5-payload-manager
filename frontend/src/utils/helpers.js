@@ -90,3 +90,21 @@ export const formatDuration = (seconds) => {
   if (m) return `${m}m ${pad(sec)}s`
   return `${sec}s`
 }
+
+/**
+ * Props that open url in a new tab on a middle click, for elements that are buttons rather than links
+ * (a link can't sit inside a card that is itself a button). A middle press also stops the browser's
+ * auto-scroll.
+ */
+export function middleClick(url) {
+  if (!url) return {};
+  return {
+    onMouseDown: (e) => { if (e.button === 1) e.preventDefault(); },
+    onAuxClick: (e) => {
+      if (e.button !== 1) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
+  };
+}
