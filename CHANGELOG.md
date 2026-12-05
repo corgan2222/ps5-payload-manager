@@ -2,6 +2,10 @@
 
 PLDMGR-NG is now called **Payload Manager NG**. This release adds starter packs for new users, a firmware check, a clean-up for hand-added payloads and a new home-screen icon.
 
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads* source and press Update; the new version starts with the next launch. New to NG? Send `pldmgr-ng_v0.7.2.elf` to your ELF loader once; the [v0.7.1 notes](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.1) list everything NG adds over the original Payload Manager.
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/starter-packs.png" width="800" /></p>
+
 ### 🚀 Features & UX Improvements
 * **Name and icon**: Payload Manager NG in the interface, in PS5 notifications, on the home screen and in the browser title (`Payload Manager - NG - v<version> - by PLK - NG by Corgan`). The home-screen icon spells out "Payload Manager NG".
 * **Starter packs**: Get Payloads suggests six curated sets: *Basics* (ShadowMountPlus, kstuff-ng, elfldr, nanoDNS, onionHEN, NoUpdate), *Files* (ps5upload, PKG-Manager, web file manager), *GTA VI* (VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg), *Backup & saves*, *Comfort & maintenance* and *Developer*. Payloads you already have count as installed, whatever their source. One button installs what is missing and collects the set in an autoload group of its name, which is not loaded at startup. Every entry links to its GitHub repository and shows its stars.
@@ -10,6 +14,8 @@ PLDMGR-NG is now called **Payload Manager NG**. This release adds starter packs 
 * **GitHub links** open directly in a desktop or phone browser; the PS5 browser still asks first.
 * **Stars** also show for catalog entries hosted outside GitHub when another catalog lists the same payload.
 * Translations for all new texts in the 20 languages (machine-translated).
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/cleanup.png" width="800" /></p>
 
 ## v0.7.1 (PLDMGR-NG)
 
