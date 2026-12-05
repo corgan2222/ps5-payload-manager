@@ -291,7 +291,6 @@
   "active_processes.port_open": "erişilebilir",
   "active_processes.port_closed": "erişilemiyor",
   "app.dashboard.running": "Çalışıyor",
-  "app.dashboard.sort_running": "Çalışan payloadlar önce",
   "app.dashboard.menu": "Eylemler",
   "app.dashboard.start": "Başlat",
   "app.dashboard.stop": "Durdur",
@@ -372,5 +371,6 @@
   "app.dashboard.show_skipped": "Atlanan {{n}} tanesini göster",
   "app.dashboard.skip_update": "Bu sürümü atla",
   "app.dashboard.update": "Güncelle",
-  "app.address": "Bu sayfanın ağdaki adresi"
+  "app.address": "Bu sayfanın ağdaki adresi",
+  "active_processes.web_title": "Web arayüzleri"
 }

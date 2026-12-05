@@ -291,7 +291,6 @@
   "active_processes.port_open": "erreichbar",
   "active_processes.port_closed": "nicht erreichbar",
   "app.dashboard.running": "Läuft",
-  "app.dashboard.sort_running": "Laufende Payloads zuerst",
   "app.dashboard.menu": "Aktionen",
   "app.dashboard.start": "Starten",
   "app.dashboard.stop": "Beenden",
@@ -372,5 +371,6 @@
   "app.dashboard.show_skipped": "{{n}} übersprungene zeigen",
   "app.dashboard.skip_update": "Diese Version überspringen",
   "app.dashboard.update": "Aktualisieren",
-  "app.address": "Adresse dieser Seite im Netzwerk"
+  "app.address": "Adresse dieser Seite im Netzwerk",
+  "active_processes.web_title": "Weboberflächen"
 }

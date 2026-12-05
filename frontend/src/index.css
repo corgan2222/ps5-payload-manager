@@ -3,6 +3,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* The PS5 browser scales the page and blurs text below 12px on the TV, so its smallest sizes go one
+   step up there. Only these two, the layout has little room to spare. main.jsx sets .ps5. */
+.ps5 .text-\[10px\] { font-size: 11px; }
+.ps5 .text-\[11px\], .ps5 .sm\:text-\[11px\] { font-size: 12px; }
+
 /* Older PS5 WebKit draws its disclosure marker even with list-style: none. */
 .release-details-summary::-webkit-details-marker { display: none; }
 

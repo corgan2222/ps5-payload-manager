@@ -299,7 +299,6 @@
   "active_processes.port_open": "متاح",
   "active_processes.port_closed": "غير متاح",
   "app.dashboard.running": "قيد التشغيل",
-  "app.dashboard.sort_running": "الحمولات قيد التشغيل أولاً",
   "app.dashboard.menu": "إجراءات",
   "app.dashboard.start": "تشغيل",
   "app.dashboard.stop": "إيقاف",
@@ -380,5 +379,6 @@
   "app.dashboard.show_skipped": "إظهار {{n}} متخطاة",
   "app.dashboard.skip_update": "تخطي هذا الإصدار",
   "app.dashboard.update": "تحديث",
-  "app.address": "عنوان هذه الصفحة على الشبكة"
+  "app.address": "عنوان هذه الصفحة على الشبكة",
+  "active_processes.web_title": "واجهات الويب"
 }

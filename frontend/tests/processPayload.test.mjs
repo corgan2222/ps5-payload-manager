@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm } from '../src/utils/processPayload.js';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates } from '../src/utils/processPayload.js';
 
 const entries = [
   { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
@@ -34,6 +34,25 @@ test('ports come from the backend, else from the description; the loader port is
   assert.equal(portHref(2121, 'ps5'), 'ftp://ps5:2121');
   assert.equal(portHref(8080, 'ps5'), 'http://ps5:8080');
   assert.equal(portHref(9021, 'ps5'), null);
+  assert.equal(portHref(53, 'ps5'), null);
+});
+
+test('web candidates: one per http port, daemons only, no ftp, telnet, DNS or loader', () => {
+  const processes = [
+    { pid: 1, name: 'shadowmountplus.elf', is_daemon: true, port: 0 },
+    { pid: 2, name: 'smp_helper.elf', is_daemon: true, port: 0 },
+    { pid: 3, name: 'ftpsrv.elf', is_daemon: true, port: 2121 },
+    { pid: 4, name: 'nanodns.elf', is_daemon: true, port: 0 },
+    { pid: 5, name: 'elfldr.elf', is_daemon: true, port: 9021 },
+    { pid: 6, name: 'SceShellUI', is_daemon: false, port: 0 },
+    { pid: 7, name: 'ps5upload.elf', is_daemon: true, port: 0 },
+  ];
+  const ports = { 'shadowmountplus.elf': 10101, 'smp_helper.elf': 10101, 'nanodns.elf': 53, 'SceShellUI': 80, 'ps5upload.elf': 9120 };
+  const describe = (p) => ({ label: p.name.replace('.elf', ''), payload: ports[p.name] ? { port: ports[p.name] } : null });
+  assert.deepEqual(webCandidates(processes, describe, 'ps5').map((w) => [w.port, w.name, w.url]), [
+    [9120, 'ps5upload', 'http://ps5:9120'],
+    [10101, 'shadowmountplus', 'http://ps5:10101'],
+  ]);
 });
 
 test('running payloads group helper processes under the payload file that was launched', () => {

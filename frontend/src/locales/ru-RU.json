@@ -295,7 +295,6 @@
   "active_processes.port_open": "доступен",
   "active_processes.port_closed": "недоступен",
   "app.dashboard.running": "Запущено",
-  "app.dashboard.sort_running": "Сначала запущенные нагрузки",
   "app.dashboard.menu": "Действия",
   "app.dashboard.start": "Запустить",
   "app.dashboard.stop": "Остановить",
@@ -376,5 +375,6 @@
   "app.dashboard.show_skipped": "Показать пропущенные: {{n}}",
   "app.dashboard.skip_update": "Пропустить эту версию",
   "app.dashboard.update": "Обновить",
-  "app.address": "Адрес этой страницы в сети"
+  "app.address": "Адрес этой страницы в сети",
+  "active_processes.web_title": "Веб-интерфейсы"
 }

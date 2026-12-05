@@ -295,7 +295,6 @@
   "active_processes.port_open": "osiągalny",
   "active_processes.port_closed": "nieosiągalny",
   "app.dashboard.running": "Działa",
-  "app.dashboard.sort_running": "Najpierw uruchomione payloady",
   "app.dashboard.menu": "Akcje",
   "app.dashboard.start": "Uruchom",
   "app.dashboard.stop": "Zatrzymaj",
@@ -376,5 +375,6 @@
   "app.dashboard.show_skipped": "Pokaż pominięte: {{n}}",
   "app.dashboard.skip_update": "Pomiń tę wersję",
   "app.dashboard.update": "Aktualizuj",
-  "app.address": "Adres tej strony w sieci"
+  "app.address": "Adres tej strony w sieci",
+  "active_processes.web_title": "Interfejsy WWW"
 }

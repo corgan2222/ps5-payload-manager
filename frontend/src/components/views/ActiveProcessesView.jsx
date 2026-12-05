@@ -1,13 +1,14 @@
 import { createRequestScope } from '../../utils/requestScope'
 import { apiFetch, mutationFetch } from '../../utils/mutationRequest'
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
-import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info, Trash2 } from 'lucide-react'
+import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info, Trash2, Globe, ExternalLink } from 'lucide-react'
 import { useTranslation, Trans } from 'react-i18next'
 import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
-import { resolveProcessPayload, payloadPort, portHref } from '../../utils/processPayload'
+import { resolveProcessPayload, payloadPort, portHref, webCandidates } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadIcon from '../ui/PayloadIcon'
+import Section from '../ui/Section'
 
 // Well-known PS5 system processes; anything else shows its raw name only.
 const SYSTEM_PROCESSES = {
@@ -74,6 +75,23 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
       (system ? t(`active_processes.system.${proc.name}`, system) : null)
     return { label, payload: match?.payload || null }
   }, [catalog, launchHistory, t])
+
+  // Web interfaces: running payloads with an http port that answers. The browser asks each port once
+  // (an opaque no-cors request: any HTTP answer counts, a refused or silent port does not).
+  const webList = useMemo(() => webCandidates(processes, describe, window.location.hostname), [processes, describe])
+  const webUrls = webList.map((w) => w.url).join(' ')
+  const [webAnswers, setWebAnswers] = useState({})
+  useEffect(() => {
+    const scope = createRequestScope()
+    for (const url of webUrls.split(' ').filter(Boolean)) {
+      const timeout = new Promise((_, reject) => setTimeout(reject, 2500))
+      Promise.race([fetch(url, { mode: 'no-cors', cache: 'no-store', signal: scope.signal }), timeout])
+        .then(() => true, () => false)
+        .then((ok) => { if (!scope.aborted) setWebAnswers((prev) => ({ ...prev, [url]: ok })) })
+    }
+    return () => scope.abort()
+  }, [webUrls])
+  const webOpen = webList.filter((w) => webAnswers[w.url])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)
@@ -174,6 +192,26 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
           <Switch checked={showDetails} onChange={toggleDetails} label={t("active_processes.more_details", "More Details")} />
         </div>
       </div>
+
+      {webOpen.length > 0 && (
+        <Section id="proc-web" title={t("active_processes.web_title", "Web interfaces")} count={webOpen.length}>
+          <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
+            {webOpen.map((w) => (
+              <a key={w.port} href={w.url} target="_blank" rel="noopener noreferrer"
+                className="glass-card rounded-2xl p-4 flex items-center gap-4 border-white/10 hover:border-ps-blue/50 hover:bg-ps-blue/5 transition-all">
+                {w.payload?.icon
+                  ? <PayloadIcon icon={w.payload.icon} name={w.name} className="w-10 h-10 text-lg shrink-0" />
+                  : <div className="p-2.5 rounded-xl bg-ps-blue/10 text-ps-blue shrink-0"><Globe className="w-5 h-5" /></div>}
+                <div className="min-w-0 flex-1">
+                  <div className="text-white font-bold truncate">{w.name}</div>
+                  <div className="text-xs font-mono text-zinc-400 truncate">{w.url}</div>
+                </div>
+                <ExternalLink className="w-4 h-4 text-ps-blue shrink-0" />
+              </a>
+            ))}
+          </div>
+        </Section>
+      )}
 
       <section className="space-y-6">
         <div className="flex items-center bg-black/40 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-ps-blue/50 transition-colors">

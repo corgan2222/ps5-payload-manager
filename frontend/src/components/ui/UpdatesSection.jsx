@@ -5,6 +5,7 @@ import { cn, cleanDisplayName, middleClick } from '../../utils/helpers';
 import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
+import Section from './Section';
 
 // Dashboard: the payloads with an update, each with its versions, a link to its repository and
 // buttons to update it or skip this version.
@@ -14,11 +15,7 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
   const busy = installingId !== null && installingId !== undefined;
   const button = "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-40";
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-3 flex-wrap">
-        <p className="text-sm font-bold tracking-widest uppercase text-ps-blue">
-          {t("app.dashboard.updates", "Updates available")} {updates.length > 0 && `(${updates.length})`}
-        </p>
+    <Section id="dash-updates" title={t("app.dashboard.updates", "Updates available")} count={updates.length} accent actions={<>
         {updates.length > 1 && (
           <button type="button" onClick={onUpdateAll} disabled={busy} className={cn(button, "bg-ps-blue text-white hover:bg-ps-blue/80")}>
             <ArrowUpCircle className="w-4 h-4" />{t("app.dashboard.update_all", "Update all")}
@@ -29,7 +26,7 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
             {t("app.dashboard.show_skipped", "Show {{n}} skipped", { n: ignoredCount })}
           </button>
         )}
-      </div>
+      </>}>
       {updates.length > 0 && (
         <div className="grid gap-3 grid-cols-1 xl:grid-cols-2">
           {updates.map(({ payload, src, from, key }) => {
@@ -70,6 +67,6 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
           })}
         </div>
       )}
-    </div>
+    </Section>
   );
 }

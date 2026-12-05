@@ -289,7 +289,6 @@
   "active_processes.port_open": "接続可能",
   "active_processes.port_closed": "接続不可",
   "app.dashboard.running": "実行中",
-  "app.dashboard.sort_running": "実行中のペイロードを先頭に",
   "app.dashboard.menu": "操作",
   "app.dashboard.start": "開始",
   "app.dashboard.stop": "停止",
@@ -370,5 +369,6 @@
   "app.dashboard.show_skipped": "スキップした {{n}} 件を表示",
   "app.dashboard.skip_update": "このバージョンをスキップ",
   "app.dashboard.update": "更新",
-  "app.address": "ネットワーク上のこのページのアドレス"
+  "app.address": "ネットワーク上のこのページのアドレス",
+  "active_processes.web_title": "Webインターフェース"
 }

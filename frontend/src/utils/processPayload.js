@@ -37,11 +37,29 @@ export function payloadPort(proc, payload) {
   return found ? Number(found[1]) : 0;
 }
 
-// Loaders take whatever is sent to them as a payload, so their port is never a link.
+// Never a link, and never sent a request: loaders take whatever arrives as a payload (9020, 9021),
+// debuggers (744, 2159) and DNS (53) or SMB (445) servers speak no HTTP.
+const NO_LINK_PORTS = new Set([53, 445, 744, 2159, 9020, 9021]);
+
 export function portHref(port, host) {
-  if (!port || port === 9021) return null;
+  if (!port || NO_LINK_PORTS.has(port)) return null;
   const scheme = port === 2121 ? 'ftp' : port === 2323 || port === 3232 ? 'telnet' : 'http';
   return `${scheme}://${host}:${port}`;
+}
+
+// Running payloads that may serve a web page: one entry per http port, with the payload it belongs to.
+// Whether a page really answers is checked by the caller.
+export function webCandidates(processes = [], describe, host) {
+  const byPort = new Map();
+  for (const proc of processes) {
+    if (!proc.is_daemon) continue;
+    const { label, payload } = describe(proc);
+    const port = payloadPort(proc, payload);
+    const url = portHref(port, host);
+    if (!url?.startsWith('http:') || byPort.has(port)) continue;
+    byPort.set(port, { port, url, name: label || proc.name, payload });
+  }
+  return [...byPort.values()].sort((a, b) => a.port - b.port);
 }
 
 // Which dashboard files are running: key = normalized payload file, value = pids and port.

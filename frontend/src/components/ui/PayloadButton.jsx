@@ -89,11 +89,17 @@ const PayloadButton = ({
         <div className="flex items-start gap-3.5 w-full p-4 pb-2">
           {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl shrink-0" />}
           <div className="min-w-0 flex-1">
-            <div className="text-white text-lg font-bold leading-tight break-words line-clamp-2">
+            {/* Tight tracking and no status column beside it: "ShadowMountPlus" fits on one line of a PS5 card. */}
+            <div className="text-white text-lg font-bold leading-tight tracking-tight break-words line-clamp-2">
               {cleanDisplayName(displayName, version) || parsePayloadName(safePath).displayName}
             </div>
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {version && <span className={cn(chip, "text-zinc-300 bg-white/10 uppercase break-all")}>{version}</span>}
+              {isLaunched && !isEditMode && !isManageMode && !isLoading && (
+                <span className="text-green-400 shrink-0" title={t("app.dashboard.launched_tooltip", "Launched recently")}>
+                  <CheckCircle2 className="w-4 h-4" />
+                </span>
+              )}
               {installedVersion && (
                 <span className={cn(chip, "text-emerald-300 bg-emerald-500/10")}>
                   {t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
@@ -113,21 +119,15 @@ const PayloadButton = ({
               {author && !repoUrl && <span className="text-[11px] text-zinc-500 font-medium truncate">{author}</span>}
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0 self-center">
-            {isEditMode && (
-              <Star className={cn("w-5 h-5", isFavorite ? "text-yellow-400 fill-yellow-400" : "text-zinc-600 opacity-50")} />
-            )}
-            {isManageMode && !isUsb && <Trash2 className="w-5 h-5 text-red-500 opacity-50 group-hover:opacity-100 transition-opacity" />}
-            {isLaunched && !isEditMode && !isManageMode && !isLoading && (
-              <div className="group/tooltip relative text-green-400">
-                <CheckCircle2 className="w-5 h-5" />
-                <div className="absolute bottom-full right-0 mb-2 px-2 py-1 bg-ps-black border border-white/10 shadow-lg text-xs font-bold text-white rounded opacity-0 group-hover/tooltip:opacity-100 transition-opacity pointer-events-none whitespace-nowrap z-50">
-                  {t("app.dashboard.launched_tooltip", "Launched recently")}
-                </div>
-              </div>
-            )}
-            {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
-          </div>
+          {(isEditMode || (isManageMode && !isUsb) || isLoading) && (
+            <div className="flex items-center gap-2 shrink-0 self-center">
+              {isEditMode && (
+                <Star className={cn("w-5 h-5", isFavorite ? "text-yellow-400 fill-yellow-400" : "text-zinc-600 opacity-50")} />
+              )}
+              {isManageMode && !isUsb && <Trash2 className="w-5 h-5 text-red-500 opacity-50 group-hover:opacity-100 transition-opacity" />}
+              {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-1.5 px-4 pb-3 text-[11px] font-mono text-zinc-400" title={safePath}>
           {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}

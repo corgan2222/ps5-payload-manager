@@ -291,7 +291,6 @@
   "active_processes.port_open": "در دسترس",
   "active_processes.port_closed": "در دسترس نیست",
   "app.dashboard.running": "در حال اجرا",
-  "app.dashboard.sort_running": "ابتدا پیلودهای در حال اجرا",
   "app.dashboard.menu": "عملیات",
   "app.dashboard.start": "شروع",
   "app.dashboard.stop": "توقف",
@@ -372,5 +371,6 @@
   "app.dashboard.show_skipped": "نمایش {{n}} مورد رد‌شده",
   "app.dashboard.skip_update": "رد کردن این نسخه",
   "app.dashboard.update": "به‌روزرسانی",
-  "app.address": "نشانی این صفحه در شبکه"
+  "app.address": "نشانی این صفحه در شبکه",
+  "active_processes.web_title": "رابط‌های وب"
 }
