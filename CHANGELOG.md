@@ -1,3 +1,11 @@
+## v0.7.3 (Payload Manager NG)
+
+Brings in the two fixes from the original Payload Manager v0.6.6 by PLK.
+
+### 🛠️ Bug Fixes
+* **Stuck "Could not resolve hostname"**: After one failed lookup the PS5 resolver stuck to the secondary DNS server; with `127.0.0.2` there (common in nanoDNS setups) the catalogs stayed unreachable until a restart. A failed lookup now asks the primary and secondary DNS servers from the console's network settings directly ([itsPLK#183](https://github.com/itsPLK/ps5-payload-manager/issues/183), [itsPLK#186](https://github.com/itsPLK/ps5-payload-manager/pull/186)).
+* **"Service Restored" notifications**: Removed the web server health check from v0.6.4. On some setups (e.g. a phone hotspot without internet that is turned off after the jailbreak) it restarted the server every few seconds and showed "Service Restored" each time ([itsPLK#190](https://github.com/itsPLK/ps5-payload-manager/issues/190)). After Rest Mode, toggling the network still brings a dead server back.
+
 ## v0.7.2 (Payload Manager NG)
 
 PLDMGR-NG is now called **Payload Manager NG**. This release adds starter packs for new users, a firmware check, a clean-up for hand-added payloads and a new home-screen icon.
