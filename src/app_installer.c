@@ -27,8 +27,24 @@
   extern const uint8_t name[];                                                 \
   extern const size_t name##_size;
 
-INCASSET(param_json, "assets/param.json");
 INCASSET(icon0_png, "assets/icon0.png");
+
+/* The home-screen title carries the version. A new version changes these bytes, so needs_update()
+   re-installs the launcher once after an update and the tile shows the running version. */
+static const char param_json_text[] =
+    "{\n"
+    "    \"titleId\": \"PLDM00001\",\n"
+    "    \"applicationCategoryType\": 65536,\n"
+    "    \"deeplinkUri\": \"http://127.0.0.1:8084/\",\n"
+    "    \"localizedParameters\": {\n"
+    "        \"defaultLanguage\": \"en-US\",\n"
+    "        \"en-US\": {\n"
+    "            \"titleName\": \"Payload Manager NG v" MENU_VERSION "\"\n"
+    "        }\n"
+    "    }\n"
+    "}\n";
+#define param_json ((const uint8_t *)param_json_text)
+#define param_json_size (sizeof(param_json_text) - 1)
 
 int sceAppInstUtilInitialize(void);
 int sceAppInstUtilTerminate(void);

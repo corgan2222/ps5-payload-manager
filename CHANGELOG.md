@@ -3,6 +3,7 @@
 ### 🚀 Features & UX Improvements
 * **Updates on the dashboard**: A new section above "Installed" lists every payload with an update: its installed and new version, the source, a link to its repository, and buttons to update it on its own or to skip this version. "Update all" updates the listed ones one after another. A skipped version stays hidden until a newer one comes out; "Show skipped" brings them back. Skipped versions are kept per browser. "Update all" in Get Payloads leaves skipped versions out too.
 * **Address in the sidebar**: Under the firmware the sidebar shows the console's IP address and port, the address to open Payload Manager from a PC or phone.
+* **Version on the home screen**: The home-screen tile reads "Payload Manager NG v0.7.4". After each update Payload Manager re-installs the tile once, so it always shows the running version.
 * **Middle click opens a new tab**: In a desktop browser the middle mouse button opens menu entries, payload cards and repository links in a new tab.
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/updates.png" width="800" /></p>
