@@ -939,11 +939,11 @@ function App() {
           </div>
 
           <nav className="flex-1 space-y-2">
-            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'dashboard'} onClick={() => navigate('dashboard')} icon={LayoutDashboard} label={t("app.nav.dashboard", "Dashboard")} />
-            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("app.nav.storage", "Get Payloads")} />
-            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} />
-            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Active Processes")} />
-            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'dashboard'} onClick={() => navigate('dashboard')} href="#/" icon={LayoutDashboard} label={t("app.nav.dashboard", "Dashboard")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} href="#/storage" icon={Database} label={t("app.nav.storage", "Get Payloads")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'autoload'} onClick={() => navigate('autoload')} href="#/autoload" icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'processes'} onClick={() => navigate('processes')} href="#/processes" icon={Cpu} label={t("app.nav.processes", "Active Processes")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} href="#/settings" icon={Settings} label={t("app.nav.settings", "Settings")} />
           </nav>
 
           <div className="pt-6 border-t border-white/5">
@@ -968,7 +968,7 @@ function App() {
               sidebar
               sidebarExpanded={sidebarExpanded}
               active={view === 'donate'}
-              onClick={() => navigate('donate')}
+              onClick={() => navigate('donate')} href="#/donate"
               icon={Heart}
               label={t("app.nav.donate", "Donate")}
               className={view === 'donate' ? "bg-red-600" : "text-red-500 hover:bg-red-600/10"}
@@ -983,15 +983,15 @@ function App() {
         "fixed bottom-0 inset-x-0 z-[100] bg-black/80 border-t border-white/5 h-[calc(5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] flex items-center overflow-x-auto hide-scrollbar",
         isPS5 ? "hidden" : "md:hidden"
       )}>
-        <NavButton active={view === 'dashboard'} onClick={() => navigate('dashboard')} icon={LayoutDashboard} label={t("app.nav.dashboard", "Dashboard")} mobileLabel={t("app.nav.home_mobile", "Home")} />
-        <NavButton showSeparator active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("app.nav.storage", "Get Payloads")} mobileLabel={t("app.nav.manage_mobile", "Get")} />
-        <NavButton showSeparator active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} mobileLabel={t("app.nav.auto_mobile", "Auto")} />
-        <NavButton showSeparator active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Active Processes")} mobileLabel={t("app.nav.processes_mobile", "Processes")} />
-        <NavButton showSeparator active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} mobileLabel={t("app.nav.settings", "Settings")} />
+        <NavButton active={view === 'dashboard'} onClick={() => navigate('dashboard')} href="#/" icon={LayoutDashboard} label={t("app.nav.dashboard", "Dashboard")} mobileLabel={t("app.nav.home_mobile", "Home")} />
+        <NavButton showSeparator active={view === 'storage'} onClick={() => navigate('storage')} href="#/storage" icon={Database} label={t("app.nav.storage", "Get Payloads")} mobileLabel={t("app.nav.manage_mobile", "Get")} />
+        <NavButton showSeparator active={view === 'autoload'} onClick={() => navigate('autoload')} href="#/autoload" icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} mobileLabel={t("app.nav.auto_mobile", "Auto")} />
+        <NavButton showSeparator active={view === 'processes'} onClick={() => navigate('processes')} href="#/processes" icon={Cpu} label={t("app.nav.processes", "Active Processes")} mobileLabel={t("app.nav.processes_mobile", "Processes")} />
+        <NavButton showSeparator active={view === 'settings'} onClick={() => navigate('settings')} href="#/settings" icon={Settings} label={t("app.nav.settings", "Settings")} mobileLabel={t("app.nav.settings", "Settings")} />
         <NavButton
           showSeparator
           active={view === 'donate'}
-          onClick={() => navigate('donate')}
+          onClick={() => navigate('donate')} href="#/donate"
           icon={Heart}
           label={t("app.nav.donate", "Donate")}
           mobileLabel={t("app.nav.donate", "Donate")}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ChevronDown, ChevronUp, CloudDownload, Layers, PackageOpen, Star } from 'lucide-react';
-import { cn } from '../../utils/helpers';
+import { cn, middleClick } from '../../utils/helpers';
 import { STARTER_PACKS, resolvePack } from '../../utils/starterPacks';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
@@ -63,7 +63,7 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
                       {installed && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
                     </button>
                     {getRepoUrl(entry) && (
-                      <button type="button" onClick={() => onOpenRepo(getRepoUrl(entry))} title={getRepoUrl(entry)} aria-label={getRepoUrl(entry)}
+                      <button type="button" onClick={() => onOpenRepo(getRepoUrl(entry))} {...middleClick(getRepoUrl(entry))} title={getRepoUrl(entry)} aria-label={getRepoUrl(entry)}
                         className="shrink-0 p-1.5 rounded-lg text-zinc-500 hover:text-ps-blue hover:bg-white/5">
                         <GithubIcon className="w-4 h-4" />
                       </button>

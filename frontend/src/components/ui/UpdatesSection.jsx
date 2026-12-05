@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ArrowUpCircle, EyeOff, Loader2 } from 'lucide-react';
-import { cn, cleanDisplayName } from '../../utils/helpers';
+import { cn, cleanDisplayName, middleClick } from '../../utils/helpers';
 import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
@@ -49,7 +49,7 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-auto">
                   {repo && (
-                    <button type="button" onClick={() => onOpenRepo(repo)} title={repo} aria-label={repo}
+                    <button type="button" onClick={() => onOpenRepo(repo)} {...middleClick(repo)} title={repo} aria-label={repo}
                       className={cn(button, "bg-white/5 text-zinc-300 hover:bg-white/10")}>
                       <GithubIcon className="w-4 h-4" />
                     </button>

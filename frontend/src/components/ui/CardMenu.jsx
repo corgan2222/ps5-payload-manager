@@ -1,3 +1,4 @@
+import { middleClick } from '../../utils/helpers'
 import React, { useEffect } from 'react';
 import { Play, Square, ExternalLink, Plug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -53,7 +54,7 @@ export default function CardMenu({ menu, onClose }) {
           </div>
         ))}
         {menu.repoUrl && (
-          <button type="button" role="menuitem" className={row} onClick={run(() => menu.onOpenRepo(menu.repoUrl))}>
+          <button type="button" role="menuitem" className={row} onClick={run(() => menu.onOpenRepo(menu.repoUrl))} {...middleClick(menu.repoUrl)}>
             <ExternalLink className="w-4 h-4 text-ps-blue" />
             <span>{t("app.dashboard.open_repo", "Open repository")}</span>
           </button>

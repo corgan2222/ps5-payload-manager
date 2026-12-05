@@ -11,6 +11,7 @@ import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
 import { parseGroups } from '../../utils/autoloadGroups'
 import StarterPacks from '../ui/StarterPacks'
+import { formatHash } from '../../hooks/useHistoryNavigation'
 import { isIgnored } from '../../utils/updates'
 import PayloadCard from '../ui/PayloadCard'
 import PayloadIcon from '../ui/PayloadIcon'
@@ -755,6 +756,7 @@ const StorageHub = ({
                                   isUpdate={p.isUpdate}
                                   isInstalled={p.isInstalled}
                                   onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
+                                  href={formatHash({ type: 'payload', filename: p.filename, srcId: src.id })}
                                   onClick={() =>
                                     handlePayloadSelect({
                                       payload: p,
@@ -780,6 +782,7 @@ const StorageHub = ({
                               isUpdate={p.isUpdate}
                               isInstalled={p.isInstalled}
                               onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
+                                  href={formatHash({ type: 'payload', filename: p.filename, srcId: src.id })}
                               onClick={() =>
                                 handlePayloadSelect({
                                   payload: p,

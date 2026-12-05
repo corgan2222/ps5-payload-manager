@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn, cleanDisplayName, parsePayloadName } from '../../utils/helpers';
+import { cn, cleanDisplayName, parsePayloadName, middleClick } from '../../utils/helpers';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, ArrowUpCircle, ExternalLink, Star } from 'lucide-react';
 import { getRepoUrl } from '../../utils/payloadStatus';
@@ -7,7 +7,7 @@ import { fwRange, fwSupported } from '../../utils/firmware';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
 
-const PayloadCard = ({ payload, onClick, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
+const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
   const { t } = useTranslation();
 
   const isUpdate = statusInfo ? statusInfo.isUpdate : Boolean(isUpdateProp);
@@ -32,6 +32,7 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, firmware, statusInfo, isUpd
     <button
       type="button"
       onClick={onClick}
+      {...middleClick(href)}
       className={cn(
         "group flex items-start gap-4 sm:gap-5 p-4 sm:p-5 bg-white/[0.025] hover:bg-white/[0.06] border rounded-2xl md:rounded-3xl transition-all text-left relative overflow-hidden focus:outline-none focus:border-ps-blue focus:bg-white/[0.08]",
         isUpdate
@@ -74,6 +75,7 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, firmware, statusInfo, isUpd
               title={t("payload_card.open_releases", "Releases on GitHub")}
               aria-label={t("payload_card.open_releases", "Releases on GitHub")}
               onClick={openReleases}
+              {...middleClick(releasesUrl)}
               onKeyDown={(e) => { if (e.key === 'Enter') openReleases(e); }}
               className="inline-flex align-middle ml-2 p-0.5 rounded text-zinc-500 hover:text-ps-blue cursor-pointer"
             >
@@ -105,6 +107,7 @@ const PayloadCard = ({ payload, onClick, onOpenRepo, firmware, statusInfo, isUpd
               tabIndex={0}
               title={repoUrl}
               onClick={openRepo}
+              {...middleClick(repoUrl)}
               onKeyDown={(e) => { if (e.key === 'Enter') openRepo(e); }}
               className="inline-flex items-center gap-1 min-w-0 text-[11px] text-zinc-500 font-medium hover:text-ps-blue hover:underline underline-offset-2 cursor-pointer"
             >

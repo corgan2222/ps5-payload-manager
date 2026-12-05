@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import GithubIcon from './GithubIcon'
-import { cn, formatSourceTag, cleanDisplayName, parsePayloadName } from '../../utils/helpers'
+import { cn, formatSourceTag, cleanDisplayName, parsePayloadName, middleClick } from '../../utils/helpers'
 import { portHref } from '../../utils/processPayload'
 
 const PayloadButton = ({
@@ -165,7 +165,7 @@ const PayloadButton = ({
             </span>
           ))}
           {repoUrl && onOpenRepo && (
-            <button type="button" onClick={() => onOpenRepo(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl hover:text-white")}>
+            <button type="button" onClick={() => onOpenRepo(repoUrl)} {...middleClick(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl hover:text-white")}>
               <GithubIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\//i, '')}</span>
             </button>
