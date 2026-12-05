@@ -49,6 +49,11 @@ Payloads you once copied from USB or uploaded by hand never update. The dashboar
 
 <p align="center"><img src="./screenshots/cleanup.png" width="800" /></p>
 
+### Updates at a glance
+Above "Installed", the dashboard lists every payload with an update: installed and new version, the source and a link to the repository. Update one, update all, or skip a version until the next one comes out.
+
+<p align="center"><img src="./screenshots/updates.png" width="800" /></p>
+
 ### Dashboard
 Every card shows whether the payload is running (green border and dot) and has its own row of actions: start or stop, open the payload's port, open its GitHub repository. Installed and USB payloads have their own sections; favorites carry a star. Filter by category or put running payloads first.
 
