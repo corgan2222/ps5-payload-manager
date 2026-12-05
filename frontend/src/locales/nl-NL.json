@@ -291,7 +291,6 @@
   "active_processes.port_open": "bereikbaar",
   "active_processes.port_closed": "niet bereikbaar",
   "app.dashboard.running": "Actief",
-  "app.dashboard.sort_running": "Actieve payloads eerst",
   "app.dashboard.menu": "Acties",
   "app.dashboard.start": "Starten",
   "app.dashboard.stop": "Stoppen",
@@ -372,5 +371,6 @@
   "app.dashboard.show_skipped": "{{n}} overgeslagen tonen",
   "app.dashboard.skip_update": "Deze versie overslaan",
   "app.dashboard.update": "Bijwerken",
-  "app.address": "Adres van deze pagina in het netwerk"
+  "app.address": "Adres van deze pagina in het netwerk",
+  "active_processes.web_title": "Webinterfaces"
 }

@@ -17,6 +17,7 @@ import PayloadCard from '../ui/PayloadCard'
 import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
 import ExternalLinkModal from '../ui/ExternalLinkModal'
+import Section from '../ui/Section'
 
 const StorageHub = ({
   items = [],
@@ -815,19 +816,9 @@ const StorageHub = ({
       </section>
 
       {/* USB Storage Section */}
-      <section id="usb-storage" className="space-y-6 -mx-3 sm:-mx-6 md:-mx-10 lg:-mx-11">
-        <div className="flex items-center justify-between px-3 sm:px-4 md:px-6">
-          <h3 className="label-caps !text-ps-blue flex items-center space-x-4 text-lg">
-            <HardDrive className="w-6 h-6" />
-            <span>{t("storage_hub.usb_storage_title", "USB Storage")}</span>
-          </h3>
-          <span className="bg-ps-blue/5 px-4 py-1 rounded-full text-ps-blue font-bold text-xs border border-ps-blue/20">
-            {t("storage_hub.files_count", "{{count}} File", {
-              count: payloads.filter((p) => p.includes('/mnt/usb')).length,
-            })}
-          </span>
-        </div>
-
+      <Section id="usb-storage" title={t("storage_hub.usb_storage_title", "USB Storage")}
+        count={payloads.filter((p) => p.includes('/mnt/usb')).length}
+        className="-mx-3 sm:-mx-6 md:-mx-10 lg:-mx-11" headerClassName="px-3 sm:px-4 md:px-6">
         <div className={cn("grid gap-4", isPS5 ? "grid-cols-2" : "grid-cols-1 lg:grid-cols-2")}>
           {payloads.filter((p) => p.includes('/mnt/usb')).length === 0 ? (
             <div className="col-span-full py-20 border-2 border-dashed border-white/5 rounded-ps-3xl flex flex-col items-center justify-center space-y-6 bg-white/[0.01]">
@@ -925,7 +916,7 @@ const StorageHub = ({
               })
           )}
         </div>
-      </section>
+      </Section>
 
       {/* Footer Info for PS5 */}
       {isPS5 && (

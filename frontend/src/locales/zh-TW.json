@@ -289,7 +289,6 @@
   "active_processes.port_open": "可連線",
   "active_processes.port_closed": "無法連線",
   "app.dashboard.running": "執行中",
-  "app.dashboard.sort_running": "優先顯示執行中的 Payload",
   "app.dashboard.menu": "操作",
   "app.dashboard.start": "啟動",
   "app.dashboard.stop": "停止",
@@ -370,5 +369,6 @@
   "app.dashboard.show_skipped": "顯示 {{n}} 個已略過",
   "app.dashboard.skip_update": "略過此版本",
   "app.dashboard.update": "更新",
-  "app.address": "本頁面在網路中的位址"
+  "app.address": "本頁面在網路中的位址",
+  "active_processes.web_title": "網頁介面"
 }

@@ -289,7 +289,6 @@
   "active_processes.port_open": "可访问",
   "active_processes.port_closed": "不可访问",
   "app.dashboard.running": "运行中",
-  "app.dashboard.sort_running": "优先显示运行中的 Payload",
   "app.dashboard.menu": "操作",
   "app.dashboard.start": "启动",
   "app.dashboard.stop": "停止",
@@ -370,5 +369,6 @@
   "app.dashboard.show_skipped": "显示 {{n}} 个已跳过",
   "app.dashboard.skip_update": "跳过此版本",
   "app.dashboard.update": "更新",
-  "app.address": "本页面在网络中的地址"
+  "app.address": "本页面在网络中的地址",
+  "active_processes.web_title": "网页界面"
 }

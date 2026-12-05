@@ -289,7 +289,6 @@
   "active_processes.port_open": "접속 가능",
   "active_processes.port_closed": "접속 불가",
   "app.dashboard.running": "실행 중",
-  "app.dashboard.sort_running": "실행 중인 페이로드 우선",
   "app.dashboard.menu": "작업",
   "app.dashboard.start": "시작",
   "app.dashboard.stop": "중지",
@@ -370,5 +369,6 @@
   "app.dashboard.show_skipped": "건너뛴 {{n}}개 보기",
   "app.dashboard.skip_update": "이 버전 건너뛰기",
   "app.dashboard.update": "업데이트",
-  "app.address": "네트워크에서 이 페이지의 주소"
+  "app.address": "네트워크에서 이 페이지의 주소",
+  "active_processes.web_title": "웹 인터페이스"
 }

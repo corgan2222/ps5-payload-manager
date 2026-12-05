@@ -4,6 +4,10 @@
 * **Updates on the dashboard**: A new section above "Installed" lists every payload with an update: its installed and new version, the source, a link to its repository, and buttons to update it on its own or to skip this version. "Update all" updates the listed ones one after another. A skipped version stays hidden until a newer one comes out; "Show skipped" brings them back. Skipped versions are kept per browser. "Update all" in Get Payloads leaves skipped versions out too.
 * **Address in the sidebar**: Under the firmware the sidebar shows the console's IP address and port, the address to open Payload Manager from a PC or phone.
 * **Version on the home screen**: The home-screen tile reads "Payload Manager NG v0.7.4". After each update Payload Manager re-installs the tile once, so it always shows the running version.
+* **Running section**: The dashboard lists the running payloads in their own section above "Installed". It replaces the "Running payloads first" button.
+* **Collapsible sections**: Updates, Running, Installed and USB on the dashboard, USB Storage in Get Payloads and the new Web interfaces list open and close with a click on their title. Each keeps its state for the next visit.
+* **Web interfaces**: Active Processes lists the running payloads whose port answers with a web page, with a link to open it.
+* **Card titles**: A payload name as long as "ShadowMountPlus" fits on one line of a dashboard card; the "launched recently" check moved next to the version.
 * **Sharper small text on the PS5**: In the console browser the category filters, file names and badges are one size larger, so they no longer look blurry on the TV. Other browsers are unchanged.
 * **Middle click opens a new tab**: In a desktop browser the middle mouse button opens menu entries, payload cards and repository links in a new tab.
 

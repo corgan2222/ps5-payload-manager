@@ -289,7 +289,6 @@
   "active_processes.port_open": "เข้าถึงได้",
   "active_processes.port_closed": "เข้าถึงไม่ได้",
   "app.dashboard.running": "กำลังทำงาน",
-  "app.dashboard.sort_running": "Payload ที่กำลังทำงานก่อน",
   "app.dashboard.menu": "การดำเนินการ",
   "app.dashboard.start": "เริ่ม",
   "app.dashboard.stop": "หยุด",
@@ -370,5 +369,6 @@
   "app.dashboard.show_skipped": "แสดงที่ข้าม {{n}} รายการ",
   "app.dashboard.skip_update": "ข้ามเวอร์ชันนี้",
   "app.dashboard.update": "อัปเดต",
-  "app.address": "ที่อยู่ของหน้านี้ในเครือข่าย"
+  "app.address": "ที่อยู่ของหน้านี้ในเครือข่าย",
+  "active_processes.web_title": "เว็บอินเทอร์เฟซ"
 }

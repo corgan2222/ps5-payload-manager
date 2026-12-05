@@ -293,7 +293,6 @@
   "active_processes.port_open": "raggiungibile",
   "active_processes.port_closed": "non raggiungibile",
   "app.dashboard.running": "In esecuzione",
-  "app.dashboard.sort_running": "Prima i payload in esecuzione",
   "app.dashboard.menu": "Azioni",
   "app.dashboard.start": "Avvia",
   "app.dashboard.stop": "Arresta",
@@ -374,5 +373,6 @@
   "app.dashboard.show_skipped": "Mostra {{n}} saltati",
   "app.dashboard.skip_update": "Salta questa versione",
   "app.dashboard.update": "Aggiorna",
-  "app.address": "Indirizzo di questa pagina nella rete"
+  "app.address": "Indirizzo di questa pagina nella rete",
+  "active_processes.web_title": "Interfacce web"
 }

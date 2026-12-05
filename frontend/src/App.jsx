@@ -14,8 +14,7 @@ import {
   X,
   Star,
   Trash2,
-  Eraser,
-  Activity
+  Eraser
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -37,6 +36,7 @@ import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
 import CleanupModal from './components/ui/CleanupModal'
 import UpdatesSection from './components/ui/UpdatesSection'
+import Section from './components/ui/Section'
 import { listUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
@@ -139,9 +139,8 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [activeLoadingPayload, setActiveLoadingPayload] = useState(null)
   const [launchHistory, setLaunchHistory] = useState([])
-  // Dashboard: which payloads are running, optional "running first" order, category filter, card menu.
+  // Dashboard: which payloads are running, category filter, card menu.
   const [dashProcesses, setDashProcesses] = useState([])
-  const [runningFirst, setRunningFirst] = useState(() => localStorage.getItem('dashRunningFirst') === '1')
   const [dashCategory, setDashCategory] = useState('')
   const [cardMenu, setCardMenu] = useState(null)
   const [appVersion, setAppVersion] = useState('')
@@ -1033,14 +1032,13 @@ function App() {
             const runCards = runningCards(dashboardItems, running, launchHistory)
             const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
-            const arrange = (list) => {
-              const shown = dashCategory ? list.filter((d) => entryOf(d)?.category === dashCategory) : list
-              return runningFirst ? [...shown.filter(runOf), ...shown.filter((d) => !runOf(d))] : shown
-            }
-            // Two sections; favorites (marked with a star) come first within each, in their saved order.
-            const ordered = arrange([...activeFavoriteItems, ...unfavorited])
-            const installedItems = ordered.filter((d) => !d.isUsb)
-            const usbItems = ordered.filter((d) => d.isUsb)
+            const all = [...activeFavoriteItems, ...unfavorited]
+            const ordered = dashCategory ? all.filter((d) => entryOf(d)?.category === dashCategory) : all
+            // Three sections: running payloads first, then the installed and the USB ones that are not.
+            // Favorites (marked with a star) come first within each, in their saved order.
+            const runningItems = ordered.filter(runOf)
+            const installedItems = ordered.filter((d) => !d.isUsb && !runOf(d))
+            const usbItems = ordered.filter((d) => d.isUsb && !runOf(d))
             const killPayload = async (name, run) => {
               for (const pid of run.pids) await mutationFetch(`/process_kill?pid=${pid}`).catch(() => { })
               addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
@@ -1052,6 +1050,7 @@ function App() {
               () => killPayload(name, run))
             
             // Extract translations to variables for i18next-parser compatibility
+            const txtRunning = t("app.dashboard.running", "Running")
             const txtInstalled = t("app.dashboard.installed", "Installed")
             const txtUsb = t("app.dashboard.usb", "USB")
 
@@ -1206,16 +1205,6 @@ function App() {
                       </button>
                     )}
                     <button
-                      onClick={() => { localStorage.setItem('dashRunningFirst', runningFirst ? '0' : '1'); setRunningFirst(!runningFirst) }}
-                      className={cn(
-                        "p-3 rounded-full transition-colors flex items-center justify-center",
-                        runningFirst ? "bg-emerald-500/20 text-emerald-400" : "bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"
-                      )}
-                      title={t("app.dashboard.sort_running", "Running payloads first")}
-                    >
-                      <Activity className="w-6 h-6" />
-                    </button>
-                    <button
                       onClick={() => { setIsManageMode(!isManageMode); setIsFavoriteEditMode(false); }}
                       className={cn(
                         "p-3 rounded-full transition-colors flex items-center justify-center",
@@ -1293,14 +1282,16 @@ function App() {
                         onOpenRepo={setExternalLinkUrl}
                       />
                     )}
-                    {[[txtInstalled, installedItems], [txtUsb, usbItems]].map(([title, list], section) => list.length > 0 && (
-                      <div key={title} className={cn("space-y-4", (section > 0 && installedItems.length > 0 || section === 0 && updates.length > 0) && "border-t border-white/10 pt-8 md:pt-12")}>
-                        <p className="text-sm font-bold tracking-widest uppercase text-zinc-500">{title}</p>
-                        <div className={gridCols}>
-                          {list.map(makeCard)}
-                        </div>
-                      </div>
-                    ))}
+                    {[['dash-running', txtRunning, runningItems], ['dash-installed', txtInstalled, installedItems], ['dash-usb', txtUsb, usbItems]]
+                      .filter(([, , list]) => list.length > 0)
+                      .map(([id, title, list], index) => (
+                        <Section key={id} id={id} title={title} count={list.length}
+                          className={(index > 0 || updates.length > 0) && "border-t border-white/10 pt-8 md:pt-12"}>
+                          <div className={gridCols}>
+                            {list.map(makeCard)}
+                          </div>
+                        </Section>
+                      ))}
                   </div>
                 )}
               </div>

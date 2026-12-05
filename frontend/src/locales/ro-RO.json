@@ -293,7 +293,6 @@
   "active_processes.port_open": "accesibil",
   "active_processes.port_closed": "inaccesibil",
   "app.dashboard.running": "În execuție",
-  "app.dashboard.sort_running": "Mai întâi payload-urile în execuție",
   "app.dashboard.menu": "Acțiuni",
   "app.dashboard.start": "Pornește",
   "app.dashboard.stop": "Oprește",
@@ -374,5 +373,6 @@
   "app.dashboard.show_skipped": "Arată {{n}} omise",
   "app.dashboard.skip_update": "Omite această versiune",
   "app.dashboard.update": "Actualizează",
-  "app.address": "Adresa acestei pagini în rețea"
+  "app.address": "Adresa acestei pagini în rețea",
+  "active_processes.web_title": "Interfețe web"
 }

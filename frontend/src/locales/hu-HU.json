@@ -291,7 +291,6 @@
   "active_processes.port_open": "elérhető",
   "active_processes.port_closed": "nem elérhető",
   "app.dashboard.running": "Fut",
-  "app.dashboard.sort_running": "Futó payloadok elöl",
   "app.dashboard.menu": "Műveletek",
   "app.dashboard.start": "Indítás",
   "app.dashboard.stop": "Leállítás",
@@ -372,5 +371,6 @@
   "app.dashboard.show_skipped": "{{n}} kihagyott megjelenítése",
   "app.dashboard.skip_update": "Verzió kihagyása",
   "app.dashboard.update": "Frissítés",
-  "app.address": "Az oldal címe a hálózaton"
+  "app.address": "Az oldal címe a hálózaton",
+  "active_processes.web_title": "Webes felületek"
 }

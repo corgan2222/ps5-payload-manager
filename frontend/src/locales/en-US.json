@@ -291,7 +291,6 @@
   "active_processes.port_open": "reachable",
   "active_processes.port_closed": "not reachable",
   "app.dashboard.running": "Running",
-  "app.dashboard.sort_running": "Running payloads first",
   "app.dashboard.menu": "Actions",
   "app.dashboard.start": "Start",
   "app.dashboard.stop": "Stop",
@@ -372,5 +371,6 @@
   "app.dashboard.show_skipped": "Show {{n}} skipped",
   "app.dashboard.skip_update": "Skip this version",
   "app.dashboard.update": "Update",
-  "app.address": "Address of this page in the network"
+  "app.address": "Address of this page in the network",
+  "active_processes.web_title": "Web interfaces"
 }

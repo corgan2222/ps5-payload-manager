@@ -295,7 +295,6 @@
   "active_processes.port_open": "доступний",
   "active_processes.port_closed": "недоступний",
   "app.dashboard.running": "Запущено",
-  "app.dashboard.sort_running": "Спочатку запущені навантаження",
   "app.dashboard.menu": "Дії",
   "app.dashboard.start": "Запустити",
   "app.dashboard.stop": "Зупинити",
@@ -376,5 +375,6 @@
   "app.dashboard.show_skipped": "Показати пропущені: {{n}}",
   "app.dashboard.skip_update": "Пропустити цю версію",
   "app.dashboard.update": "Оновити",
-  "app.address": "Адреса цієї сторінки в мережі"
+  "app.address": "Адреса цієї сторінки в мережі",
+  "active_processes.web_title": "Веб-інтерфейси"
 }
