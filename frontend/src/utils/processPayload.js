@@ -62,6 +62,33 @@ export function webCandidates(processes = [], describe, host) {
   return [...byPort.values()].sort((a, b) => a.port - b.port);
 }
 
+// The console's web ports ({port, title} from /web_ports) as list entries. A running payload known to
+// use the port gives its name and icon, else the page title, else the port number names it.
+export function webInterfaces(ports = [], candidates = [], host) {
+  const byPort = new Map(candidates.map((c) => [c.port, c]));
+  return ports
+    .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
+    .map((p) => {
+      const known = byPort.get(p.port);
+      return { port: p.port, url: `http://${host}:${p.port}`, name: known?.name || p.title || `Port ${p.port}`, title: p.title || '', payload: known?.payload || null };
+    });
+}
+
+// The console does not say which process owns a port, so a running payload without a known port takes
+// the web port whose page title matches its name: "HomeScreenManager" and "Home Screen Manager".
+// Letters and digits only, at least five of them, one name the start of the other. 0 when none matches.
+export function portByTitle(names = [], webPorts = []) {
+  const key = (text) => String(text || '').toLowerCase().replace(/\.(elf|bin)$/, '').replace(/[^a-z0-9]/g, '');
+  for (const name of names.map(key).filter((n) => n.length >= 5)) {
+    const hit = webPorts.find((p) => {
+      const title = key(p?.title);
+      return title.length >= 5 && (title.startsWith(name) || name.startsWith(title));
+    });
+    if (hit) return hit.port;
+  }
+  return 0;
+}
+
 // Which dashboard files are running: key = normalized payload file, value = pids and port.
 export function runningPayloads(processes = [], entries = [], history = []) {
   const map = new Map();

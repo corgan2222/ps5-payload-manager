@@ -11,6 +11,7 @@
 #include <time.h>
 #include <fcntl.h>
 #include <poll.h>
+#include <pthread.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -218,11 +219,21 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
     json_append(&jb, "{\"processes\":[\n");
     const unsigned char *cursor = data;
     ProcessRecord record;
+    /* Some payloads name their process without ".elf" (HomeScreenManager). One still counts when a
+     * payload process, usually the ELF loader, started it: system processes come from the kernel
+     * (parent 0) or from the system core, never from a payload. */
+    pid_t parents[256];
+    size_t parent_count = 0, rest = remaining;
+    while (parent_count < sizeof(parents) / sizeof(parents[0]) && process_record_next(&cursor, &rest, &record) > 0)
+        if (record.pid > 0 && is_user_daemon(record.name, 0)) parents[parent_count++] = record.pid;
+    cursor = data;
     int count = 0;
     while (process_record_next(&cursor, &remaining, &record) > 0) {
         app_info_t appinfo = {0};
         if (sceKernelGetAppInfo(record.pid, &appinfo)) memset(&appinfo, 0, sizeof(appinfo));
         int is_daemon = is_user_daemon(record.name, appinfo.app_id);
+        for (size_t i = 0; !is_daemon && appinfo.app_id == 0 && record.ppid > 0 && i < parent_count; i++)
+            is_daemon = parents[i] == record.ppid;
         char name_e[6 * sizeof(record.name)];
         json_escape_checked(&jb, record.name, name_e, sizeof(name_e));
         /* Convert before multiplying, avoiding signed page-count overflow. */
@@ -283,4 +294,193 @@ int process_kill(int pid) {
         return 0;
     }
     return -1;
+}
+
+/* ── Web pages on local ports ─────────────────────────────── */
+
+int web_page_title(const char *answer, size_t length, char *title, size_t size) {
+    if (!answer || !title || !size) return 0;
+    title[0] = '\0';
+    int status = 0;
+    if (length < 12 || strncmp(answer, "HTTP/", 5)) return 0;
+    const char *space = memchr(answer, ' ', length < 16 ? length : 16);
+    if (!space || sscanf(space + 1, "%3d", &status) != 1) return 0;
+    if (!((status >= 200 && status < 400) || status == 401)) return 0;
+    /* <title> in any letter case; the answer is not NUL terminated. */
+    for (size_t i = 0; i + 7 <= length; i++) {
+        if (strncasecmp(answer + i, "<title>", 7)) continue;
+        size_t start = i + 7, end = start;
+        while (end < length && answer[end] != '<') end++;
+        while (start < end && (unsigned char)answer[start] <= ' ') start++;
+        while (end > start && (unsigned char)answer[end - 1] <= ' ') end--;
+        size_t n = end - start < size - 1 ? end - start : size - 1;
+        for (size_t k = 0; k < n; k++) {
+            char c = answer[start + k];
+            title[k] = (c == '\r' || c == '\n' || c == '\t') ? ' ' : c;
+        }
+        title[n] = '\0';
+        break;
+    }
+    return 1;
+}
+
+/* Never connected to: loaders run whatever arrives as a payload (9020, 9021). */
+static int web_port_skipped(unsigned short port) {
+    return port == 9020 || port == 9021;
+}
+
+static int loopback_connect(unsigned short port, int timeout_ms) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) return -1;
+    int flags = fcntl(fd, F_GETFL, 0);
+    struct sockaddr_in address = {0};
+    address.sin_family = AF_INET;
+    address.sin_port = htons(port);
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) != 0) { close(fd); return -1; }
+    if (connect(fd, (struct sockaddr *)&address, sizeof(address)) == 0) return fd;
+    if (errno != EINPROGRESS) { close(fd); return -1; }
+    struct pollfd p = { .fd = fd, .events = POLLOUT };
+    int error = 0;
+    socklen_t length = sizeof(error);
+    if (poll(&p, 1, timeout_ms) > 0 && !getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &length) && !error) return fd;
+    close(fd);
+    return -1;
+}
+
+/* Reads into buf until the peer closes, the buffer is full or no byte comes for timeout_ms. */
+static size_t read_some(int fd, char *buf, size_t size, int timeout_ms) {
+    size_t used = 0;
+    while (used < size) {
+        struct pollfd p = { .fd = fd, .events = POLLIN };
+        if (poll(&p, 1, timeout_ms) <= 0) break;
+        ssize_t n = recv(fd, buf + used, size - used, 0);
+        if (n <= 0) break;
+        used += (size_t)n;
+    }
+    return used;
+}
+
+/* An open port is asked for "/" only if it stays silent first: FTP, telnet and other banner
+ * protocols speak at once and are left alone. */
+static int web_port_title(unsigned short port, char *title, size_t size) {
+    int fd = loopback_connect(port, 100);
+    if (fd < 0) return 0;
+    char answer[8192];
+    int web = 0;
+    if (read_some(fd, answer, sizeof(answer), 150) == 0) {
+        static const char request[] = "GET / HTTP/1.0\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+        if (send(fd, request, sizeof(request) - 1, 0) == (ssize_t)(sizeof(request) - 1)) {
+            size_t used = read_some(fd, answer, sizeof(answer), 1000);
+            web = web_page_title(answer, used, title, size);
+        }
+    }
+    close(fd);
+    return web;
+}
+
+#define WEB_PORTS_MAX 32
+typedef struct { unsigned short port; char title[96]; } WebPort;
+static WebPort web_ports[WEB_PORTS_MAX];
+static int web_port_count, web_ports_scanning;
+static time_t web_ports_scanned;
+static pthread_mutex_t web_ports_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static long long monotonic_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
+/* Open ports among [first, last]: one non-blocking connect each, all waited for together. The PS5
+ * drops a connect to a closed port instead of refusing it, so every batch waits its full window;
+ * a listening port on loopback answers within a millisecond. */
+#define WEB_SCAN_BATCH 256
+#define WEB_SCAN_WINDOW_MS 30
+static int open_ports_in(unsigned first, unsigned last, unsigned short *out, int room) {
+    struct pollfd fds[WEB_SCAN_BATCH];
+    unsigned short ports[WEB_SCAN_BATCH];
+    int n = 0, found = 0;
+    for (unsigned port = first; port <= last && n < WEB_SCAN_BATCH; port++) {
+        if (web_port_skipped((unsigned short)port)) continue;
+        int fd = socket(AF_INET, SOCK_STREAM, 0);
+        if (fd < 0) break;
+        int flags = fcntl(fd, F_GETFL, 0);
+        struct sockaddr_in address = {0};
+        address.sin_family = AF_INET;
+        address.sin_port = htons((unsigned short)port);
+        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) != 0 ||
+            (connect(fd, (struct sockaddr *)&address, sizeof(address)) != 0 && errno != EINPROGRESS)) {
+            close(fd);
+            continue;
+        }
+        fds[n] = (struct pollfd){ .fd = fd, .events = POLLOUT };
+        ports[n++] = (unsigned short)port;
+    }
+    long long deadline = monotonic_ms() + WEB_SCAN_WINDOW_MS;
+    for (int pending = n; pending > 0;) {
+        long long left = deadline - monotonic_ms();
+        if (left <= 0 || poll(fds, (nfds_t)n, (int)left) <= 0) break;
+        for (int i = 0; i < n; i++) {
+            if (fds[i].fd < 0 || !fds[i].revents) continue;
+            int error = 0;
+            socklen_t length = sizeof(error);
+            if (!getsockopt(fds[i].fd, SOL_SOCKET, SO_ERROR, &error, &length) && !error && found < room)
+                out[found++] = ports[i];
+            close(fds[i].fd);
+            fds[i].fd = -1; /* poll skips negative descriptors */
+            pending--;
+        }
+    }
+    for (int i = 0; i < n; i++) if (fds[i].fd >= 0) close(fds[i].fd);
+    return found;
+}
+
+/* ponytail: a full loopback scan in the background, at most once a minute; a per-process socket list
+ * would be exact, but kern.file and kern.proc.filedesc are missing on the PS5 (12.20). */
+static void *web_ports_scan(void *argument) {
+    (void)argument;
+    unsigned short open[WEB_PORTS_MAX * 4];
+    int open_count = 0;
+    for (unsigned first = 1; first <= 65535 && open_count < (int)(sizeof(open) / sizeof(open[0])); first += WEB_SCAN_BATCH) {
+        unsigned last = first + WEB_SCAN_BATCH - 1 > 65535 ? 65535 : first + WEB_SCAN_BATCH - 1;
+        open_count += open_ports_in(first, last, open + open_count, (int)(sizeof(open) / sizeof(open[0])) - open_count);
+    }
+    WebPort found[WEB_PORTS_MAX];
+    int count = 0;
+    for (int i = 0; i < open_count && count < WEB_PORTS_MAX; i++)
+        if (web_port_title(open[i], found[count].title, sizeof(found[count].title))) found[count++].port = open[i];
+    pthread_mutex_lock(&web_ports_mutex);
+    memcpy(web_ports, found, sizeof(found[0]) * (size_t)count);
+    web_port_count = count;
+    web_ports_scanned = time(NULL);
+    web_ports_scanning = 0;
+    pthread_mutex_unlock(&web_ports_mutex);
+    return NULL;
+}
+
+size_t web_ports_json(char *buf, size_t max_size) {
+    if (!buf || !max_size) return 0;
+    pthread_mutex_lock(&web_ports_mutex);
+    time_t now = time(NULL);
+    if (!web_ports_scanning && (!web_ports_scanned || now - web_ports_scanned >= 60 || now < web_ports_scanned)) {
+        pthread_t thread;
+        pthread_attr_t attr;
+        pthread_attr_init(&attr);
+        pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+        pthread_attr_setstacksize(&attr, 256 * 1024);
+        if (pthread_create(&thread, &attr, web_ports_scan, NULL) == 0) web_ports_scanning = 1;
+        pthread_attr_destroy(&attr);
+    }
+    JsonListBuilder jb = { buf, max_size, 0, 1, 0 };
+    json_append(&jb, "{\"scanning\":%s,\"ports\":[", web_ports_scanning ? "true" : "false");
+    for (int i = 0; i < web_port_count; i++) {
+        char title_e[6 * sizeof(web_ports[i].title)];
+        json_escape_checked(&jb, web_ports[i].title, title_e, sizeof(title_e));
+        json_append(&jb, "%s{\"port\":%u,\"title\":\"%s\"}", i ? "," : "", web_ports[i].port, title_e);
+    }
+    json_append(&jb, "]}\n");
+    pthread_mutex_unlock(&web_ports_mutex);
+    return jb.error ? 0 : jb.pos;
 }

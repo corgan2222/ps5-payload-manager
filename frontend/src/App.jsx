@@ -41,7 +41,8 @@ import { listUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/update
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
-import { runningPayloads, runningCards, norm } from './utils/processPayload'
+import { runningPayloads, runningCards, norm, portByTitle } from './utils/processPayload'
+import useWebPorts from './hooks/useWebPorts'
 import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
@@ -307,7 +308,13 @@ function App() {
     return () => { clearTimeout(first); clearInterval(interval) }
   }, [view, refreshProcesses])
   const catalog = useMemo(() => sources.flatMap((src) => src.payloads), [sources])
-  const running = useMemo(() => runningPayloads(dashProcesses, catalog, launchHistory), [dashProcesses, catalog, launchHistory])
+  // A running payload with no known port takes the web port whose page title matches its name.
+  const webPorts = useWebPorts(view === 'dashboard')
+  const running = useMemo(() => {
+    const map = runningPayloads(dashProcesses, catalog, launchHistory)
+    for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)
+    return map
+  }, [dashProcesses, catalog, launchHistory, webPorts])
   const catalogByNorm = useMemo(() => {
     const map = new Map()
     for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
@@ -1044,6 +1051,21 @@ function App() {
               addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
               setTimeout(refreshProcesses, 1000)
             }
+            // Running payloads Payload Manager did not install (another store, a loader of its own):
+            // no card of their own, so they get a plain one in "Running". The manager itself is left out.
+            const cardRuns = new Set(runCards.values())
+            const otherRunning = dashCategory ? [] : [...running.entries()]
+              .filter(([, run]) => !cardRuns.has(run) && !run.names.some((n) => /^pldmgr/.test(n)))
+            const makeOtherCard = ([key, run]) => {
+              const entry = catalogByNorm.get(key) || null
+              const name = entry?.name || parsePayloadName(run.names[0]).displayName || run.names[0]
+              const stoppable = !run.names.some((n) => /^elfldr/.test(n))
+              return (
+                <PayloadButton key={`run:${key}`} path={run.names[0]} displayName={name} icon={entry?.icon || null}
+                  showIcon={config.SHOW_DASHBOARD_ICONS !== false} isRunning port={run.port}
+                  onStop={stoppable ? () => stopPayload(name, run) : null} />
+              )
+            }
             const stopPayload = (name, run) => showConfirm(
               t("app.dashboard.stop", "Stop"),
               t("app.dashboard.stop_confirm", "Stop {{name}}? These processes will be ended: {{processes}}", { name, processes: run.names.join(', ') }),
@@ -1282,13 +1304,14 @@ function App() {
                         onOpenRepo={setExternalLinkUrl}
                       />
                     )}
-                    {[['dash-running', txtRunning, runningItems], ['dash-installed', txtInstalled, installedItems], ['dash-usb', txtUsb, usbItems]]
-                      .filter(([, , list]) => list.length > 0)
-                      .map(([id, title, list], index) => (
-                        <Section key={id} id={id} title={title} count={list.length}
+                    {[['dash-running', txtRunning, [...runningItems.map(makeCard), ...otherRunning.map(makeOtherCard)]],
+                      ['dash-installed', txtInstalled, installedItems.map(makeCard)], ['dash-usb', txtUsb, usbItems.map(makeCard)]]
+                      .filter(([, , cards]) => cards.length > 0)
+                      .map(([id, title, cards], index) => (
+                        <Section key={id} id={id} title={title} count={cards.length}
                           className={(index > 0 || updates.length > 0) && "border-t border-white/10 pt-8 md:pt-12"}>
                           <div className={gridCols}>
-                            {list.map(makeCard)}
+                            {cards}
                           </div>
                         </Section>
                       ))}

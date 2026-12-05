@@ -5,10 +5,11 @@ import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info
 import { useTranslation, Trans } from 'react-i18next'
 import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
-import { resolveProcessPayload, payloadPort, portHref, webCandidates } from '../../utils/processPayload'
+import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadIcon from '../ui/PayloadIcon'
 import Section from '../ui/Section'
+import useWebPorts from '../../hooks/useWebPorts'
 
 // Well-known PS5 system processes; anything else shows its raw name only.
 const SYSTEM_PROCESSES = {
@@ -76,22 +77,11 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
     return { label, payload: match?.payload || null }
   }, [catalog, launchHistory, t])
 
-  // Web interfaces: running payloads with an http port that answers. The browser asks each port once
-  // (an opaque no-cors request: any HTTP answer counts, a refused or silent port does not).
-  const webList = useMemo(() => webCandidates(processes, describe, window.location.hostname), [processes, describe])
-  const webUrls = webList.map((w) => w.url).join(' ')
-  const [webAnswers, setWebAnswers] = useState({})
-  useEffect(() => {
-    const scope = createRequestScope()
-    for (const url of webUrls.split(' ').filter(Boolean)) {
-      const timeout = new Promise((_, reject) => setTimeout(reject, 2500))
-      Promise.race([fetch(url, { mode: 'no-cors', cache: 'no-store', signal: scope.signal }), timeout])
-        .then(() => true, () => false)
-        .then((ok) => { if (!scope.aborted) setWebAnswers((prev) => ({ ...prev, [url]: ok })) })
-    }
-    return () => scope.abort()
-  }, [webUrls])
-  const webOpen = webList.filter((w) => webAnswers[w.url])
+  // Web interfaces: every port that serves a page, with the page's title. A payload from the catalog
+  // with that port lends its name and icon.
+  const webPorts = useWebPorts()
+  const webOpen = useMemo(() => webInterfaces(webPorts, webCandidates(processes, describe, window.location.hostname),
+    window.location.hostname), [webPorts, processes, describe])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)

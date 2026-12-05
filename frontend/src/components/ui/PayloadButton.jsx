@@ -45,7 +45,7 @@ const PayloadButton = ({
   const action = "flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 cursor-pointer hover:bg-white/10 focus:outline-none focus:bg-ps-blue/20 transition-colors"
   const startStop = "flex-none w-16 rounded-bl-ps-xl"
   // Not while removing payloads or editing favorites: there the whole card is the action.
-  const actions = Boolean(onStart) && !isEditMode && !isManageMode
+  const actions = Boolean(onStart || isRunning) && !isEditMode && !isManageMode
 
   const handleClick = (e) => {
     if (isManageMode) {

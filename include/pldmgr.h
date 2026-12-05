@@ -48,6 +48,7 @@
 #define ROUTE_CACHE_MANIFEST "/cache.appcache"
 
 #define ROUTE_PROCESSES_LIST "/processes_list"
+#define ROUTE_WEB_PORTS "/web_ports"
 #define ROUTE_PROCESS_KILL "/process_kill"
 #define ROUTE_HISTORY_LIST "/history_list"
 

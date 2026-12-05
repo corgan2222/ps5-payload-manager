@@ -470,6 +470,7 @@ static int is_noisy_route(const char *url) {
     if (strcmp(url, ROUTE_GET_CONFIG) == 0) return 1;
     if (strcmp(url, ROUTE_REPO_LIST) == 0) return 1;
     if (strcmp(url, ROUTE_PROCESSES_LIST) == 0) return 1;
+    if (strcmp(url, ROUTE_WEB_PORTS) == 0) return 1;
     if (strcmp(url, ROUTE_HISTORY_LIST) == 0) return 1;
     if (strcmp(url, ROUTE_UPDATE_CHECK) == 0) return 1;
     if (strcmp(url, "/events") == 0) return 1;
@@ -781,6 +782,14 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             return send_out_of_memory(conn);
         const char *details = MHD_lookup_connection_value(conn, MHD_GET_ARGUMENT_KIND, "details");
         size_t len = process_list_json_ex(resp_buf, SMALL_RESPONSE_BUFFER_SIZE, details && !strcmp(details, "1"));
+        if (!len || len >= SMALL_RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
+        resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
+        add_response_header(resp, "Content-Type", "application/json");
+    } else if (strcmp(url, ROUTE_WEB_PORTS) == 0) {
+        char *resp_buf;
+        if (!alloc_response_buffer_small(&resp_buf))
+            return send_out_of_memory(conn);
+        size_t len = web_ports_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
         if (!len || len >= SMALL_RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
