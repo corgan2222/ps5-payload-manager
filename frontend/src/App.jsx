@@ -14,6 +14,7 @@ import {
   X,
   Star,
   Trash2,
+  Eraser,
   Activity
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -27,13 +28,17 @@ import { useRepository } from './contexts/RepositoryContext'
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
 import { slug, compareVersions } from './utils/versions'
-import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatus'
+import { resolveSourceDisplayName, isOfficialSource, isGitHubUrl } from './utils/payloadStatus'
 
 // UI Components
 import Toast from './components/ui/Toast'
 import Modal from './components/ui/Modal'
 import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
+import CleanupModal from './components/ui/CleanupModal'
+import { cleanupCandidates } from './utils/cleanup'
+import { resolvePack, withPackGroup } from './utils/starterPacks'
+import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
 import { runningPayloads, runningCards, norm } from './utils/processPayload'
 import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
@@ -64,10 +69,17 @@ function App() {
   const { getRepoEntry, findRepoEntryById, findRepoEntryByBaseName, fetchRemote, clearCache, sources } = useRepository()
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
+  const [cleanupOpen, setCleanupOpen] = useState(false)
   const [usbPayloads, setUsbPayloads] = useState([])
   const [uploadConflictModal, setUploadConflictModal] = useState({ show: false, file: null, folderName: '' })
   const [conflictPrompt, setConflictPrompt] = useState(null)
-  const [externalLinkUrl, setExternalLinkUrl] = useState(null)
+  const [externalLinkUrl, setExternalLinkUrlState] = useState(null)
+  // In a desktop or phone browser GitHub links open right away; the PS5 browser
+  // leaves the dashboard for them, so it keeps the confirmation.
+  const setExternalLinkUrl = useCallback((url) => {
+    if (url && !isPS5 && isGitHubUrl(url)) window.open(url, '_blank', 'noopener,noreferrer')
+    else setExternalLinkUrlState(url)
+  }, [])
   const [installingPayloadId, setInstallingPayloadId] = useState(null)
   const [view, setView] = useState(() => {
     if (typeof window !== 'undefined' && window.location?.hash) {
@@ -617,6 +629,25 @@ function App() {
     setTimeout(() => setDownloadModal({ show: false }), 800)
   }
 
+  // Local copies a repository offers too (dashboard "Clean up").
+  const cleanups = useMemo(() => cleanupCandidates(items, findRepoEntryByBaseName, getRepoEntry), [items, findRepoEntryByBaseName, getRepoEntry])
+  const runCleanup = async (chosen) => {
+    setCleanupOpen(false)
+    // One after another: the backend installs the repository copy, moves autoload and favorites over, then drops the local slot.
+    for (const c of chosen) await performInstall(c.entry, c.entry.source_id, c.entry.source_url, { mode: 'replace', replaceSlot: c.local.slot })
+  }
+
+  // Starter pack: install what is missing, then collect the pack in an autoload group
+  // of its name. A new group is never loaded at startup; that stays the user's choice.
+  const installPack = async (pack, name) => {
+    for (const entry of pack.missing) await performInstall(entry, entry.source_id, entry.source_url)
+    const [list, current] = await Promise.all([api('/list_payloads'), api('/get_config')])
+    const slots = resolvePack(pack, findRepoEntryById, list?.items || [], selfUpdate?.firmware).list.map((x) => x.slot).filter(Boolean)
+    if (!slots.length || !current) return
+    await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots)) })
+    addToast(t("starter.group_ready", "Autoload group \"{{name}}\" is ready", { name }))
+  }
+
   // Load a group by hand: its entries one after another, honouring "!<ms>" delays.
   const [runningGroup, setRunningGroup] = useState(null)
   const runGroup = async (group) => {
@@ -782,6 +813,14 @@ function App() {
         </div>
       </Modal>
 
+      <CleanupModal
+        key={cleanupOpen ? 'open' : 'closed'}
+        candidates={cleanupOpen ? cleanups : null}
+        sourceName={(entry) => resolveSourceDisplayName({ source_url: entry.source_url, source_name: entry.source_name }, sources)}
+        onClose={() => setCleanupOpen(false)}
+        onReplace={runCleanup}
+        onDelete={(c) => handleDelete(c.local.slot, c.local.filename)}
+      />
       <Modal
         show={confirmModal.show}
         title={confirmModal.title}
@@ -873,7 +912,7 @@ function App() {
             </button>
             <div className={cn("flex items-center space-x-3 transition-all duration-500", sidebarExpanded ? "opacity-100 scale-100" : "opacity-0 scale-90 absolute pointer-events-none")}>
               <LogoIcon className="w-10 h-10 shrink-0 drop-shadow-[0_0_6px_rgba(184,80,106,0.35)]" />
-              <span className="text-2xl font-bold tracking-tight text-white">PLDMGR<span className="text-[#e2876a]">-NG</span></span>
+              <span className="text-lg leading-tight font-bold tracking-tight text-white">Payload Manager <span className="text-[#e2876a]">NG</span></span>
             </div>
           </div>
 
@@ -892,9 +931,12 @@ function App() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn("block pb-3 text-xs font-mono text-zinc-500 hover:text-ps-blue hover:underline underline-offset-2", sidebarExpanded ? "px-4" : "text-center text-[10px]")}
-                title={`PLDMGR-NG v${appVersion}`}
+                title={`Payload Manager NG v${appVersion}`}
               >
                 v{appVersion}
+                {selfUpdate?.firmware && selfUpdate.firmware !== '0.00' && (
+                  <span className="block text-zinc-600" title={t("app.firmware", "PS5 system firmware")}>FW {selfUpdate.firmware}</span>
+                )}
               </a>
             )}
             <NavButton
@@ -1128,6 +1170,16 @@ function App() {
                     )}
                   </h2>
                   <div className="flex items-center space-x-3">
+                    {cleanups.length > 0 && !isManageMode && !isFavoriteEditMode && (
+                      <button
+                        onClick={() => setCleanupOpen(true)}
+                        className="relative p-3 rounded-full transition-colors flex items-center justify-center bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10"
+                        title={t("cleanup.title", "Clean up local copies")}
+                      >
+                        <Eraser className="w-6 h-6" />
+                        <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-ps-blue text-white text-[11px] font-bold flex items-center justify-center">{cleanups.length}</span>
+                      </button>
+                    )}
                     <button
                       onClick={() => { localStorage.setItem('dashRunningFirst', runningFirst ? '0' : '1'); setRunningFirst(!runningFirst) }}
                       className={cn(
@@ -1224,6 +1276,7 @@ function App() {
               payloads={visiblePayloads}
               payloadMeta={payloadMeta}
               onInstall={handleInstall}
+              onInstallPack={installPack}
               onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}

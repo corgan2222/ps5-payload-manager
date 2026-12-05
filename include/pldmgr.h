@@ -51,7 +51,7 @@
 #define ROUTE_PROCESS_KILL "/process_kill"
 #define ROUTE_HISTORY_LIST "/history_list"
 
-#define MENU_VERSION "0.7.1"
+#define MENU_VERSION "0.7.2"
 #define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"
 #define FAVORITES_CONFIG_PATH PLDMGR_DATA_DIR "/favorites.txt"
 #define USB_BLACKLIST_PATH PLDMGR_DATA_DIR "/usb_blacklist.txt"
@@ -67,7 +67,7 @@
 /* PLDMGR-NG ships the PS5-Repository-List catalog as a second built-in source
  * (make sets PLDMGR_NG; host tests build without it, i.e. like upstream). */
 #define NG_SOURCE_ID "pldmgr_ng"
-#define NG_SOURCE_NAME "PS5 Payloads (PLDMGR-NG)"
+#define NG_SOURCE_NAME "PS5 Payloads (NG)"
 #define NG_SOURCE_URL "https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json"
 #define LEGACY_REPOSITORY_SOURCE_URL                                           \
   "https://itsplk.github.io/ps5-payloads-mirror/payloads.json"

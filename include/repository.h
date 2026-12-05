@@ -23,6 +23,7 @@ typedef struct RepoPayload {
     char details_url[1024];
     int port; /* optional "port": main TCP/UDP port the payload listens on, 0 = unknown */
     int stars; /* optional "stars": GitHub stars of the payload's repository, -1 = unknown */
+    int fw_min, fw_max; /* optional supported firmware range as major*100+minor (10.40 -> 1040), 0 = no limit known */
 } RepoPayload;
 
 #define PLDMGR_PAYLOAD_DOWNLOAD_LIMIT ((size_t)512 * 1024 * 1024)

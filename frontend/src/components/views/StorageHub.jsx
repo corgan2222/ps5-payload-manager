@@ -9,6 +9,8 @@ import { formatSyncTime } from '../../utils/syncTime'
 import PayloadName from '../ui/PayloadName'
 import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
+import { parseGroups } from '../../utils/autoloadGroups'
+import StarterPacks from '../ui/StarterPacks'
 import PayloadCard from '../ui/PayloadCard'
 import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
@@ -19,6 +21,7 @@ const StorageHub = ({
   self = null,
   payloads = [],
   onInstall,
+  onInstallPack,
   onDelete,
   onUpload,
   onImportFromUsb,
@@ -38,7 +41,7 @@ const StorageHub = ({
   const { t, i18n } = useTranslation()
   const multiSources = config?.MULTI_SOURCES_ENABLED === true
 
-  const { sources, repoData, loading, error, fetchRemote, findRepoEntryByBaseName } = useRepository()
+  const { sources, repoData, loading, error, fetchRemote, findRepoEntryByBaseName, findRepoEntryById } = useRepository()
 
   const [expandedSource, setExpandedSource] = useState(null) // id of expanded catalog
   const [collapsedSources, setCollapsedSources] = useState([]) // closed by hand while a search/filter opens all
@@ -595,6 +598,22 @@ const StorageHub = ({
         ) : enrichedSources.length > 0 ? (
           /* ===== REPOSITORY CATALOGS ===== */
           <div className="space-y-4">
+            {search.trim() === '' && categoryFilter === '' && (
+              <StarterPacks
+                findEntry={findRepoEntryById}
+                items={items}
+                firmware={self?.firmware}
+                groupNames={parseGroups(config?.AUTOLOAD_GROUPS).map((g) => g.name)}
+                onInstallPack={onInstallPack}
+                onOpenRepo={setExternalLinkUrl}
+                onSelect={(entry) => {
+                  // Open the details of the catalog card this entry belongs to.
+                  const src = enrichedSources.find((x) => x.id === entry.source_id)
+                  const p = src?.payloads.find((x) => x.id === entry.id)
+                  if (p) handlePayloadSelect({ payload: p, srcId: src.id, srcUrl: src.url, statusInfo: p.statusInfo, isInstalled: p.isInstalled, isUpdate: p.isUpdate })
+                }}
+              />
+            )}
             {enrichedSources.map((src) => {
               let availablePayloads = categoryFilter
                 ? src.payloads.filter((p) => p.category === categoryFilter)
@@ -733,7 +752,7 @@ const StorageHub = ({
                                   statusInfo={p.statusInfo}
                                   isUpdate={p.isUpdate}
                                   isInstalled={p.isInstalled}
-                                  onOpenRepo={setExternalLinkUrl}
+                                  onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
                                   onClick={() =>
                                     handlePayloadSelect({
                                       payload: p,
@@ -758,7 +777,7 @@ const StorageHub = ({
                               statusInfo={p.statusInfo}
                               isUpdate={p.isUpdate}
                               isInstalled={p.isInstalled}
-                              onOpenRepo={setExternalLinkUrl}
+                              onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
                               onClick={() =>
                                 handlePayloadSelect({
                                   payload: p,

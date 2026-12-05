@@ -76,7 +76,7 @@ int main(int argc, char *argv[]) {
         sleep(1);
     }
 
-    pldmgr_log("[PLDMGR] Starting Payload Manager v%s on port %d...\n",
+    pldmgr_log("[PLDMGR] Starting Payload Manager NG v%s on port %d...\n",
                pldmgr_version_sig + 11, port);
 
     if (slot_storage_recover() != 0) {
@@ -152,10 +152,10 @@ int main(int argc, char *argv[]) {
 
     if (!cfg.auto_browser_open) {
         if (strcmp(current_ip, "unknown") != 0) {
-            pldmgr_notify("Payload Manager v%s\nIP: %s\nPort: %d", MENU_VERSION,
+            pldmgr_notify("Payload Manager NG v%s\nIP: %s\nPort: %d", MENU_VERSION,
                           current_ip, port);
         } else {
-            pldmgr_notify("Payload Manager v%s\nWaiting for Network...", MENU_VERSION);
+            pldmgr_notify("Payload Manager NG v%s\nWaiting for Network...", MENU_VERSION);
         }
     }
 
@@ -199,7 +199,7 @@ int main(int argc, char *argv[]) {
                            current_ip);
             } else {
                 pldmgr_log("[PLDMGR] !!! Failed to restart server after standby!\n");
-                pldmgr_notify("Payload Manager: Server restart failed after standby");
+                pldmgr_notify("Payload Manager NG: Server restart failed after standby");
                 strcpy(current_ip, "unknown");
             }
 
@@ -229,7 +229,7 @@ int main(int argc, char *argv[]) {
                 if (daemon) {
                     strcpy(current_ip, new_ip);
                     pldmgr_log("[PLDMGR] Server restored on %s:%d\n", current_ip, port);
-                    pldmgr_notify("Payload Manager: Service Restored\nIP: %s", current_ip);
+                    pldmgr_notify("Payload Manager NG: Service Restored\nIP: %s", current_ip);
                 } else {
                     pldmgr_log("[PLDMGR] !!! Failed to restore server!\n");
                 }
@@ -252,7 +252,7 @@ int main(int argc, char *argv[]) {
                 } else {
                     pldmgr_log("[PLDMGR] !!! Failed to restart server after "
                                "network loss!\n");
-                    pldmgr_notify("Payload Manager: Server restart failed");
+                    pldmgr_notify("Payload Manager NG: Server restart failed");
                 }
             }
 
@@ -276,7 +276,7 @@ int main(int argc, char *argv[]) {
                         daemon = start_http_daemon(port);
                         if (daemon) {
                             pldmgr_log("[PLDMGR] Server restarted after failed health check.\n");
-                            pldmgr_notify("Payload Manager: Service Restored");
+                            pldmgr_notify("Payload Manager NG: Service Restored");
                         } else {
                             pldmgr_log("[PLDMGR] !!! Failed to restart server after "
                                        "failed health check!\n");

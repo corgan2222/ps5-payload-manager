@@ -268,7 +268,7 @@ static void *autoload_worker(void *argument) {
         if (!pldmgr_server_is_active()) {
             char ip[64];
             if (pldmgr_get_local_ip(ip,sizeof(ip))!=0) strcpy(ip,"0.0.0.0");
-            pldmgr_notify("Payload Manager Running\nhttp://%s:%d",ip,MENU_PORT);
+            pldmgr_notify("Payload Manager NG Running\nhttp://%s:%d",ip,MENU_PORT);
             pldmgr_notify("Autoloading in %ds\nPress PS Button to Abort",cfg.autoload_delay);
         }
         klog_fd=open("/dev/klog",O_RDONLY|O_NONBLOCK);

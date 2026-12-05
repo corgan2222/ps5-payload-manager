@@ -1,39 +1,99 @@
 <p align="center">
  <img src="./assets/icon0.png" width="128" />
 </p>
-<h1 align="center">PLDMGR-NG</h1>
+<h1 align="center">Payload Manager NG</h1>
 
 <p align="center">A web-based dashboard to manage, import and automatically load payloads on your PS5.<br>
 A fork of <a href="https://github.com/itsPLK/ps5-payload-manager">PS5 Payload Manager</a> by PLK with more features and a bigger payload list.</p>
 
 
 <p align="center">
- <img src="./pldmgr-ng_screenshot.jpg" width="700" />
+ <img src="./screenshots/dashboard.png" width="800" />
 </p>
 
 ## What is new in NG
-- **Bigger payload list built in**: the [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog ships as a second source next to the official one, with categories, ports and GitHub stars.
-- **Dashboard**: shows what is running, with start/stop, a link to the payload's port and its GitHub repository on every card. Sections for installed and USB payloads, category filter, "running first" order.
-- **Active Processes**: which payload, game or system service a process belongs to; optional details (uptime, CPU time, threads, port check).
-- **Get Payloads**: category filter, "Update all", sort by GitHub stars, links to repository and releases.
-- **GitHub repositories as sources**: add `https://github.com/<owner>/<repo>` and get the `.elf` files of its latest release.
-- **USB payloads**: matched to the catalog (icon, name, newer version hint), "Install from repo", blacklist for unwanted files.
-- **Autoload groups**: named groups on top of the base list, loaded at startup or by hand.
+
+### Bigger payload list, built in
+The [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog ships as a second source next to the official one: about 240 payloads with categories, ports and GitHub stars. Get Payloads has a category filter, "Update all", sorting by stars and links to each repository and its releases.
+
+<p align="center"><img src="./screenshots/get-payloads.png" width="800" /></p>
+
+### GTA VI category (PPSA38500)
+Everything for GTA VI in one place. The category is named after the game's title ID, `PPSA38500`, and collects the payloads made for it: [LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen) and [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) (frame generation), [ps5-fpsunlocker-gta6](https://github.com/HSgod/ps5-fpsunlocker-gta6) (ViceTuner), [VI-Patch](https://github.com/ZiZc3/VI-Patch) and [vice-mod-menu-ps5](https://github.com/Kuroosh/vice-mod-menu-ps5). Pick the category on the dashboard or in Get Payloads to see only these.
+
+<p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
+
+### Starter packs
+Not sure what to install? Get Payloads suggests six curated sets:
+
+| Set | Payloads |
+|---|---|
+| Basics | ShadowMountPlus, kstuff-ng, elfldr, nanoDNS, onionHEN, NoUpdate |
+| Files | ps5upload, PKG-Manager, ps5-web-file-manager |
+| GTA VI | VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg |
+| Backup & saves | garlic-savemgr, ps5-app-dumper, ps5-patchdl |
+| Comfort & maintenance | ps5-cooling-system-center-pro, PS5-Cleanup |
+| Developer | klogsrv, shsrv, gdbsrv, ps5debug-NG |
+
+Payloads you already have count as installed, wherever they came from. One button installs what is missing and puts the set into an autoload group of its name, so you can load it with "Load now"; it is not loaded at startup unless you turn that on. Every entry links to its GitHub repository and shows its stars.
+
+<p align="center"><img src="./screenshots/starter-packs.png" width="800" /></p>
+
+### Firmware check
+The sidebar shows the console's system firmware. Where an author states which firmware a payload supports, the card shows the range: green when your console is inside it, red when it is not. The ranges come from the READMEs and release notes and are kept in the PS5-Repository-List catalog.
+
+<p align="center"><img src="./screenshots/firmware.png" width="800" /></p>
+
+### Clean up local copies
+Payloads you once copied from USB or uploaded by hand never update. The dashboard (eraser button, top right) lists the ones a repository offers too and says for each what happens: switch to the repository version, which then updates automatically, or just remove your extra copy when the repository version is already installed. Autoload entries and favorites follow; nothing else changes. Copies that look newer than the repository version stay unticked, and the trash button removes a copy without replacement.
+
+<p align="center"><img src="./screenshots/cleanup.png" width="800" /></p>
+
+### Dashboard
+Every card shows whether the payload is running (green border and dot) and has its own row of actions: start or stop, open the payload's port, open its GitHub repository. Installed and USB payloads have their own sections; favorites carry a star. Filter by category or put running payloads first.
+
+### Active Processes
+Shows which payload, game or system service a process belongs to. "More Details" adds uptime, CPU time, threads, parent process, state and the payload's port.
+
+<p align="center"><img src="./screenshots/processes.png" width="800" /></p>
+
+### GitHub repositories as sources
+Paste `https://github.com/<owner>/<repo>` and get the `.elf` files of its latest release, with updates. Port and category are suggested from the repository's README.
+
+<p align="center"><img src="./screenshots/github-source.png" width="800" /></p>
+
+### USB payloads
+Files on a USB drive are matched to the catalog: icon, name, the version you have installed, and "Install from repo" when a source offers the same payload. A blacklist in Settings hides files you do not want to see.
+
+<p align="center"><img src="./screenshots/usb.png" width="800" /></p>
+
+### Autoload groups
+Named groups on top of the base autoload list. Load a group at startup or by hand with "Load now".
+
+<p align="center"><img src="./screenshots/autoload-groups.png" width="800" /></p>
+
+### Also new
 - **ShadowMountPlus**: a bar shows a running game install, because payload installs wait for it.
+- **Settings**: USB blacklist, fullscreen button (where the browser supports it).
+- **Sidebar**: version and the console's firmware.
+- **GitHub links** open right away in a desktop or phone browser; the PS5 browser asks first.
+- **Home screen**: new icon that spells out "Payload Manager NG".
 - **Translations**: the new texts in all 20 languages (machine-translated).
+
+<p align="center"><img src="./screenshots/settings.png" width="800" /></p>
 
 Everything from the original is still there: import from USB or repositories, autoload, home screen shortcut, favorites.
 
-PLDMGR-NG is a drop-in replacement: it uses the same process name, port (8084) and data directory as the original, so your installed payloads and settings stay. It updates itself from the PS5-Repository-List catalog.
+Payload Manager NG is a drop-in replacement: it uses the same process name, port (8084) and data directory as the original, so your installed payloads and settings stay. It updates itself from the PS5-Repository-List catalog.
 
 ## Installation
 
 ### Using an Autoloader (Recommended)
-It is highly recommended to use **Payload Manager** together with an **Autoloader**:
+It is highly recommended to use **Payload Manager NG** together with an **Autoloader**:
 
 [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) | [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) | [Lua](https://github.com/itsPLK/ps5-lua-autoloader)
 
-The Autoloaders ship the original `pldmgr.elf`. To use PLDMGR-NG instead:
+The Autoloaders ship the original `pldmgr.elf`. To use Payload Manager NG instead:
 1. Download `pldmgr-ng_v<version>.elf` from the [Releases](https://github.com/corgan2222/ps5-payload-manager/releases) page, rename it to `pldmgr.elf` and put it into your `autoload` directory (replacing the original).
 2. Add `pldmgr.elf` as the only entry in your `autoload.txt` config file.
 
@@ -52,10 +112,10 @@ The **Autoload** tab runs a sequence of payloads every time Payload Manager star
 You can add third-party payload repositories to the manager. To learn how to create your own repository JSON and host it, see the [Custom Repositories Guide](CUSTOM_REPOSITORIES.md).
 
 ## Translations
-PLDMGR-NG supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
+Payload Manager NG supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
 
 ## Credits
-- [PLK](https://github.com/itsPLK) - for [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager), which PLDMGR-NG is based on.
+- [PLK](https://github.com/itsPLK) - for [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager), which Payload Manager NG is based on.
 - [John Törnblom](https://github.com/john-tornblom) - for the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) and homebrew samples used as reference.
 - [All contributors](https://github.com/itsPLK/ps5-payload-manager/graphs/contributors) - for their contributions to the project.
 - Everyone else contributing to the PS5 homebrew scene.

@@ -83,10 +83,16 @@ export const RepositoryProvider = ({ children }) => {
       // A catalog without a "port" for a payload borrows it from another catalog listing the same repository.
       const portByRepo = new Map();
       const starsByRepo = new Map(); // same borrowing for GitHub stars
+      const starsById = new Map(); // for entries hosted outside GitHub: the same payload id in another catalog
+      // ... and for the firmware range, per file: one repository can ship builds for different firmware
+      const fwByFile = new Map();
+      const fileKey = (p) => `${repoOf(p).join('/').toLowerCase()}|${getBaseName(p.filename)}`;
       for (const src of repoData.sources) for (const p of src.payloads || []) {
         const key = repoOf(p).join('/').toLowerCase();
         if (p.port > 0 && key && !portByRepo.has(key)) portByRepo.set(key, p.port);
         if (p.stars >= 0 && key && !starsByRepo.has(key)) starsByRepo.set(key, p.stars);
+        if (p.stars >= 0 && p.id && !starsById.has(p.id)) starsById.set(p.id, p.stars);
+        if ((p.fw_min > 0 || p.fw_max > 0) && key && !fwByFile.has(fileKey(p))) fwByFile.set(fileKey(p), p);
       }
       return repoData.sources.map((src) => ({
         id: src.id || src.url,
@@ -100,7 +106,9 @@ export const RepositoryProvider = ({ children }) => {
               id: p.id || slug(p.name || p.filename),
               icon: iconOf(p),
               port: p.port > 0 ? p.port : portByRepo.get(repoOf(p).join('/').toLowerCase()) || 0,
-              stars: p.stars >= 0 ? p.stars : starsByRepo.get(repoOf(p).join('/').toLowerCase()) ?? -1,
+              stars: p.stars >= 0 ? p.stars : starsByRepo.get(repoOf(p).join('/').toLowerCase()) ?? (repoOf(p).length ? -1 : starsById.get(p.id) ?? -1),
+              fw_min: p.fw_min > 0 || p.fw_max > 0 ? p.fw_min : fwByFile.get(fileKey(p))?.fw_min || 0,
+              fw_max: p.fw_min > 0 || p.fw_max > 0 ? p.fw_max : fwByFile.get(fileKey(p))?.fw_max || 0,
             }))
           : [],
       }));

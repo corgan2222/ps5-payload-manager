@@ -97,12 +97,13 @@
   </g>
 
   <!-- wordmark -->
-  <g filter="url(#glowPink)">
-    <text x="512" y="470" text-anchor="middle" font-family="Bebas Neue" font-weight="bold" font-size="300"
-          letter-spacing="6" fill="url(#chrome)" stroke="#b8506a" stroke-width="3">PLDMGR</text>
+  <g filter="url(#glowPink)" font-family="Bebas Neue" font-weight="bold" font-size="236" letter-spacing="6"
+     text-anchor="middle" fill="url(#chrome)" stroke="#b8506a" stroke-width="3">
+    <text x="512" y="330">PAYLOAD</text>
+    <text x="512" y="530">MANAGER</text>
   </g>
-  <g filter="url(#glowCyan)" transform="rotate(-10 640 640)">
-    <text x="640" y="680" text-anchor="middle" font-family="Brush Script MT" font-style="italic" font-size="300"
+  <g filter="url(#glowCyan)" transform="rotate(-10 690 700)">
+    <text x="690" y="760" text-anchor="middle" font-family="Brush Script MT" font-style="italic" font-size="270"
           fill="#7fd3cc" stroke="#d9f3f0" stroke-width="2">NG</text>
   </g>
 </svg>

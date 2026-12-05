@@ -1,3 +1,16 @@
+## v0.7.2 (Payload Manager NG)
+
+PLDMGR-NG is now called **Payload Manager NG**. This release adds starter packs for new users, a firmware check, a clean-up for hand-added payloads and a new home-screen icon.
+
+### 🚀 Features & UX Improvements
+* **Name and icon**: Payload Manager NG in the interface, in PS5 notifications, on the home screen and in the browser title (`Payload Manager - NG - v<version> - by PLK - NG by Corgan`). The home-screen icon spells out "Payload Manager NG".
+* **Starter packs**: Get Payloads suggests six curated sets: *Basics* (ShadowMountPlus, kstuff-ng, elfldr, nanoDNS, onionHEN, NoUpdate), *Files* (ps5upload, PKG-Manager, web file manager), *GTA VI* (VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg), *Backup & saves*, *Comfort & maintenance* and *Developer*. Payloads you already have count as installed, whatever their source. One button installs what is missing and collects the set in an autoload group of its name, which is not loaded at startup. Every entry links to its GitHub repository and shows its stars.
+* **Firmware check**: The sidebar shows the console's system firmware. Catalog entries can state a supported firmware range (`fw_min` / `fw_max`); cards show it in green when the console is inside it and in red when not. The PS5-Repository-List catalog carries the ranges the authors state for about 60 payloads.
+* **Clean up local copies**: A button on the dashboard lists payloads that were added by hand (upload, USB) although a repository offers them too. Each row says what happens: switch to the repository version, which then updates automatically, or remove only the extra copy when the repository version is already installed. Autoload entries and favorites follow the swap; copies that look newer than the repository version start unticked; a trash button removes a copy without replacement.
+* **GitHub links** open directly in a desktop or phone browser; the PS5 browser still asks first.
+* **Stars** also show for catalog entries hosted outside GitHub when another catalog lists the same payload.
+* Translations for all new texts in the 20 languages (machine-translated).
+
 ## v0.7.1 (PLDMGR-NG)
 
 ### 🐛 Bug Fixes
