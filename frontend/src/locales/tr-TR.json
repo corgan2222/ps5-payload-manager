@@ -366,5 +366,11 @@
   "starter.developer.desc": "Kendi payloadlarınızı yazmak için günlükler, kabuk ve hata ayıklayıcı.",
   "cleanup.note": "Başka hiçbir şey değişmez: payloadlarınız, ayarlarınız ve otomatik yükleme sırası olduğu gibi kalır.",
   "cleanup.already": "Depodan zaten kurulu. Yalnızca fazladan kopyanız kaldırılır.",
-  "cleanup.switch": "Depo sürümüne geçer; bundan sonra otomatik olarak güncellenir."
+  "cleanup.switch": "Depo sürümüne geçer; bundan sonra otomatik olarak güncellenir.",
+  "app.dashboard.updates": "Güncellemeler mevcut",
+  "app.dashboard.update_all": "Tümünü güncelle",
+  "app.dashboard.show_skipped": "Atlanan {{n}} tanesini göster",
+  "app.dashboard.skip_update": "Bu sürümü atla",
+  "app.dashboard.update": "Güncelle",
+  "app.address": "Bu sayfanın ağdaki adresi"
 }

@@ -364,5 +364,11 @@
   "starter.developer.desc": "ログ、シェル、デバッガーで自作ペイロードを開発します。",
   "cleanup.note": "それ以外は何も変わりません。ペイロード、設定、自動ロードの順序はそのままです。",
   "cleanup.already": "リポジトリからインストール済みです。余分なコピーだけを削除します。",
-  "cleanup.switch": "リポジトリ版に切り替えます。以後は自動でアップデートされます。"
+  "cleanup.switch": "リポジトリ版に切り替えます。以後は自動でアップデートされます。",
+  "app.dashboard.updates": "利用可能なアップデート",
+  "app.dashboard.update_all": "すべて更新",
+  "app.dashboard.show_skipped": "スキップした {{n}} 件を表示",
+  "app.dashboard.skip_update": "このバージョンをスキップ",
+  "app.dashboard.update": "更新",
+  "app.address": "ネットワーク上のこのページのアドレス"
 }

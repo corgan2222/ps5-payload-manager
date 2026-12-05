@@ -364,5 +364,11 @@
   "starter.developer.desc": "用于编写自己 payload 的日志、Shell 和调试器。",
   "cleanup.note": "其他一切不变：你的 payload、设置和自动加载顺序保持原样。",
   "cleanup.already": "已从软件源安装，只会移除你多余的副本。",
-  "cleanup.switch": "切换到软件源版本，之后会自动获得更新。"
+  "cleanup.switch": "切换到软件源版本，之后会自动获得更新。",
+  "app.dashboard.updates": "有可用更新",
+  "app.dashboard.update_all": "全部更新",
+  "app.dashboard.show_skipped": "显示 {{n}} 个已跳过",
+  "app.dashboard.skip_update": "跳过此版本",
+  "app.dashboard.update": "更新",
+  "app.address": "本页面在网络中的地址"
 }

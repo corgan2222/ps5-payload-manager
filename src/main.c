@@ -133,6 +133,12 @@ int main(int argc, char *argv[]) {
 
     /* Start the MHD daemon with a 1MB stack per connection thread */
     daemon = start_http_daemon(port);
+    /* A new version started while the old one still runs (sent from its own dashboard, before the old one
+       shuts down): wait up to 30 seconds for the port instead of giving up at once. */
+    for (int tries = 0; daemon == NULL && tries < 30; tries++) {
+        sleep(1);
+        daemon = start_http_daemon(port);
+    }
 
     if (NULL == daemon) {
         pldmgr_log("[PLDMGR] Failed to start HTTP daemon!\n");

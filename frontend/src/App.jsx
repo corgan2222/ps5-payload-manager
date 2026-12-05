@@ -36,6 +36,8 @@ import Modal from './components/ui/Modal'
 import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
 import CleanupModal from './components/ui/CleanupModal'
+import UpdatesSection from './components/ui/UpdatesSection'
+import { listUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
@@ -70,6 +72,11 @@ function App() {
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
   const [cleanupOpen, setCleanupOpen] = useState(false)
+  const [ignoredUpdates, setIgnoredUpdates] = useState(loadIgnored)
+  const saveIgnored = (next) => {
+    setIgnoredUpdates(next)
+    try { localStorage.setItem(IGNORED_KEY, JSON.stringify(next)) } catch { /* private mode: only for this visit */ }
+  }
   const [usbPayloads, setUsbPayloads] = useState([])
   const [uploadConflictModal, setUploadConflictModal] = useState({ show: false, file: null, folderName: '' })
   const [conflictPrompt, setConflictPrompt] = useState(null)
@@ -629,6 +636,21 @@ function App() {
     setTimeout(() => setDownloadModal({ show: false }), 800)
   }
 
+  // Payloads with an update (dashboard section above "Installed"); skipped versions left out.
+  // Test mode (?demo-updates in the address): payloads installed from the PS5-Repository-List catalog count
+  // as outdated, so the section can be tried without a real update. Only the display changes.
+  const demoUpdates = /[?&]demo-updates\b/.test(window.location.search)
+  const updates = useMemo(() => {
+    const view = demoUpdates
+      ? items.map((i) => (i.kind === 'repo' && /PS5-Repository-List/i.test(i.source_url || '') ? { ...i, version: 'v0.0.1', checksum: '' } : i))
+      : items
+    return listUpdates(sources, view, selfUpdate, ignoredUpdates)
+  }, [sources, items, selfUpdate, ignoredUpdates, demoUpdates])
+  const updateAllListed = async () => {
+    // One after another: the daemon installs one payload at a time.
+    for (const { payload, src } of updates) await performInstall(payload, src.id, src.url)
+  }
+
   // Local copies a repository offers too (dashboard "Clean up").
   const cleanups = useMemo(() => cleanupCandidates(items, findRepoEntryByBaseName, getRepoEntry), [items, findRepoEntryByBaseName, getRepoEntry])
   const runCleanup = async (chosen) => {
@@ -936,6 +958,9 @@ function App() {
                 v{appVersion}
                 {selfUpdate?.firmware && selfUpdate.firmware !== '0.00' && (
                   <span className="block text-zinc-600" title={t("app.firmware", "PS5 system firmware")}>FW {selfUpdate.firmware}</span>
+                )}
+                {ip && ip !== '0.0.0.0' && (
+                  <span className="block text-zinc-600 select-all" title={t("app.address", "Address of this page in the network")}>{ip}:{window.location.port || 8084}</span>
                 )}
               </a>
             )}
@@ -1255,8 +1280,20 @@ function App() {
                   </div>
                 ) : (
                   <div className="space-y-8 md:space-y-12">
+                    {!isFavoriteEditMode && !isManageMode && (
+                      <UpdatesSection
+                        updates={updates}
+                        installingId={installingPayloadId}
+                        ignoredCount={Object.keys(ignoredUpdates).length}
+                        onUpdate={(p, src) => handleInstall(p, src.id, src.url)}
+                        onUpdateAll={updateAllListed}
+                        onIgnore={(src, p) => saveIgnored({ ...ignoredUpdates, [updateKey(src, p)]: p.version })}
+                        onResetIgnored={() => saveIgnored({})}
+                        onOpenRepo={setExternalLinkUrl}
+                      />
+                    )}
                     {[[txtInstalled, installedItems], [txtUsb, usbItems]].map(([title, list], section) => list.length > 0 && (
-                      <div key={title} className={cn("space-y-4", section > 0 && installedItems.length > 0 && "border-t border-white/10 pt-8 md:pt-12")}>
+                      <div key={title} className={cn("space-y-4", (section > 0 && installedItems.length > 0 || section === 0 && updates.length > 0) && "border-t border-white/10 pt-8 md:pt-12")}>
                         <p className="text-sm font-bold tracking-widest uppercase text-zinc-500">{title}</p>
                         <div className={gridCols}>
                           {list.map(makeCard)}
@@ -1277,6 +1314,7 @@ function App() {
               payloadMeta={payloadMeta}
               onInstall={handleInstall}
               onInstallPack={installPack}
+              ignoredUpdates={ignoredUpdates}
               onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}

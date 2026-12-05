@@ -11,6 +11,7 @@ import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
 import { parseGroups } from '../../utils/autoloadGroups'
 import StarterPacks from '../ui/StarterPacks'
+import { isIgnored } from '../../utils/updates'
 import PayloadCard from '../ui/PayloadCard'
 import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
@@ -22,6 +23,7 @@ const StorageHub = ({
   payloads = [],
   onInstall,
   onInstallPack,
+  ignoredUpdates = {},
   onDelete,
   onUpload,
   onImportFromUsb,
@@ -135,8 +137,8 @@ const StorageHub = ({
   // Repository payloads with a newer version than the installed one (conflicts need a user decision).
   const updatable = useMemo(
     () => enrichedSources.flatMap((src) =>
-      src.payloads.filter((p) => p.isUpdate && !p.statusInfo?.hasConflict).map((p) => ({ p, src }))),
-    [enrichedSources]
+      src.payloads.filter((p) => p.isUpdate && !p.statusInfo?.hasConflict && !isIgnored(ignoredUpdates, src, p)).map((p) => ({ p, src }))),
+    [enrichedSources, ignoredUpdates]
   )
 
   const handleUpdateAll = async () => {

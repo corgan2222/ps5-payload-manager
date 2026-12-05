@@ -364,5 +364,11 @@
   "starter.developer.desc": "직접 페이로드를 만들기 위한 로그, 셸, 디버거.",
   "cleanup.note": "그 밖에는 아무것도 바뀌지 않습니다. 페이로드, 설정, 자동 로드 순서는 그대로 유지됩니다.",
   "cleanup.already": "이미 저장소에서 설치되어 있습니다. 여분의 복사본만 삭제됩니다.",
-  "cleanup.switch": "저장소 버전으로 전환되며 이후 자동으로 업데이트됩니다."
+  "cleanup.switch": "저장소 버전으로 전환되며 이후 자동으로 업데이트됩니다.",
+  "app.dashboard.updates": "사용 가능한 업데이트",
+  "app.dashboard.update_all": "모두 업데이트",
+  "app.dashboard.show_skipped": "건너뛴 {{n}}개 보기",
+  "app.dashboard.skip_update": "이 버전 건너뛰기",
+  "app.dashboard.update": "업데이트",
+  "app.address": "네트워크에서 이 페이지의 주소"
 }
