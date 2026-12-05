@@ -368,5 +368,11 @@
   "starter.developer.desc": "Jurnale, un shell și un depanator pentru a scrie propriile payloaduri.",
   "cleanup.note": "Nimic altceva nu se schimbă: payloadurile, setările și ordinea autoload-ului rămân așa cum sunt.",
   "cleanup.already": "Deja instalat din depozit. Se elimină doar copia ta suplimentară.",
-  "cleanup.switch": "Trece la versiunea din depozit, care apoi se actualizează automat."
+  "cleanup.switch": "Trece la versiunea din depozit, care apoi se actualizează automat.",
+  "app.dashboard.updates": "Actualizări disponibile",
+  "app.dashboard.update_all": "Actualizează tot",
+  "app.dashboard.show_skipped": "Arată {{n}} omise",
+  "app.dashboard.skip_update": "Omite această versiune",
+  "app.dashboard.update": "Actualizează",
+  "app.address": "Adresa acestei pagini în rețea"
 }

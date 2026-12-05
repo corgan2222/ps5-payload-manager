@@ -1,3 +1,9 @@
+## v0.7.4 (Payload Manager NG)
+
+### 🚀 Features & UX Improvements
+* **Updates on the dashboard**: A new section above "Installed" lists every payload with an update: its installed and new version, the source, a link to its repository, and buttons to update it on its own or to skip this version. "Update all" updates the listed ones one after another. A skipped version stays hidden until a newer one comes out; "Show skipped" brings them back. Skipped versions are kept per browser. "Update all" in Get Payloads leaves skipped versions out too.
+* **Address in the sidebar**: Under the firmware the sidebar shows the console's IP address and port, the address to open Payload Manager from a PC or phone.
+
 ## v0.7.3 (Payload Manager NG)
 
 A bug-fix release: it brings in the two fixes from the original Payload Manager v0.6.6 by PLK. Recommended for everyone who uses nanoDNS or a custom secondary DNS server, and for anyone who saw repeated "Service Restored" notifications.

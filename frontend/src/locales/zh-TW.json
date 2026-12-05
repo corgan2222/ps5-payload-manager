@@ -364,5 +364,11 @@
   "starter.developer.desc": "用來撰寫自己 payload 的記錄、Shell 與除錯器。",
   "cleanup.note": "其他一切不變：你的 payload、設定與自動載入順序維持原樣。",
   "cleanup.already": "已從軟體庫安裝，只會移除你多餘的副本。",
-  "cleanup.switch": "切換到軟體庫版本，之後會自動取得更新。"
+  "cleanup.switch": "切換到軟體庫版本，之後會自動取得更新。",
+  "app.dashboard.updates": "有可用更新",
+  "app.dashboard.update_all": "全部更新",
+  "app.dashboard.show_skipped": "顯示 {{n}} 個已略過",
+  "app.dashboard.skip_update": "略過此版本",
+  "app.dashboard.update": "更新",
+  "app.address": "本頁面在網路中的位址"
 }

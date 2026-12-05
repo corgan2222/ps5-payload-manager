@@ -368,5 +368,11 @@
   "starter.developer.desc": "Log, una shell e un debugger per scrivere i tuoi payload.",
   "cleanup.note": "Non cambia nient'altro: payload, impostazioni e ordine dell'autoload restano come sono.",
   "cleanup.already": "Già installato dal repository. Viene rimossa solo la tua copia in più.",
-  "cleanup.switch": "Passa alla versione del repository, che poi si aggiorna da sola."
+  "cleanup.switch": "Passa alla versione del repository, che poi si aggiorna da sola.",
+  "app.dashboard.updates": "Aggiornamenti disponibili",
+  "app.dashboard.update_all": "Aggiorna tutto",
+  "app.dashboard.show_skipped": "Mostra {{n}} saltati",
+  "app.dashboard.skip_update": "Salta questa versione",
+  "app.dashboard.update": "Aggiorna",
+  "app.address": "Indirizzo di questa pagina nella rete"
 }

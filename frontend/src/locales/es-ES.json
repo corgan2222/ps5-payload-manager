@@ -368,5 +368,11 @@
   "starter.developer.desc": "Registros, una shell y un depurador para escribir tus propios payloads.",
   "cleanup.note": "Nada más cambia: tus payloads, ajustes y el orden del autoload se quedan como están.",
   "cleanup.already": "Ya está instalado desde el repositorio. Solo se elimina tu copia adicional.",
-  "cleanup.switch": "Cambia a la versión del repositorio, que después se actualiza sola."
+  "cleanup.switch": "Cambia a la versión del repositorio, que después se actualiza sola.",
+  "app.dashboard.updates": "Actualizaciones disponibles",
+  "app.dashboard.update_all": "Actualizar todo",
+  "app.dashboard.show_skipped": "Mostrar {{n}} omitidas",
+  "app.dashboard.skip_update": "Omitir esta versión",
+  "app.dashboard.update": "Actualizar",
+  "app.address": "Dirección de esta página en la red"
 }

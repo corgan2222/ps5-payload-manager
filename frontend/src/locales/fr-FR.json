@@ -368,5 +368,11 @@
   "starter.developer.desc": "Journaux, shell et débogueur pour écrire vos propres payloads.",
   "cleanup.note": "Rien d'autre ne change : vos payloads, vos réglages et l'ordre de l'autoload restent tels quels.",
   "cleanup.already": "Déjà installé depuis le dépôt. Seule votre copie supplémentaire est supprimée.",
-  "cleanup.switch": "Passe à la version du dépôt, qui se met ensuite à jour automatiquement."
+  "cleanup.switch": "Passe à la version du dépôt, qui se met ensuite à jour automatiquement.",
+  "app.dashboard.updates": "Mises à jour disponibles",
+  "app.dashboard.update_all": "Tout mettre à jour",
+  "app.dashboard.show_skipped": "Afficher les {{n}} ignorées",
+  "app.dashboard.skip_update": "Ignorer cette version",
+  "app.dashboard.update": "Mettre à jour",
+  "app.address": "Adresse de cette page sur le réseau"
 }

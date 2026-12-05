@@ -370,5 +370,11 @@
   "starter.developer.desc": "Logi, powłoka i debugger do pisania własnych payloadów.",
   "cleanup.note": "Nic więcej się nie zmienia: twoje payloady, ustawienia i kolejność autoload pozostają bez zmian.",
   "cleanup.already": "Już zainstalowano z repozytorium. Usuwana jest tylko twoja dodatkowa kopia.",
-  "cleanup.switch": "Przechodzi na wersję z repozytorium, która potem aktualizuje się sama."
+  "cleanup.switch": "Przechodzi na wersję z repozytorium, która potem aktualizuje się sama.",
+  "app.dashboard.updates": "Dostępne aktualizacje",
+  "app.dashboard.update_all": "Aktualizuj wszystko",
+  "app.dashboard.show_skipped": "Pokaż pominięte: {{n}}",
+  "app.dashboard.skip_update": "Pomiń tę wersję",
+  "app.dashboard.update": "Aktualizuj",
+  "app.address": "Adres tej strony w sieci"
 }

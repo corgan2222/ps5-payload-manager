@@ -366,5 +366,11 @@
   "starter.developer.desc": "Naplók, shell és hibakereső saját payloadok írásához.",
   "cleanup.note": "Más nem változik: a payloadjaid, a beállításaid és az autoload sorrendje úgy marad, ahogy van.",
   "cleanup.already": "Már telepítve van a tárolóból. Csak a felesleges másolatod törlődik.",
-  "cleanup.switch": "Átáll a tárolóból származó verzióra, amely ezután automatikusan frissül."
+  "cleanup.switch": "Átáll a tárolóból származó verzióra, amely ezután automatikusan frissül.",
+  "app.dashboard.updates": "Elérhető frissítések",
+  "app.dashboard.update_all": "Összes frissítése",
+  "app.dashboard.show_skipped": "{{n}} kihagyott megjelenítése",
+  "app.dashboard.skip_update": "Verzió kihagyása",
+  "app.dashboard.update": "Frissítés",
+  "app.address": "Az oldal címe a hálózaton"
 }
