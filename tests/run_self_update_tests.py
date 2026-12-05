@@ -76,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
     assert run('migrate') == '0 0'
     assert equal.exists() and high.exists() and low.exists()
     listing = json.loads(run('list'))
-    assert listing['self'] == {'id': 'pldmgr', 'running_version': current, 'pending_version': '91.0.0'}
+    assert listing['self'] == {'id': 'pldmgr', 'running_version': current, 'pending_version': '91.0.0', 'firmware': '0.00'}  # host build: no kernel, firmware 0
     assert not listing['items'] and not listing['payloads']
 
     fixture = build / 'download.elf'
