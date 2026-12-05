@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces } from '../src/utils/processPayload.js';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle } from '../src/utils/processPayload.js';
 
 const entries = [
   { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
@@ -89,4 +89,13 @@ test('web interfaces: scanned ports named by a known payload, else by the page t
     [10101, 'ShadowMountPlus', 'http://ps5:10101', true],
     [7000, 'Port 7000', 'http://ps5:7000', false],
   ]);
+});
+
+test('port by title: a running payload without a known port finds its page by name', () => {
+  const ports = [{ port: 8084, title: 'Payload Manager - NG' }, { port: 9797, title: 'Home Screen Manager' }, { port: 10101, title: 'ShadowMount+ Library' }];
+  assert.equal(portByTitle(['HomeScreenManager'], ports), 9797);
+  assert.equal(portByTitle(['homescreen.elf'], ports), 9797);
+  assert.equal(portByTitle(['shadowmountplus.elf'], ports), 0);
+  assert.equal(portByTitle(['home.elf'], ports), 0);
+  assert.equal(portByTitle([], ports), 0);
 });

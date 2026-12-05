@@ -9,6 +9,7 @@ import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfa
 import { useRepository } from '../../contexts/RepositoryContext'
 import PayloadIcon from '../ui/PayloadIcon'
 import Section from '../ui/Section'
+import useWebPorts from '../../hooks/useWebPorts'
 
 // Well-known PS5 system processes; anything else shows its raw name only.
 const SYSTEM_PROCESSES = {
@@ -76,24 +77,9 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
     return { label, payload: match?.payload || null }
   }, [catalog, launchHistory, t])
 
-  // Web interfaces: the console's own scan of its ports (/web_ports) finds every port that serves a
-  // page, with the page's title. A payload from the catalog with that port lends its name and icon.
-  const [webPorts, setWebPorts] = useState([])
-  useEffect(() => {
-    // The scan runs in the background on the console; while it runs, ask again after a few seconds.
-    const scope = createRequestScope()
-    let timer = null
-    const load = () => apiFetch('/web_ports', { signal: scope.signal, cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (scope.aborted) return
-        if (Array.isArray(data?.ports)) setWebPorts(data.ports)
-        timer = setTimeout(load, data?.scanning ? 5000 : 60000)
-      })
-      .catch(() => { if (!scope.aborted) timer = setTimeout(load, 60000) })
-    load()
-    return () => { clearTimeout(timer); scope.abort() }
-  }, [])
+  // Web interfaces: every port that serves a page, with the page's title. A payload from the catalog
+  // with that port lends its name and icon.
+  const webPorts = useWebPorts()
   const webOpen = useMemo(() => webInterfaces(webPorts, webCandidates(processes, describe, window.location.hostname),
     window.location.hostname), [webPorts, processes, describe])
 

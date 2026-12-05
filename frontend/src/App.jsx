@@ -41,7 +41,8 @@ import { listUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/update
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
-import { runningPayloads, runningCards, norm } from './utils/processPayload'
+import { runningPayloads, runningCards, norm, portByTitle } from './utils/processPayload'
+import useWebPorts from './hooks/useWebPorts'
 import { getRepoUrl } from './utils/payloadStatus'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
@@ -307,7 +308,13 @@ function App() {
     return () => { clearTimeout(first); clearInterval(interval) }
   }, [view, refreshProcesses])
   const catalog = useMemo(() => sources.flatMap((src) => src.payloads), [sources])
-  const running = useMemo(() => runningPayloads(dashProcesses, catalog, launchHistory), [dashProcesses, catalog, launchHistory])
+  // A running payload with no known port takes the web port whose page title matches its name.
+  const webPorts = useWebPorts(view === 'dashboard')
+  const running = useMemo(() => {
+    const map = runningPayloads(dashProcesses, catalog, launchHistory)
+    for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)
+    return map
+  }, [dashProcesses, catalog, launchHistory, webPorts])
   const catalogByNorm = useMemo(() => {
     const map = new Map()
     for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
