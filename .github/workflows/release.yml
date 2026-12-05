@@ -37,9 +37,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.version.outputs.tag }}"
+          # A draft from Release Drafter may carry the same tag: its list of merged pull requests goes into
+          # the notes below, the draft itself is replaced. A published release stops the run.
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists. Aborting."
-            exit 1
+            if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ]; then
+              gh release view "$TAG" --json body -q .body | awk '/^## Changes/{on=1; next} /^## /{on=0} on' > drafter-changes.md
+              gh release delete "$TAG" --yes
+              echo "Replaced the draft for $TAG."
+            else
+              echo "Release $TAG already exists. Aborting."
+              exit 1
+            fi
           fi
           echo "Release $TAG does not exist. Proceeding."
 
@@ -59,6 +67,10 @@ jobs:
           
           # Release notes: this version's section of CHANGELOG.md, then the compare link.
           awk -v tag="## $TAG" 'index($0, tag) == 1 {on=1; next} on && /^## v/ {exit} on' CHANGELOG.md > notes.md
+          # The merged pull requests from the replaced draft, when there was one.
+          if [ -s drafter-changes.md ] && grep -q '[^[:space:]]' drafter-changes.md; then
+            { echo; echo "## Merged pull requests"; cat drafter-changes.md; echo; } >> notes.md
+          fi
           if [ -n "$PREV_TAG" ]; then
             printf '%s' "Full Changelog: https://github.com/${{ github.repository }}/compare/$PREV_TAG...$TAG" >> notes.md
           fi
