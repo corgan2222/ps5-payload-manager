@@ -24,7 +24,18 @@ Everything for GTA VI in one place. The category is named after the game's title
 <p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
 
 ### Starter packs
-Not sure what to install? Get Payloads suggests six curated sets (Basics, Files, GTA VI, Backup & saves, Comfort & maintenance, Developer), shows what you already have and installs the rest with one button. Each set also becomes an autoload group of its name, so you can load it by hand with "Load now"; it is not loaded at startup unless you turn that on.
+Not sure what to install? Get Payloads suggests six curated sets:
+
+| Set | Payloads |
+|---|---|
+| Basics | ShadowMountPlus, kstuff-ng, elfldr, nanoDNS, onionHEN, NoUpdate |
+| Files | ps5upload, PKG-Manager, ps5-web-file-manager |
+| GTA VI | VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg |
+| Backup & saves | garlic-savemgr, ps5-app-dumper, ps5-patchdl |
+| Comfort & maintenance | ps5-cooling-system-center-pro, PS5-Cleanup |
+| Developer | klogsrv, shsrv, gdbsrv, ps5debug-NG |
+
+Payloads you already have count as installed, wherever they came from. One button installs what is missing and puts the set into an autoload group of its name, so you can load it with "Load now"; it is not loaded at startup unless you turn that on. Every entry links to its GitHub repository and shows its stars.
 
 <p align="center"><img src="./screenshots/starter-packs.png" width="800" /></p>
 
@@ -34,7 +45,7 @@ The sidebar shows the console's system firmware. Where an author states which fi
 <p align="center"><img src="./screenshots/firmware.png" width="800" /></p>
 
 ### Clean up local copies
-Payloads you once copied from USB or uploaded by hand never update. The dashboard finds the ones a repository offers too and swaps them for the repository version; autoload entries and favorites follow. Copies that look newer than the repository version stay unticked.
+Payloads you once copied from USB or uploaded by hand never update. The dashboard (eraser button, top right) lists the ones a repository offers too and says for each what happens: switch to the repository version, which then updates automatically, or just remove your extra copy when the repository version is already installed. Autoload entries and favorites follow; nothing else changes. Copies that look newer than the repository version stay unticked, and the trash button removes a copy without replacement.
 
 <p align="center"><img src="./screenshots/cleanup.png" width="800" /></p>
 
@@ -64,6 +75,9 @@ Named groups on top of the base autoload list. Load a group at startup or by han
 ### Also new
 - **ShadowMountPlus**: a bar shows a running game install, because payload installs wait for it.
 - **Settings**: USB blacklist, fullscreen button (where the browser supports it).
+- **Sidebar**: version and the console's firmware.
+- **GitHub links** open right away in a desktop or phone browser; the PS5 browser asks first.
+- **Home screen**: new icon that spells out "Payload Manager NG".
 - **Translations**: the new texts in all 20 languages (machine-translated).
 
 <p align="center"><img src="./screenshots/settings.png" width="800" /></p>
@@ -75,7 +89,7 @@ Payload Manager NG is a drop-in replacement: it uses the same process name, port
 ## Installation
 
 ### Using an Autoloader (Recommended)
-It is highly recommended to use **Payload Manager** together with an **Autoloader**:
+It is highly recommended to use **Payload Manager NG** together with an **Autoloader**:
 
 [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) | [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) | [Lua](https://github.com/itsPLK/ps5-lua-autoloader)
 
