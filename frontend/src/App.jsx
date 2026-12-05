@@ -637,7 +637,15 @@ function App() {
   }
 
   // Payloads with an update (dashboard section above "Installed"); skipped versions left out.
-  const updates = useMemo(() => listUpdates(sources, items, selfUpdate, ignoredUpdates), [sources, items, selfUpdate, ignoredUpdates])
+  // Test mode (?demo-updates in the address): payloads installed from the PS5-Repository-List catalog count
+  // as outdated, so the section can be tried without a real update. Only the display changes.
+  const demoUpdates = /[?&]demo-updates\b/.test(window.location.search)
+  const updates = useMemo(() => {
+    const view = demoUpdates
+      ? items.map((i) => (i.kind === 'repo' && /PS5-Repository-List/i.test(i.source_url || '') ? { ...i, version: 'v0.0.1', checksum: '' } : i))
+      : items
+    return listUpdates(sources, view, selfUpdate, ignoredUpdates)
+  }, [sources, items, selfUpdate, ignoredUpdates, demoUpdates])
   const updateAllListed = async () => {
     // One after another: the daemon installs one payload at a time.
     for (const { payload, src } of updates) await performInstall(payload, src.id, src.url)
