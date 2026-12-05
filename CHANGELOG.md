@@ -1,6 +1,8 @@
 ## v0.7.3 (Payload Manager NG)
 
-Brings in the two fixes from the original Payload Manager v0.6.6 by PLK.
+A bug-fix release: it brings in the two fixes from the original Payload Manager v0.6.6 by PLK. Recommended for everyone who uses nanoDNS or a custom secondary DNS server, and for anyone who saw repeated "Service Restored" notifications.
+
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update; the new version starts with the next launch. New to NG? Send `pldmgr-ng_v0.7.3.elf` to your ELF loader once. What NG adds over the original: [v0.7.1](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.1) (catalog, dashboard, processes, GitHub sources, USB, autoload groups) and [v0.7.2](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.2) (starter packs, firmware check, clean-up).
 
 ### 🛠️ Bug Fixes
 * **Stuck "Could not resolve hostname"**: After one failed lookup the PS5 resolver stuck to the secondary DNS server; with `127.0.0.2` there (common in nanoDNS setups) the catalogs stayed unreachable until a restart. A failed lookup now asks the primary and secondary DNS servers from the console's network settings directly ([itsPLK#183](https://github.com/itsPLK/ps5-payload-manager/issues/183), [itsPLK#186](https://github.com/itsPLK/ps5-payload-manager/pull/186)).
