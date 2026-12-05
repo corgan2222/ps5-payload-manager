@@ -6,6 +6,10 @@ import App from './App.jsx'
 import { RepositoryProvider } from './contexts/RepositoryContext'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 import './i18n'
+import { isPS5 } from './utils/helpers'
+
+// index.css raises the smallest text sizes one step on the console (see .ps5 there).
+if (isPS5) document.documentElement.classList.add('ps5')
 
 // Setup global uncaught error display before anything else runs
 if (typeof window !== 'undefined') {

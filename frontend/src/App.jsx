@@ -1245,7 +1245,8 @@ function App() {
                         type="button"
                         onClick={() => setDashCategory(cat)}
                         className={cn(
-                          "px-3 py-1.5 rounded-full text-xs font-bold transition-colors border",
+                          "px-3 py-1.5 rounded-full font-bold transition-colors border",
+                          isPS5 ? "text-sm" : "text-xs",
                           dashCategory === cat
                             ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
                             : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
