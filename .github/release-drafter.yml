@@ -31,7 +31,6 @@ tag-template: 'v$RESOLVED_VERSION'
 categories:
   - title: '🚀 Features'
     exclusive: true
-    semver-increment: minor
     when:
       labels:
         - 'feature'
@@ -72,9 +71,9 @@ categories:
     when:
       label: 'skip-changelog'
 
-  # A feature moves the minor digit through the category above. These two say
-  # what the other labels do to the suggested number; patch is the default, so
-  # an unlabelled pull request never proposes a bigger jump than it earned.
+  # This project raises the patch digit for every release, features included,
+  # so the suggestion matches MENU_VERSION. Only a pull request labelled
+  # `major` proposes a bigger jump.
   - type: 'version-resolver'
     semver-increment: 'major'
     when:

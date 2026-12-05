@@ -37,17 +37,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ steps.version.outputs.tag }}"
-          # A draft from Release Drafter may carry the same tag: its list of merged pull requests goes into
-          # the notes below, the draft itself is replaced. A published release stops the run.
+          # Release Drafter keeps one draft with the merged pull requests. The API lists drafts, a lookup by tag
+          # does not see them. Its pull request list (between "## Changes" and "## Install") goes into the notes
+          # below, and the draft is removed, whatever version it guessed. A published release stops the run.
+          DRAFT_ID=$(gh api "repos/${{ github.repository }}/releases?per_page=100" --jq '[.[] | select(.draft)][0].id // empty')
+          if [ -n "$DRAFT_ID" ]; then
+            gh api "repos/${{ github.repository }}/releases/$DRAFT_ID" --jq .body \
+              | awk '/^## Changes/{on=1; next} /^## Install/{on=0} on' | sed 's/^## /### /' > drafter-changes.md
+            gh api -X DELETE "repos/${{ github.repository }}/releases/$DRAFT_ID"
+            echo "Took the pull request list from draft $DRAFT_ID and removed the draft."
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
-            if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = "true" ]; then
-              gh release view "$TAG" --json body -q .body | awk '/^## Changes/{on=1; next} /^## /{on=0} on' > drafter-changes.md
-              gh release delete "$TAG" --yes
-              echo "Replaced the draft for $TAG."
-            else
-              echo "Release $TAG already exists. Aborting."
-              exit 1
-            fi
+            echo "Release $TAG already exists. Aborting."
+            exit 1
           fi
           echo "Release $TAG does not exist. Proceeding."
 
