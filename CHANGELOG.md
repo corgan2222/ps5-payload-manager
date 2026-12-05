@@ -6,6 +6,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/updates.png" width="800" /></p>
 
+### 🛠️ Bug Fixes
+* **Starting a new version**: A Payload Manager started while another one still holds port 8084 waits up to 30 seconds for the port instead of giving up, so a new version can take over from the running one.
+
 ## v0.7.3 (Payload Manager NG)
 
 A bug-fix release: it brings in the two fixes from the original Payload Manager v0.6.6 by PLK. Recommended for everyone who uses nanoDNS or a custom secondary DNS server, and for anyone who saw repeated "Service Restored" notifications.
