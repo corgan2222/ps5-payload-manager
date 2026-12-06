@@ -222,6 +222,8 @@
   "category.Games": "Játékok",
   "category.Files & Saves": "Fájlok és mentések",
   "category.Monitoring & Debugging": "Monitorozás és hibakeresés",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "Payload ütközés",
   "storage_hub.conflict_message": "\"{{name}}\" már telepítve van innen: {{otherSource}} ({{version}}). Telepíted innen is: {{thisSource}}?",
   "storage_hub.conflict_replace": "Csere",

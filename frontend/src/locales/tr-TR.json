@@ -218,6 +218,8 @@
   "category.Games": "Oyunlar",
   "category.Files & Saves": "Dosyalar & Kayıtlar",
   "category.Monitoring & Debugging": "İzleme & Hata Ayıklama",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "Payload çakışması",
   "storage_hub.conflict_message": "“{{name}}” zaten {{otherSource}} ({{version}}) kaynağından yüklü. {{thisSource}} kaynağından da yüklensin mi?",
   "storage_hub.conflict_replace": "Değiştir",

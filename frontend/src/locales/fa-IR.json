@@ -218,6 +218,8 @@
   "category.Games": "بازی‌ها",
   "category.Files & Saves": "فایل‌ها و ذخیره‌ها",
   "category.Monitoring & Debugging": "نظارت و اشکال‌زدایی",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "تداخل پیلودها",
   "storage_hub.conflict_message": "«{{name}}» از {{otherSource}} ({{version}}) نصب شده است. از {{thisSource}} هم نصب شود؟",
   "storage_hub.conflict_replace": "جایگزینی",
