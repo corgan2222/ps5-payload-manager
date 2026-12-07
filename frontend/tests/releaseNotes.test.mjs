@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { releaseCandidates, fetchReleaseNotes, fetchRepoStats } from '../src/utils/releaseNotes.js';
+import { releaseCandidates, fetchReleaseNotes, fetchReleasesSince, fetchRepoStats } from '../src/utils/releaseNotes.js';
 
 test('release lookup follows the catalog artifact tag and repository, including encoded tags', () => {
   const candidates = releaseCandidates({ version: '1.7beta5-fix1', source: 'https://github.com/old/alias/releases',
@@ -51,4 +51,30 @@ test('repository stats come from the GitHub repo API and ignore non-GitHub sourc
   assert.deepEqual(stats, { stars: 5, forks: 2, issues: 1, pushedAt: '2026-01-02T00:00:00Z', license: null, archived: true });
   assert.equal(await fetchRepoStats('https://example.com/x', {}, async () => assert.fail()), null);
   assert.equal(await fetchRepoStats('https://github.com/o/r', {}, async () => ({ ok: false })), null);
+});
+
+test('releases since the installed version: newest first, up to the installed one, capped', async () => {
+  const list = [
+    { tag_name: 'v1.5', draft: true, body: 'draft' },
+    { tag_name: 'v1.4', published_at: '2026-12-04T00:00:00Z', body: 'four' },
+    { tag_name: 'v1.3', published_at: '2026-12-03T00:00:00Z', body: null },
+    { tag_name: 'v1.2', published_at: '2026-12-02T00:00:00Z', body: 'two' },
+    { tag_name: 'v1.1', published_at: '2026-12-01T00:00:00Z', body: 'one' },
+  ];
+  const requests = [];
+  const transport = async url => { requests.push(url); return { ok: true, json: async () => list }; };
+  const payload = { version: 'v1.4', source: 'https://github.com/owner/repo/releases' };
+  const since = await fetchReleasesSince(payload, '1.1', {}, transport);
+  assert.deepEqual(requests, ['https://api.github.com/repos/owner/repo/releases?per_page=30']);
+  assert.equal(since.repo, 'owner/repo');
+  assert.equal(since.fromTag, 'v1.1');
+  assert.deepEqual(since.releases.map(r => [r.tag, r.body]), [['v1.4', 'four'], ['v1.3', ''], ['v1.2', 'two']]);
+  assert.deepEqual((await fetchReleasesSince(payload, '1.1', {}, transport, 2)).releases.map(r => r.tag), ['v1.4', 'v1.3']);
+  // Installed version unknown or no longer listed: only the offered release.
+  const unknown = await fetchReleasesSince(payload, '0.9', {}, transport);
+  assert.deepEqual([unknown.fromTag, unknown.releases.map(r => r.tag)], [null, ['v1.4']]);
+  // Offered release not listed: nothing to show; not a GitHub payload: null; errors surface.
+  assert.deepEqual((await fetchReleasesSince({ ...payload, version: 'v2' }, '1.1', {}, transport)).releases, []);
+  assert.equal(await fetchReleasesSince({ version: '1' }, '0', {}, transport), null);
+  await assert.rejects(fetchReleasesSince(payload, '1.1', {}, async () => ({ ok: false })), /unavailable/);
 });

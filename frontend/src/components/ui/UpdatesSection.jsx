@@ -1,16 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, ArrowUpCircle, EyeOff, Loader2 } from 'lucide-react';
+import { ArrowRight, ArrowUpCircle, EyeOff, FileText, Loader2 } from 'lucide-react';
 import { cn, cleanDisplayName, middleClick } from '../../utils/helpers';
 import { getRepoUrl } from '../../utils/payloadStatus';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
 import Section from './Section';
+import WhatsNewDialog from './WhatsNewDialog';
 
 // Dashboard: the payloads with an update, each with its versions, a link to its repository and
-// buttons to update it or skip this version.
+// buttons to read what is new, update it or skip this version.
 export default function UpdatesSection({ updates, installingId, ignoredCount, onUpdate, onUpdateAll, onIgnore, onResetIgnored, onOpenRepo }) {
   const { t } = useTranslation();
+  const [notesFor, setNotesFor] = useState(null);
   if (!updates.length && !ignoredCount) return null;
   const busy = installingId !== null && installingId !== undefined;
   const button = "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-40";
@@ -45,6 +47,10 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
                   <div className="text-[11px] text-zinc-500 truncate mt-1">{src.name}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0 ml-auto">
+                  <button type="button" onClick={() => setNotesFor({ payload, src, from })}
+                    className={cn(button, "bg-ps-blue/10 text-ps-blue hover:bg-ps-blue/20")}>
+                    <FileText className="w-4 h-4" />{t("app.whats_new.button", "What's new")}
+                  </button>
                   {repo && (
                     <button type="button" onClick={() => onOpenRepo(repo)} {...middleClick(repo)} title={repo} aria-label={repo}
                       className={cn(button, "bg-white/5 text-zinc-300 hover:bg-white/10")}>
@@ -67,6 +73,8 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
           })}
         </div>
       )}
+      {notesFor && <WhatsNewDialog update={notesFor} busy={busy} onClose={() => setNotesFor(null)}
+        onUpdate={onUpdate} onIgnore={onIgnore} onOpenLink={onOpenRepo} />}
     </Section>
   );
 }
