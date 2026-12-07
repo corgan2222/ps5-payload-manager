@@ -14,12 +14,17 @@ A fork of <a href="https://github.com/itsPLK/ps5-payload-manager">PS5 Payload Ma
 ## What is new in NG
 
 ### Bigger payload list, built in
-The [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog ships as a second source next to the official one: about 240 payloads with categories, ports and GitHub stars. Get Payloads has a category filter, "Update all", sorting by stars and links to each repository and its releases.
+The [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog ships as a second source next to the official one: about 240 payloads with categories, ports and GitHub stars. Get Payloads has a category filter, "Update all", sorting by stars and links to each repository and its releases. Picking a category opens a second row with its groups, such as Controllers, Audio or Video players.
 
 <p align="center"><img src="./screenshots/get-payloads.png" width="800" /></p>
 
+### Apps from ZIP releases
+The "Apps" tab in Get Payloads lists about 200 homebrew apps from ZIP releases: recomp ports, emulators, media players, AI tools and more. Apps get their own tile on the PS5 home screen; payloads run in the background without one. Install downloads the ZIP to the PS5, checks it and unpacks it to `/data/homebrew`, where ShadowMountPlus puts it on the home screen. Installed apps can be updated and removed; apps installed another way show as "On the PS5".
+
+<p align="center"><img src="./screenshots/apps.png" width="800" /></p>
+
 ### GTA VI category (PPSA38500)
-Everything for GTA VI in one place. The category is named after the game's title ID, `PPSA38500`, and collects the payloads made for it: [LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen) and [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) (frame generation), [ps5-fpsunlocker-gta6](https://github.com/HSgod/ps5-fpsunlocker-gta6) (ViceTuner), [VI-Patch](https://github.com/ZiZc3/VI-Patch) and [vice-mod-menu-ps5](https://github.com/Kuroosh/vice-mod-menu-ps5). Pick the category on the dashboard or in Get Payloads to see only these.
+Everything for GTA VI in one place. The category, "GTA VI" in the filter, comes from the game's title ID `PPSA38500` and collects the payloads made for it: [LPZ-Framegen](https://github.com/Lilpez/LPZ-Framegen) and [ps5-mvfg](https://github.com/Swordpdf/ps5-mvfg) (frame generation), [ps5-fpsunlocker-gta6](https://github.com/HSgod/ps5-fpsunlocker-gta6) (ViceTuner), [VI-Patch](https://github.com/ZiZc3/VI-Patch) and [vice-mod-menu-ps5](https://github.com/Kuroosh/vice-mod-menu-ps5). Pick the category on the dashboard or in Get Payloads to see only these.
 
 <p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
 
@@ -30,7 +35,7 @@ Not sure what to install? Get Payloads suggests six curated sets:
 |---|---|
 | Basics | ShadowMountPlus, kstuff-ng, elfldr, nanoDNS, onionHEN, NoUpdate |
 | Files | ps5upload, PKG-Manager, ps5-web-file-manager |
-| GTA VI | VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg |
+| GTA VI | VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg, PS Export Bridge |
 | Backup & saves | garlic-savemgr, ps5-app-dumper, ps5-patchdl |
 | Comfort & maintenance | ps5-cooling-system-center-pro, PS5-Cleanup |
 | Developer | klogsrv, shsrv, gdbsrv, ps5debug-NG |
@@ -50,9 +55,11 @@ Payloads you once copied from USB or uploaded by hand never update. The dashboar
 <p align="center"><img src="./screenshots/cleanup.png" width="800" /></p>
 
 ### Updates at a glance
-Above "Installed", the dashboard lists every payload with an update: installed and new version, the source and a link to the repository. Update one, update all, or skip a version until the next one comes out.
+Above "Installed", the dashboard lists every payload with an update: installed and new version, the source and a link to the repository. Update one, update all, or skip a version until the next one comes out. "What's new" shows the GitHub release notes of every version since yours.
 
 <p align="center"><img src="./screenshots/updates.png" width="800" /></p>
+
+<p align="center"><img src="./screenshots/whats-new.png" width="800" /></p>
 
 ### Dashboard
 Every card shows whether the payload is running (green border and dot) and has its own row of actions: start or stop, open the payload's port, open its GitHub repository. Installed and USB payloads have their own sections; favorites carry a star. Filter by category or put running payloads first.
