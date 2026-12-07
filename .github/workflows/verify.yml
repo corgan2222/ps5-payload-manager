@@ -19,15 +19,22 @@ jobs:
         run: docker run --rm --network=none -v "$GITHUB_WORKSPACE:/src:ro" pldmgr-tests make test-host
 
   shared-state:
-    runs-on: macos-latest
+    # Linux instead of macOS: hosted macOS runners can wait 15 minutes for capacity and then cancel the job.
+    # ThreadSanitizer disables address randomization through personality(2), which Docker's default seccomp
+    # profile blocks, hence seccomp=unconfined for this container only.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Build host-test environment
+        run: docker build -f tests/Dockerfile -t pldmgr-tests .
       - name: Check concurrent config, sources, history, autoload and logs with ThreadSanitizer
         run: |
-          python3 tests/run_repository_icons_tests.py --thread-sanitize
-          python3 tests/run_config_tests.py --thread-sanitize
-          python3 tests/run_autoload_tests.py --thread-sanitize
-          python3 tests/run_log_stream_tests.py --thread-sanitize
+          docker run --rm --network=none --security-opt seccomp=unconfined -v "$GITHUB_WORKSPACE:/src" -w /src pldmgr-tests sh -c '
+            set -e
+            python3 tests/run_repository_icons_tests.py --thread-sanitize
+            python3 tests/run_config_tests.py --thread-sanitize
+            python3 tests/run_autoload_tests.py --thread-sanitize
+            python3 tests/run_log_stream_tests.py --thread-sanitize'
 
   frontend:
     runs-on: ubuntu-latest
