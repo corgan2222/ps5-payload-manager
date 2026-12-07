@@ -780,6 +780,11 @@ size_t sources_multi_repository_list_json(char *buf, size_t size, int force_refr
 /* One install or update at a time; the payload API reports "busy" instead of waiting. */
 static pthread_mutex_t install_mutex = PTHREAD_MUTEX_INITIALIZER;
 
+int sources_install_lock(int wait) {
+    return wait ? pthread_mutex_lock(&install_mutex) : pthread_mutex_trylock(&install_mutex);
+}
+void sources_install_unlock(void) { pthread_mutex_unlock(&install_mutex); }
+
 static int repo_install(const char *source_url, const char *id,
                         const char *mode, const char *replace_slot,
                         char *out_json, size_t out_size, int *failure) {

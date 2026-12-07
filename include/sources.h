@@ -47,6 +47,11 @@ int sources_repo_install_nowait(const char *source_url, const char *id,
                                 const char *mode, const char *replace_slot,
                                 char *out_json, size_t out_size, int *failure);
 
+/* The lock sources_repo_install holds, for other installers (packages) that
+ * must not overlap with it. wait=0 returns nonzero instead of blocking. */
+int sources_install_lock(int wait);
+void sources_install_unlock(void);
+
 /* The configured source an installed copy came from. The old official catalog
  * URL maps to the official source. Returns 0 and copies its current URL and
  * name, -1 when no configured source matches, -2 when sources can't be read. */

@@ -37,6 +37,11 @@ int repository_self_update_version_fd(int fd, char *version, size_t size);
 int repository_check_self_update(char *out_path, size_t size, char *version, size_t version_size);
 int repository_install_self_update(const RepoPayload *entry, const char *source_url, const char *part_path);
 int download_to_file_limited(const char *url, const char *out_path, size_t limit);
+/* Called after each received chunk with the bytes written so far. */
+typedef void (*DownloadProgress)(size_t bytes, void *context);
+/* For large files: no overall timeout, fails when the transfer stalls for a minute. */
+int download_to_file_progress(const char *url, const char *out_path, size_t limit,
+                              DownloadProgress progress, void *context);
 
 /* Download a URL to a local file. Returns 0 on success, -1 on failure. */
 int download_to_file(const char *url, const char *out_path);
