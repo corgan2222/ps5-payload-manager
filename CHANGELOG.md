@@ -1,24 +1,14 @@
 ## v0.7.5 (Payload Manager NG)
 
-Homebrew apps now install straight from Payload Manager: about 200 apps from ZIP releases, from recomp ports and emulators to media players and AI tools. Every update also shows what changed, and the category filter got a second row.
-
-**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update; the new version starts with the next launch. New to NG? Send `pldmgr-ng_v0.7.5.elf` to your ELF loader once. What NG adds over the original: [v0.7.1](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.1) (catalog, dashboard, processes, GitHub sources, USB, autoload groups) and [v0.7.2](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.2) (starter packs, firmware check, clean-up).
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.5.elf` to your ELF loader once.
 
 ### 🚀 Features & UX Improvements
-* **Apps**: Get Payloads has a second tab, "Apps", with homebrew apps from ZIP releases in the [PS5-Repository-List](https://corgan2222.github.io/PS5-Repository-List/) catalog. Apps get their own tile on the home screen; payloads run in the background without one.
-  * **Install**: Payload Manager downloads the ZIP to the PS5, checks it (one app folder, nothing that points outside it, enough free space) and unpacks it to `/data/homebrew`, where ShadowMountPlus puts it on the home screen. The window shows each step and the download speed.
-  * **Update and remove**: An app installed here shows "Installed" with a Remove button, or "Update" when the catalog has a newer version. An update unpacks next to the old copy and swaps only when it is complete; the app's own data (models, saves, settings) stays where it is.
-  * **Already on the PS5**: Apps you installed another way show "On the PS5", also those ShadowMountPlus mounts from an image.
-  * **Finding apps**: Groups such as Recomp ports, Emulators, Video players or AI; search, sort and refresh like in the payload list; a GitHub link next to every name.
-  * **ShadowMountPlus**: A warning appears when it is not running, with a button to start it.
-  * **Payloads in ZIPs**: ZIP releases that hold payloads of their own show up in the Payloads tab with a "ZIP" badge and install like any other payload.
-* **What's new**: Every card in "Updates available" has a "What's new" button. It opens the GitHub release notes of the new version; when you skipped several versions, each one gets its own section, newest first and open. Without notes from the developer the window links to the code changes on GitHub. Skip and Update work from the window too. The notes come straight from GitHub, which allows 60 requests per hour without sign-in.
-* **Groups**: Picking a category in Get Payloads opens a second row with its groups, such as Controllers, Audio or Video players, largest first. Each card shows its group, and a click on it filters by that group. The category chips show how many payloads they hold.
-* **GTA VI**: The category "PPSA38500" now reads "GTA VI" on the dashboard, in Get Payloads and in the payload details, and the GTA VI starter pack also installs [PS Export Bridge](https://github.com/corgan2222/ps-export-bridge), which reports the running game, play time and trophies of the PS5 to Home Assistant.
+* **Apps**: A new tab in Get Payloads with about 200 homebrew apps from ZIP releases: recomp ports, emulators, media players, AI tools. Install checks the ZIP and unpacks it to `/data/homebrew`, where ShadowMountPlus puts it on the home screen. Installed apps can be updated and removed.
+* **What's new**: Every update card opens the GitHub release notes of all versions since yours.
+* **Groups**: A category in Get Payloads opens a second row with its groups, such as Controllers or Audio.
+* **GTA VI**: "PPSA38500" now reads "GTA VI", and the GTA VI starter pack includes [PS Export Bridge](https://github.com/corgan2222/ps-export-bridge).
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/apps.png" width="800" /></p>
-
-<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/apps-ai.png" width="800" /></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/whats-new.png" width="800" /></p>
 
