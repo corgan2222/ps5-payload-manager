@@ -122,6 +122,7 @@ Payload Manager NG supports multiple languages. For the list of supported langua
 ## Credits
 - [PLK](https://github.com/itsPLK) - for [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager), which Payload Manager NG is based on.
 - [John Törnblom](https://github.com/john-tornblom) - for the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) and homebrew samples used as reference.
+- [Rich Geldreich](https://github.com/richgel999) - for [miniz](https://github.com/richgel999/miniz); its inflate code (`third_party/miniz`, MIT license) unpacks package ZIPs.
 - [All contributors](https://github.com/itsPLK/ps5-payload-manager/graphs/contributors) - for their contributions to the project.
 - Everyone else contributing to the PS5 homebrew scene.
 

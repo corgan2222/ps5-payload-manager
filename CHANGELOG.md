@@ -4,6 +4,7 @@
 
 ### 🚀 Features & UX Improvements
 * **What's new**: Every card in "Updates available" has a "What's new" button. It opens the GitHub release notes of the new version; when you skipped several versions, each one gets its own section, newest first and open. Without notes from the developer the window links to the code changes on GitHub. Skip and Update work from the window too. The notes come straight from GitHub, which allows 60 requests per hour without sign-in.
+* **Package installs (backend)**: Payload Manager can install ZIP packages from GitHub releases: homebrew apps land in `/data/homebrew/<TITLE_ID>` (checked, unpacked next to the old copy and swapped in only when complete), payload packages install the chosen ELF like a catalog payload; new routes `/package_install`, `/package_status`, `/package_installed` and `/package_remove`.
 * **PS Export Bridge in the GTA VI starter pack**: The GTA VI pack also installs [PS Export Bridge](https://github.com/corgan2222/ps-export-bridge), which reports the running game, play time and trophies of the PS5 to Home Assistant. Like every pack it lands in the autoload group "GTA VI".
 
 ## v0.7.4 (Payload Manager NG)
