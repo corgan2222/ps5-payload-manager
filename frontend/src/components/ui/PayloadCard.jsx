@@ -7,7 +7,7 @@ import { fwRange, fwSupported } from '../../utils/firmware';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
 
-const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp }) => {
+const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp, groupLabel, onGroupClick }) => {
   const { t } = useTranslation();
 
   const isUpdate = statusInfo ? statusInfo.isUpdate : Boolean(isUpdateProp);
@@ -129,6 +129,25 @@ const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo,
                 : t("payload_card.fw_range", "Supported firmware")}
             >
               FW {range}
+            </span>
+          )}
+
+          {payload.package && (
+            <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/10 text-zinc-300 tracking-wider" title={payload.package.url}>
+              ZIP
+            </span>
+          )}
+
+          {groupLabel && onGroupClick && (
+            // A span, not <button>: buttons cannot be nested in the card's <button>.
+            <span
+              role="button"
+              tabIndex={0}
+              onClick={(e) => { e.stopPropagation(); onGroupClick(); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onGroupClick(); } }}
+              className="text-[10px] sm:text-[11px] font-bold px-2 rounded-full border border-ps-blue/35 text-ps-blue hover:bg-ps-blue/10 cursor-pointer"
+            >
+              {groupLabel}
             </span>
           )}
 

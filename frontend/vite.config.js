@@ -55,7 +55,16 @@ export default defineConfig({
       '/sources_remove': { target: 'http://127.0.0.1:8081', changeOrigin: false },
       '/repository_payloads': { target: 'http://127.0.0.1:8081', changeOrigin: false },
       '/repository_refresh': { target: 'http://127.0.0.1:8081', changeOrigin: false },
-      '/repository_install': { target: 'http://127.0.0.1:8081', changeOrigin: false }
+      '/repository_install': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/repository_icons': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/repository_cache_clear': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/package_install': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/package_status': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/package_installed': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/package_remove': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      // Development fixture of the package catalog and its icons (mock-server.js).
+      '/package_all.json': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/package_icons.json': { target: 'http://127.0.0.1:8081', changeOrigin: false }
     }
   }
 })

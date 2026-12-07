@@ -31,7 +31,7 @@ app.use((req, res, next) => {
   next();
 });
 
-const PORT = 8081;
+const PORT = Number(process.env.MOCK_PORT) || 8081;
 
 let logs = [
   "[PLDMGR] Mock Server initialized",
@@ -59,6 +59,56 @@ try {
     }
   ];
 }
+
+// Groups (second filter row) for the "Servers" category of the fixture.
+const MOCK_GROUPS = { ftpsrv: 'FTP', 'ftpsrv-drakmor': 'FTP', zftpd: 'FTP', nanoDNS: 'DNS' };
+remoteRepository = remoteRepository.map(p => (MOCK_GROUPS[p.name] ? { ...p, group: MOCK_GROUPS[p.name] } : p));
+
+// --- Homebrew packages (ZIP releases) ---
+const MB = 1024 * 1024;
+const mockIcon = (letter, color) => 'data:image/svg+xml;base64,' + Buffer.from(
+  `<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><rect width='128' height='128' rx='24' fill='${color}'/>` +
+  `<text x='64' y='84' font-family='Arial,sans-serif' font-size='56' font-weight='bold' fill='#fff' text-anchor='middle'>${letter}</text></svg>`
+).toString('base64');
+const packageCatalog = {
+  name: 'Mock packages',
+  icons_url: 'package_icons.json',
+  packages: [
+    { id: 'retro-arcade', kind: 'app', name: 'Retro Arcade', title_id: 'PPSA90001', elfs: [], url: 'https://example.com/retro-arcade.zip',
+      size: 36.5 * MB, installed_size: 131 * MB, sha256: null, version: 'v0.11.0', last_update: '2026-12-01',
+      description: 'Arcade emulator front end with a home screen tile.', author: 'mock-dev', stars: 512,
+      category: 'Games', group: 'Emulators', source: 'https://github.com/mock-dev/retro-arcade', icon_key: 'retro' },
+    { id: 'media-box', kind: 'app', name: 'Media Box', title_id: 'PPSA90002', elfs: [], url: 'https://example.com/media-box.zip',
+      size: 18 * MB, installed_size: 52 * MB, sha256: null, version: 'v1.13.0', last_update: '2026-11-20',
+      description: 'Plays videos from USB drives and network shares.', author: 'mock-media', stars: 87,
+      category: 'Media', group: 'Media', source: 'https://github.com/mock-media/media-box', icon_key: 'media' },
+    { id: 'pocket-console', kind: 'app', name: 'Pocket Console', title_id: 'PPSA90003', elfs: [], url: 'https://example.com/pocket.zip',
+      size: 9 * MB, installed_size: 24 * MB, sha256: null, version: 'v2.0.1', last_update: '2026-10-02',
+      description: 'A handheld emulator port.', author: 'mock-dev', stars: 41,
+      category: 'Games', group: 'Emulators', source: 'https://github.com/mock-dev/pocket-console', icon_key: 'pocket' },
+    { id: 'notes-app', kind: 'app', name: 'Notes', title_id: 'PPSA90004', elfs: [], url: 'https://example.com/notes.zip',
+      size: 4 * MB, installed_size: 11 * MB, sha256: null, version: 'v0.3.0', last_update: '2026-09-12',
+      description: 'Writes notes to the internal drive.', author: 'mock-tools', stars: -1,
+      category: 'Tools', source: 'https://github.com/mock-tools/notes', icon_key: 'notes' },
+    { id: 'codex-ps5', kind: 'app', name: 'Codex-PS5', title_id: 'PPSA90005', elfs: [], url: 'https://example.com/codex.zip',
+      size: 60 * MB, installed_size: 210 * MB, sha256: null, version: 'v0.0.5', last_update: '2026-12-03',
+      description: 'Assistant app; needs a second file outside its folder.', author: 'Portablelle', stars: 1,
+      category: 'AI', group: 'AI', source: 'https://github.com/portablelle/codex-ps5', icon_key: 'codex' },
+    { id: 'pad-tools', kind: 'payloads', name: 'Pad Tools', title_id: '', elfs: ['padtool.elf', 'padtool-stop.elf'],
+      url: 'https://example.com/pad-tools.zip', size: 2 * MB, installed_size: 3 * MB, sha256: null, version: 'v0.2.0',
+      last_update: '2026-11-28', description: 'Extra controllers as DualSense pads.', author: 'mock-pads', stars: 23,
+      category: 'Servers', group: 'Controllers', source: 'https://github.com/mock-pads/pad-tools', icon_key: 'pad' },
+  ],
+};
+const packageIcons = {
+  retro: mockIcon('R', '#7c4dff'), media: mockIcon('M', '#0891b2'), pocket: mockIcon('P', '#16a34a'),
+  notes: mockIcon('N', '#d97706'), codex: mockIcon('C', '#db2777'), pad: mockIcon('T', '#2a7de1'),
+};
+// One app with an older version (update), one folder not installed through the manager.
+let packageApps = [{ title_id: 'PPSA90002', id: 'media-box', version: 'v1.12.0' }];
+let packageHomebrew = ['PPSA90002', 'PPSA90003'];
+let packageJob = { state: 'idle', id: '', bytes: 0, total: 0, message: '' };
+let packageTimer = null;
 
 const communityRepository = [
   {
@@ -273,6 +323,45 @@ app.post('/repository_install', (req, res) => {
   res.json({ ok: true, message: `Installed ${filename}` });
 });
 
+app.get('/package_all.json', (req, res) => res.json(packageCatalog));
+app.get('/package_icons.json', (req, res) => res.json({ icons: packageIcons }));
+
+// Background install: space, download in eight steps, verify, check, unpack, done (one step per 500 ms).
+app.post('/package_install', (req, res) => {
+  const pkg = req.body || {};
+  if (!pkg.id || !pkg.url) return res.status(400).json({ ok: false, message: 'Missing id or url' });
+  if (!['idle', 'done', 'error'].includes(packageJob.state)) return res.json({ ok: false, message: 'Another install is running' });
+  const total = Number(pkg.size) || 10 * MB;
+  packageJob = { state: 'space', id: pkg.id, bytes: 0, total, message: '' };
+  logs.push(`[PLDMGR] Package install: ${pkg.name} ${pkg.version}${pkg.elf ? ` (${pkg.elf})` : ''}`);
+  clearInterval(packageTimer);
+  const sequence = ['space', ...Array(8).fill('download'), 'verify', 'check', 'unpack', 'unpack', 'done'];
+  let step = 0;
+  packageTimer = setInterval(() => {
+    step++;
+    packageJob.state = sequence[step];
+    if (packageJob.state === 'download') packageJob.bytes = Math.min(total, packageJob.bytes + total / 8);
+    if (packageJob.state !== 'done') return;
+    clearInterval(packageTimer);
+    if (pkg.kind === 'app' && pkg.title_id) {
+      packageApps = [...packageApps.filter(a => a.title_id !== pkg.title_id), { title_id: pkg.title_id, id: pkg.id, version: pkg.version }];
+      if (!packageHomebrew.includes(pkg.title_id)) packageHomebrew.push(pkg.title_id);
+    }
+    logs.push(`[PLDMGR] Package installed: ${pkg.name}`);
+  }, 500);
+  res.json({ ok: true });
+});
+app.get('/package_status', (req, res) => res.json(packageJob));
+app.get('/package_installed', (req, res) => res.json({ apps: packageApps, homebrew: packageHomebrew, free_bytes: 612 * 1024 * MB }));
+app.post('/package_remove', (req, res) => {
+  const titleId = req.body?.title_id;
+  if (!packageHomebrew.includes(titleId)) return res.json({ ok: false, message: 'Not installed' });
+  packageApps = packageApps.filter(a => a.title_id !== titleId);
+  packageHomebrew = packageHomebrew.filter(id => id !== titleId);
+  logs.push(`[PLDMGR] Package removed: ${titleId}`);
+  res.json({ ok: true });
+});
+
 app.post('/set_config', (req, res) => {
   console.log('Received Config:', req.body);
   logs.push(`[PLDMGR] Config updated: ${JSON.stringify(req.body)}`);
@@ -323,6 +412,7 @@ app.get('/processes_list', (req, res) => res.json({ processes: [
   { pid: 41, name: 'pldmgr.elf', memory: 12.4, is_daemon: true, title_id: '', title_name: '' },
   { pid: 52, name: 'ftpsrv.elf', memory: 3.1, is_daemon: true, title_id: '', title_name: '', ppid: 99, threads: 1, uptime: 7380, cpu_ms: 840, state: 'sleep', wchan: 'accept', port: 2121, listening: req.query.details === '1' ? true : null },
   { pid: 99, name: 'elfldr.elf', memory: 7.0, is_daemon: true, title_id: '', title_name: '', ppid: 71, threads: 2, uptime: 7400, cpu_ms: 12100, state: 'sleep', wchan: 'accept', port: 9021, listening: null },
+  { pid: 58, name: 'shadowmountplus.elf', memory: 6.2, is_daemon: true, title_id: '', title_name: '' },
   { pid: 60, name: 'SceShellUI', memory: 410.2, is_daemon: false, title_id: 'NPXS40087', title_name: '' },
   { pid: 77, name: 'eboot.bin', memory: 5120.0, is_daemon: false, title_id: 'PPSA01234', title_name: 'Astro Demo Game' },
 ] }));

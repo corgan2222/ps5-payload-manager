@@ -1345,6 +1345,10 @@ function App() {
               externalLinkUrl={externalLinkUrl}
               setExternalLinkUrl={setExternalLinkUrl}
               installingPayloadId={installingPayloadId}
+              onLaunch={loadPayload}
+              onToast={addToast}
+              onConfirm={showConfirm}
+              onRefreshPayloads={refreshPayloads}
             />
           )}
 
