@@ -2,10 +2,11 @@ import { validatedIcons } from './repositoryIcons.js';
 import { slug } from './versions.js';
 
 // Homebrew packages (ZIP releases) from the PS5-Repository-List catalog.
-// The development server serves a fixture under the same name (see mock-server.js).
-export const PACKAGE_CATALOG_URL = import.meta.env?.DEV
+// The development server serves a fixture under the same name (see mock-server.js);
+// VITE_PACKAGE_CATALOG_URL at build time points a test build at a catalog that is not published yet.
+export const PACKAGE_CATALOG_URL = import.meta.env?.VITE_PACKAGE_CATALOG_URL || (import.meta.env?.DEV
   ? '/package_all.json'
-  : 'https://corgan2222.github.io/PS5-Repository-List/json/package_all.json';
+  : 'https://corgan2222.github.io/PS5-Repository-List/json/package_all.json');
 
 // Catalog categories that are game title IDs get the game's name on screen;
 // filtering keeps the real value.
