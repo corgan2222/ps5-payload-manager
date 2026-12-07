@@ -1,5 +1,7 @@
 ## v0.7.4 (Payload Manager NG)
 
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update; the new version starts with the next launch. New to NG? Send `pldmgr-ng_v0.7.4.elf` to your ELF loader once. What NG adds over the original: [v0.7.1](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.1) (catalog, dashboard, processes, GitHub sources, USB, autoload groups) and [v0.7.2](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.2) (starter packs, firmware check, clean-up).
+
 ### 🚀 Features & UX Improvements
 * **Updates on the dashboard**: A new section above "Installed" lists every payload with an update: its installed and new version, the source, a link to its repository, and buttons to update it on its own or to skip this version. "Update all" updates the listed ones one after another. A skipped version stays hidden until a newer one comes out; "Show skipped" brings them back. Skipped versions are kept per browser. "Update all" in Get Payloads leaves skipped versions out too.
 * **Two new categories**: **AI** and **Dev & Debug** join the categories for payloads and for GitHub sources added by hand; a README about language models or debuggers is suggested for them.
