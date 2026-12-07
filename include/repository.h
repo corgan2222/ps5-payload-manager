@@ -17,6 +17,7 @@ typedef struct RepoPayload {
     char checksum[65];
     char source_name[256];
     char category[128];
+    char group[128]; /* optional "group" (e.g. "Emulators"), "" when the catalog has none */
     char icon_key[128];
     char release_notes[2048];
     char author[128];

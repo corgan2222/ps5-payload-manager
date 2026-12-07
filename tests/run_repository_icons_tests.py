@@ -130,4 +130,10 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-icons-') as temporary:
     (storage/'sources.json').unlink()
     manifest();images.write_text(json.dumps({'icons':{'shared':image,'absent':image}}));assert revision()
     run('concurrent')
+    # "group" passes through like "category", and only when the catalog has one.
+    items = [dict(items[0], group='GTA VI "Pack" \\ ü'), dict(items[1], group=''), {k: v for k, v in items[0].items()} | {'id': 'three'}]
+    manifest(); listed = run('list', 'force')['sources'][0]['payloads']
+    assert listed[0]['group'] == 'GTA VI "Pack" \\ ü' and 'group' not in listed[1] and 'group' not in listed[2], listed
+    items[0]['group'] = 'g' * 128; manifest()
+    assert 'group' not in run('list', 'force')['sources'][0]['payloads'][0]  # too long for the 128-byte field: dropped, never cut
     print('Icon cache: persistence, weekly refresh, unknown keys, retry backoff, failed/malformed refresh retention, URL resolution, scoped clearing and concurrent list/read/clear passed.')

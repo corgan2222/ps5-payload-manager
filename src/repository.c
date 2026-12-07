@@ -281,6 +281,8 @@ int parse_repository_payloads(const char *json, RepoPayload **out_items, size_t 
             strlen(item->category) == 0) {
             strncpy(item->category, "Uncategorized", sizeof(item->category) - 1);
         }
+        /* Optional; anything but a string that fits stays "" (never cut). */
+        json_extract_string(p, end + 1, "group", item->group, sizeof(item->group));
 
         RepoPayload *tmp = (RepoPayload *)collection_reserve(items, &capacity, count + 1, sizeof(RepoPayload));
         if (!tmp) {
