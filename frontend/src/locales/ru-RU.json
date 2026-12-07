@@ -399,6 +399,7 @@
   "packages.remove_title": "Удалить приложение",
   "packages.remove_message": "Удалить {{name}} вместе с папкой {{path}} с PS5?",
   "storage_hub.tab_apps": "Приложения",
+  "storage_hub.tab_payloads": "Пейлоады",
   "storage_hub.group_all": "Все в {{category}}",
   "packages.installing": "Установка...",
   "packages.setup_guide": "Инструкция по настройке",

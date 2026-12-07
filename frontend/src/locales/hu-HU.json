@@ -395,6 +395,7 @@
   "packages.remove_title": "Alkalmazás eltávolítása",
   "packages.remove_message": "Eltávolítod a(z) {{name}} alkalmazást és a(z) {{path}} mappát a PS5-ről?",
   "storage_hub.tab_apps": "Alkalmazások",
+  "storage_hub.tab_payloads": "Payloadok",
   "storage_hub.group_all": "Minden: {{category}}",
   "packages.installing": "Telepítés...",
   "packages.setup_guide": "Beállítási útmutató",

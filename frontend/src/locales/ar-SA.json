@@ -403,6 +403,7 @@
   "packages.remove_title": "إزالة التطبيق",
   "packages.remove_message": "هل تريد إزالة {{name}} ومجلده {{path}} من PS5؟",
   "storage_hub.tab_apps": "التطبيقات",
+  "storage_hub.tab_payloads": "الحمولات",
   "storage_hub.group_all": "كل {{category}}",
   "packages.installing": "جارٍ التثبيت...",
   "packages.setup_guide": "دليل الإعداد",

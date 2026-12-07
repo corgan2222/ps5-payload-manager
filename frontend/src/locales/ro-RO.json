@@ -397,6 +397,7 @@
   "packages.remove_title": "Elimină aplicația",
   "packages.remove_message": "Elimini {{name}} și dosarul {{path}} de pe PS5?",
   "storage_hub.tab_apps": "Aplicații",
+  "storage_hub.tab_payloads": "Payload-uri",
   "storage_hub.group_all": "Tot din {{category}}",
   "packages.installing": "Se instalează...",
   "packages.setup_guide": "Ghid de configurare",

@@ -393,6 +393,7 @@
   "packages.remove_title": "移除应用",
   "packages.remove_message": "要从 PS5 移除 {{name}} 及其文件夹 {{path}} 吗？",
   "storage_hub.tab_apps": "应用",
+  "storage_hub.tab_payloads": "载荷",
   "storage_hub.group_all": "全部{{category}}",
   "packages.installing": "正在安装...",
   "packages.setup_guide": "设置指南",

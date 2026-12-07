@@ -397,6 +397,7 @@
   "packages.remove_title": "Supprimer l'app",
   "packages.remove_message": "Supprimer {{name}} et son dossier {{path}} de la PS5 ?",
   "storage_hub.tab_apps": "Apps",
+  "storage_hub.tab_payloads": "Payloads",
   "storage_hub.group_all": "Tout {{category}}",
   "packages.installing": "Installation...",
   "packages.setup_guide": "Guide d'installation",

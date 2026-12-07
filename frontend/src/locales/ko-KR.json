@@ -393,6 +393,7 @@
   "packages.remove_title": "앱 제거",
   "packages.remove_message": "PS5에서 {{name}}와(과) 폴더 {{path}}를 제거할까요?",
   "storage_hub.tab_apps": "앱",
+  "storage_hub.tab_payloads": "페이로드",
   "storage_hub.group_all": "{{category}} 전체",
   "packages.installing": "설치 중...",
   "packages.setup_guide": "설정 가이드",

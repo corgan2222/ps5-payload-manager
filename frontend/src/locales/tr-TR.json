@@ -395,6 +395,7 @@
   "packages.remove_title": "Uygulamayı kaldır",
   "packages.remove_message": "{{name}} ve {{path}} klasörü PS5'ten kaldırılsın mı?",
   "storage_hub.tab_apps": "Uygulamalar",
+  "storage_hub.tab_payloads": "Payload'lar",
   "storage_hub.group_all": "Tüm {{category}}",
   "packages.installing": "Yükleniyor...",
   "packages.setup_guide": "Kurulum kılavuzu",

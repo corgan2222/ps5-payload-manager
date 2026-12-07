@@ -393,6 +393,7 @@
   "packages.remove_title": "アプリを削除",
   "packages.remove_message": "{{name}} とフォルダー {{path}} を PS5 から削除しますか?",
   "storage_hub.tab_apps": "アプリ",
+  "storage_hub.tab_payloads": "ペイロード",
   "storage_hub.group_all": "{{category}} のすべて",
   "packages.installing": "インストール中...",
   "packages.setup_guide": "セットアップガイド",

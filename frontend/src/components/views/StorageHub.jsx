@@ -652,7 +652,7 @@ const StorageHub = ({
 
       {/* Payloads | Apps */}
       <div className="inline-flex p-1 -mt-6 rounded-2xl bg-white/[0.03] border border-white/10" role="tablist">
-        {[['payloads', t("storage_hub.title_2", "Payloads"), allPayloads.length], ['apps', t("storage_hub.tab_apps", "Apps"), apps.length]].map(([key, label, count]) => (
+        {[['payloads', t("storage_hub.tab_payloads", "Payloads"), allPayloads.length], ['apps', t("storage_hub.tab_apps", "Apps"), apps.length]].map(([key, label, count]) => (
           <button
             key={key}
             type="button"

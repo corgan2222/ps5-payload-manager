@@ -393,6 +393,7 @@
   "packages.remove_title": "ลบแอป",
   "packages.remove_message": "ลบ {{name}} และโฟลเดอร์ {{path}} ออกจาก PS5 หรือไม่?",
   "storage_hub.tab_apps": "แอป",
+  "storage_hub.tab_payloads": "เพย์โหลด",
   "storage_hub.group_all": "ทั้งหมดใน {{category}}",
   "packages.installing": "กำลังติดตั้ง...",
   "packages.setup_guide": "คู่มือการตั้งค่า",

@@ -399,6 +399,7 @@
   "packages.remove_title": "Видалити застосунок",
   "packages.remove_message": "Видалити {{name}} разом із текою {{path}} з PS5?",
   "storage_hub.tab_apps": "Застосунки",
+  "storage_hub.tab_payloads": "Пейлоади",
   "storage_hub.group_all": "Усе в {{category}}",
   "packages.installing": "Встановлення...",
   "packages.setup_guide": "Інструкція з налаштування",

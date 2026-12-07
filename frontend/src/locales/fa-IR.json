@@ -395,6 +395,7 @@
   "packages.remove_title": "حذف برنامه",
   "packages.remove_message": "{{name}} و پوشه {{path}} از PS5 حذف شوند؟",
   "storage_hub.tab_apps": "برنامه‌ها",
+  "storage_hub.tab_payloads": "پیلودها",
   "storage_hub.group_all": "همه {{category}}",
   "packages.installing": "در حال نصب...",
   "packages.setup_guide": "راهنمای راه‌اندازی",

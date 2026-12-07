@@ -395,6 +395,7 @@
   "packages.remove_title": "App verwijderen",
   "packages.remove_message": "{{name}} en de map {{path}} van de PS5 verwijderen?",
   "storage_hub.tab_apps": "Apps",
+  "storage_hub.tab_payloads": "Payloads",
   "storage_hub.group_all": "Alles in {{category}}",
   "packages.installing": "Bezig met installeren...",
   "packages.setup_guide": "Installatiehandleiding",
