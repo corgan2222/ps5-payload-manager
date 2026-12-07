@@ -105,9 +105,14 @@ It is highly recommended to use **Payload Manager NG** together with an **Autolo
 
 [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) | [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) | [Lua](https://github.com/itsPLK/ps5-lua-autoloader)
 
-The Autoloaders ship the original `pldmgr.elf`. To use Payload Manager NG instead:
-1. Download `pldmgr-ng_v<version>.elf` from the [Releases](https://github.com/corgan2222/ps5-payload-manager/releases) page, rename it to `pldmgr.elf` and put it into your `autoload` directory (replacing the original).
-2. Add `pldmgr.elf` as the only entry in your `autoload.txt` config file.
+The Autoloaders start the original Payload Manager. Switching to Payload Manager NG takes one file, and it works the same whether the original comes from Y2JB, BD-JB, Lua or a WebKit host:
+1. Download `pldmgr-ng_v<version>.elf` from the [Releases](https://github.com/corgan2222/ps5-payload-manager/releases) page.
+2. Copy it over FTP to `/data/pldmgr/payloads/pldmgr/` on the PS5 (create the `pldmgr` folder if it is missing) and name it `pldmgr_v<version>.elf`, e.g. `pldmgr_v0.7.5.elf`.
+3. Restart the PS5 and run your jailbreak as usual.
+
+The original Payload Manager (v0.6.0 or newer) checks that folder at every start and hands over to the newest version it finds. From then on, Payload Manager NG updates itself.
+
+Alternatively, if your Autoloader reads a `ps5_autoloader` folder (USB root or `/data/ps5_autoloader`), put the NG file there as `pldmgr.elf` and make `pldmgr.elf` the only entry in `autoload.txt`.
 
 ### Standalone / Manual Loading
 You can also manually load the manager like any other `.elf` file. Grab the latest version from the [Releases](https://github.com/corgan2222/ps5-payload-manager/releases) page.
