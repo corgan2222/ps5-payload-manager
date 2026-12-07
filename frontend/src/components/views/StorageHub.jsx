@@ -3,7 +3,7 @@ import { CloudDownload, CheckCircle2, ArrowUpCircle, Plus, Upload, Package, Data
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
 import { cn, isPS5, isIOS, parsePayloadName, getBaseName } from '../../utils/helpers'
-import { getPayloadStatus, resolveSourceDisplayName, isRepositoryPayloadVisible, pinUpdatesFirst } from '../../utils/payloadStatus'
+import { getPayloadStatus, resolveSourceDisplayName, isRepositoryPayloadVisible, pinUpdatesFirst, normalizeUrl, SELF_UPDATE_REPOSITORY_URL } from '../../utils/payloadStatus'
 import { slug, compareVersions } from '../../utils/versions'
 import { formatSyncTime } from '../../utils/syncTime'
 import PayloadName from '../ui/PayloadName'
@@ -18,6 +18,13 @@ import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
 import ExternalLinkModal from '../ui/ExternalLinkModal'
 import Section from '../ui/Section'
+import GroupChips from '../ui/GroupChips'
+import PackageInstallDialog from '../ui/PackageInstallDialog'
+import PackagesView from './PackagesView'
+import usePackageInstall from '../../hooks/usePackageInstall'
+import { packageCatalog, packagePayloads, categoryLabel, categoryCounts, groupCounts, groupOf, groupName } from '../../utils/packages'
+import { installedPackages, removePackage } from '../../utils/packageApi'
+import { apiFetch } from '../../utils/mutationRequest'
 
 const StorageHub = ({
   items = [],
@@ -41,6 +48,10 @@ const StorageHub = ({
   externalLinkUrl,
   setExternalLinkUrl,
   installingPayloadId = null,
+  onLaunch,
+  onToast,
+  onConfirm,
+  onRefreshPayloads,
 }) => {
   const { t, i18n } = useTranslation()
   const multiSources = config?.MULTI_SOURCES_ENABLED === true
@@ -51,6 +62,11 @@ const StorageHub = ({
   const [collapsedSources, setCollapsedSources] = useState([]) // closed by hand while a search/filter opens all
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
+  const [groupFilter, setGroupFilter] = useState('')
+  const [tab, setTab] = useState('payloads')
+  const [packages, setPackages] = useState({ list: [], loading: true, error: false })
+  const [installedApps, setInstalledApps] = useState(null)
+  const [processes, setProcesses] = useState(null) // null until the first answer
   const [updatingAll, setUpdatingAll] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
@@ -101,10 +117,76 @@ const StorageHub = ({
     }
   }, [scrollTarget, onClearScrollTarget])
 
+  /* ---- Homebrew packages (ZIP releases) ---- */
+  const loadPackages = useCallback((force = false) => {
+    setPackages((previous) => ({ ...previous, loading: true, error: false }))
+    packageCatalog(force)
+      .then((list) => setPackages({ list, loading: false, error: false }))
+      .catch(() => setPackages((previous) => ({ ...previous, loading: false, error: true })))
+  }, [])
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { loadPackages() }, [loadPackages])
+
+  const refreshInstalledApps = useCallback(async () => {
+    const data = await installedPackages()
+    if (data) setInstalledApps(data)
+  }, [])
+  // The Apps tab shows what is installed and whether ShadowMountPlus runs.
+  useEffect(() => {
+    if (tab !== 'apps') return undefined
+    const refreshProcesses = async () => {
+      try {
+        const response = await apiFetch('/processes_list')
+        const data = response.ok ? await response.json() : null
+        if (Array.isArray(data?.processes)) setProcesses(data.processes)
+      } catch { /* keep the last list */ }
+    }
+    const first = setTimeout(() => { refreshInstalledApps(); refreshProcesses() }, 0)
+    const interval = setInterval(refreshProcesses, 10000)
+    return () => { clearTimeout(first); clearInterval(interval) }
+  }, [tab, refreshInstalledApps])
+
+  const smpRunning = processes ? processes.some((p) => /shadowmount/i.test(p?.name || '')) : null
+  const smpItem = items.find((item) => item?.slot && /shadowmount/i.test(`${item.id || ''} ${item.filename || ''} ${item.name || ''}`))
+
+  const pkgInstall = usePackageInstall({
+    onDone: useCallback((pkg) => {
+      onToast?.(pkg.kind === 'app'
+        ? t('packages.installed_toast', '{{name}} installed. ShadowMountPlus puts it on the home screen.', { name: pkg.name })
+        : t('packages.installed_payload_toast', '{{name}} installed.', { name: pkg.name }))
+      refreshInstalledApps()
+      onRefreshPayloads?.()
+    }, [onToast, onRefreshPayloads, refreshInstalledApps, t]),
+    onError: useCallback((pkg, message) => {
+      onToast?.(t('packages.install_failed', '{{name}}: install failed. {{message}}', { name: pkg.name, message }), 'error')
+    }, [onToast, t]),
+  })
+
+  const handleRemovePackage = (pkg) => {
+    const remove = async () => {
+      const result = await removePackage(pkg.title_id)
+      if (result.ok) onToast?.(t('packages.removed', '{{name}} removed', { name: pkg.name }))
+      else onToast?.(t('packages.remove_failed', 'Remove failed: {{message}}', { message: result.message }), 'error')
+      refreshInstalledApps()
+    }
+    if (!onConfirm) return remove()
+    onConfirm(
+      t('packages.remove_title', 'Remove app'),
+      t('packages.remove_message', 'Remove {{name}} and its folder {{path}} from the PS5?', { name: pkg.name, path: `/data/homebrew/${pkg.title_id}` }),
+      remove,
+    )
+  }
+
+  const apps = useMemo(() => packages.list.filter((pkg) => pkg.kind === 'app'), [packages.list])
+
   /* ---- Source-grouped data with statusInfo ---- */
   const enrichedSources = useMemo(() => {
-    return (sources || []).map((src) => {
-      const rawPayloads = src.payloads || []
+    // ELF payloads shipped in ZIP packages join the source of the catalog that lists them.
+    const zipPayloads = packagePayloads(packages.list)
+    const ngIndex = (sources || []).findIndex((src) => normalizeUrl(src.url) === normalizeUrl(SELF_UPDATE_REPOSITORY_URL))
+    const zipIndex = ngIndex >= 0 ? ngIndex : 0
+    return (sources || []).map((src, index) => {
+      const rawPayloads = index === zipIndex ? [...(src.payloads || []), ...zipPayloads] : (src.payloads || [])
       const filteredPayloads = rawPayloads.filter((p) => isRepositoryPayloadVisible(p, src.url))
       const enrichedPayloads = filteredPayloads.map((p) => {
         const statusInfo = getPayloadStatus({
@@ -128,18 +210,26 @@ const StorageHub = ({
         payloads: enrichedPayloads,
       }
     })
-  }, [sources, items, multiSources, self])
+  }, [sources, items, multiSources, self, packages.list])
 
-  const allCategories = useMemo(() => {
-    const set = new Set()
-    for (const src of enrichedSources) for (const p of src.payloads) if (p.category) set.add(p.category)
-    return [...set].sort()
-  }, [enrichedSources])
+  const allPayloads = useMemo(() => enrichedSources.flatMap((src) => src.payloads), [enrichedSources])
+  const categoryTotals = useMemo(() => categoryCounts(allPayloads), [allPayloads])
+  const allCategories = useMemo(() => Object.keys(categoryTotals).sort(), [categoryTotals])
+  // Second chip row: the groups of the chosen category, when it has more than one.
+  const categoryGroups = useMemo(
+    () => (categoryFilter ? groupCounts(allPayloads.filter((p) => p.category === categoryFilter)) : []),
+    [allPayloads, categoryFilter]
+  )
+  const selectCategory = (category, group = '') => {
+    setCategoryFilter(category)
+    setGroupFilter(group)
+  }
 
   // Repository payloads with a newer version than the installed one (conflicts need a user decision).
   const updatable = useMemo(
     () => enrichedSources.flatMap((src) =>
-      src.payloads.filter((p) => p.isUpdate && !p.statusInfo?.hasConflict && !isIgnored(ignoredUpdates, src, p)).map((p) => ({ p, src }))),
+      // ZIP packages install through their own dialog, one at a time.
+      src.payloads.filter((p) => p.isUpdate && !p.package && !p.statusInfo?.hasConflict && !isIgnored(ignoredUpdates, src, p)).map((p) => ({ p, src }))),
     [enrichedSources, ignoredUpdates]
   )
 
@@ -258,6 +348,10 @@ const StorageHub = ({
   }, [selectedPayload, resolvedPayloadData, loading, repoData, handleCloseDetail])
 
   const handleInstallClick = (payload, srcId, srcUrl, statusInfo) => {
+    if (payload.package) {
+      pkgInstall.start(payload.package, payload.elf)
+      return
+    }
     // If there is an install conflict across repositories
     if (statusInfo?.hasConflict && statusInfo?.conflictSlot) {
       const srcObj = enrichedSources.find((s) => s.id === srcId || s.url === srcUrl)
@@ -286,6 +380,7 @@ const StorageHub = ({
   if (resolvedPayloadData) {
     return (
       <div className="w-full min-w-0 max-w-full">
+        <PackageInstallDialog job={pkgInstall.job} freeBytes={installedApps?.free_bytes} onHide={pkgInstall.hide} />
         <PayloadDetailPanel
           payload={resolvedPayloadData.payload}
           srcId={resolvedPayloadData.srcId}
@@ -370,6 +465,7 @@ const StorageHub = ({
       {setExternalLinkUrl && (
         <ExternalLinkModal url={externalLinkUrl} onClose={() => setExternalLinkUrl(null)} />
       )}
+      <PackageInstallDialog job={pkgInstall.job} freeBytes={installedApps?.free_bytes} onHide={pkgInstall.hide} />
       {/* Conflict Modal */}
       <Modal
         show={Boolean(conflictPrompt)}
@@ -434,6 +530,7 @@ const StorageHub = ({
           {t("storage_hub.title_1", "Get")} <span className="text-ps-blue">{t("storage_hub.title_2", "Payloads")}</span>
         </h2>
 
+        {tab === 'payloads' && (
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0 max-w-full">
           {isSearchOpen ? (
             <div className="flex items-center bg-black/40 border border-white/10 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 focus-within:border-ps-blue/50 transition-all w-full sm:w-64 md:w-80 max-w-full">
@@ -550,37 +647,94 @@ const StorageHub = ({
             </label>
           )}
         </div>
+        )}
       </div>
 
+      {/* Payloads | Apps */}
+      <div className="inline-flex p-1 -mt-6 rounded-2xl bg-white/[0.03] border border-white/10" role="tablist">
+        {[['payloads', t("storage_hub.title_2", "Payloads"), allPayloads.length], ['apps', t("storage_hub.tab_apps", "Apps"), apps.length]].map(([key, label, count]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            onClick={() => setTab(key)}
+            className={cn(
+              "px-5 py-2.5 rounded-xl font-extrabold transition-colors",
+              isPS5 ? "text-base" : "text-sm",
+              tab === key ? "bg-ps-blue text-white" : "text-zinc-400 hover:text-white"
+            )}
+          >
+            {label}
+            {count > 0 && <span className="ml-1.5 text-xs font-semibold opacity-70">{count}</span>}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'apps' && (
+        <PackagesView
+          apps={apps}
+          loading={packages.loading}
+          error={packages.error}
+          onRetry={() => loadPackages(true)}
+          installed={installedApps}
+          smpRunning={smpRunning}
+          onStartSmp={smpItem && onLaunch ? () => onLaunch(smpItem.slot, { name: smpItem.name || 'ShadowMountPlus' }) : null}
+          job={pkgInstall.job}
+          onInstall={(pkg) => pkgInstall.start(pkg)}
+          onRemove={handleRemovePackage}
+          onOpenRepo={setExternalLinkUrl}
+        />
+      )}
+
+      {tab === 'payloads' && (<>
+
       {(allCategories.length > 1 || updatable.length > 0) && (
-        <div className="flex flex-wrap items-center gap-2 -mt-6">
-          {updatable.length > 0 && (
-            <button
-              type="button"
-              onClick={handleUpdateAll}
-              disabled={updatingAll}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all disabled:opacity-50 mr-2"
-            >
-              {updatingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpCircle className="w-4 h-4" />}
-              <span>{t("storage_hub.update_all", "Update all ({{count}})", { count: updatable.length })}</span>
-            </button>
+        <div className="space-y-3 -mt-6">
+          <div className="flex flex-wrap items-center gap-2">
+            {updatable.length > 0 && (
+              <button
+                type="button"
+                onClick={handleUpdateAll}
+                disabled={updatingAll}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all disabled:opacity-50 mr-2"
+              >
+                {updatingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpCircle className="w-4 h-4" />}
+                <span>{t("storage_hub.update_all", "Update all ({{count}})", { count: updatable.length })}</span>
+              </button>
+            )}
+            {allCategories.length > 1 && ['', ...allCategories].map((cat) => (
+              <button
+                key={cat || 'all'}
+                type="button"
+                onClick={() => selectCategory(cat)}
+                aria-pressed={categoryFilter === cat}
+                className={cn(
+                  "px-3 py-1.5 rounded-full font-bold transition-colors border",
+                  isPS5 ? "text-sm" : "text-xs",
+                  categoryFilter === cat
+                    ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
+                    : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
+                )}
+              >
+                {cat ? t(`category.${cat}`, categoryLabel(cat)) : t("storage_hub.category_all", "All")}
+                <span className={cn("ml-1.5 font-semibold", categoryFilter === cat ? "text-ps-blue/80" : "text-zinc-500")}>
+                  {cat ? categoryTotals[cat] : allPayloads.length}
+                </span>
+              </button>
+            ))}
+          </div>
+          {/* Second row: the groups of the chosen category. The PS5 browser moves focus here with D-pad down. */}
+          {categoryGroups.length > 1 && (
+            <GroupChips
+              className="pt-3 pl-3 border-t border-white/10 border-l-[3px] border-l-ps-blue/60"
+              groups={categoryGroups}
+              value={groupFilter}
+              onChange={setGroupFilter}
+              allLabel={t("storage_hub.group_all", "All {{category}}", { category: t(`category.${categoryFilter}`, categoryLabel(categoryFilter)) })}
+              allCount={categoryTotals[categoryFilter] || 0}
+            />
           )}
-          {allCategories.length > 1 && ['', ...allCategories].map((cat) => (
-            <button
-              key={cat || 'all'}
-              type="button"
-              onClick={() => setCategoryFilter(cat)}
-              className={cn(
-                "px-3 py-1.5 rounded-full font-bold transition-colors border",
-                isPS5 ? "text-sm" : "text-xs",
-                categoryFilter === cat
-                  ? "bg-ps-blue/20 text-ps-blue border-ps-blue/50"
-                  : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
-              )}
-            >
-              {cat ? t(`category.${cat}`, cat) : t("storage_hub.category_all", "All")}
-            </button>
-          ))}
         </div>
       )}
 
@@ -620,9 +774,8 @@ const StorageHub = ({
               />
             )}
             {enrichedSources.map((src) => {
-              let availablePayloads = categoryFilter
-                ? src.payloads.filter((p) => p.category === categoryFilter)
-                : [...src.payloads]
+              let availablePayloads = src.payloads.filter((p) =>
+                (!categoryFilter || p.category === categoryFilter) && (!groupFilter || groupOf(p) === groupFilter))
 
               if (search.trim() !== '') {
                 const q = search.toLowerCase()
@@ -649,7 +802,7 @@ const StorageHub = ({
 
               if (sortMode === 'category' && search.trim() === '') {
                 groupedPayloads = availablePayloads.reduce((acc, p) => {
-                  const catName = p.category ? t(`category.${p.category}`, p.category) : t("storage_hub.uncategorized", "Uncategorized")
+                  const catName = p.category ? t(`category.${p.category}`, categoryLabel(p.category)) : t("storage_hub.uncategorized", "Uncategorized")
                   if (!acc[catName]) acc[catName] = []
                   acc[catName].push(p)
                   return acc
@@ -758,6 +911,8 @@ const StorageHub = ({
                                   isUpdate={p.isUpdate}
                                   isInstalled={p.isInstalled}
                                   onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
+                                  groupLabel={p.group ? groupName(t, groupOf(p)) : null}
+                                  onGroupClick={() => selectCategory(p.category || '', groupOf(p))}
                                   href={formatHash({ type: 'payload', filename: p.filename, srcId: src.id })}
                                   onClick={() =>
                                     handlePayloadSelect({
@@ -784,6 +939,8 @@ const StorageHub = ({
                               isUpdate={p.isUpdate}
                               isInstalled={p.isInstalled}
                               onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
+                                  groupLabel={p.group ? groupName(t, groupOf(p)) : null}
+                                  onGroupClick={() => selectCategory(p.category || '', groupOf(p))}
                                   href={formatHash({ type: 'payload', filename: p.filename, srcId: src.id })}
                               onClick={() =>
                                 handlePayloadSelect({
@@ -917,6 +1074,7 @@ const StorageHub = ({
           )}
         </div>
       </Section>
+      </>)}
 
       {/* Footer Info for PS5 */}
       {isPS5 && (
