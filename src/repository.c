@@ -25,7 +25,10 @@
 
 /* ── cURL download helper ──────────────────────────────────── */
 
-typedef struct { FILE *file; size_t bytes, limit; } DownloadOutput;
+typedef struct {
+    FILE *file; size_t bytes, limit;
+    DownloadProgress progress; void *context;
+} DownloadOutput;
 static size_t write_data(void *ptr, size_t size, size_t nmemb, void *context) {
     DownloadOutput *out = context;
     if (size && nmemb > SIZE_MAX / size) return 0;
@@ -33,23 +36,32 @@ static size_t write_data(void *ptr, size_t size, size_t nmemb, void *context) {
     if (bytes > out->limit - out->bytes) return 0;
     size_t written = fwrite(ptr, 1, bytes, out->file);
     out->bytes += written;
+    if (out->progress) out->progress(out->bytes, out->context);
     return written;
 }
 
-int download_to_file_limited(const char *url, const char *out_path, size_t limit) {
+/* progress != NULL marks a large download (package ZIPs of up to a few hundred
+ * MB): no overall time limit, it only fails when the transfer stalls. */
+static int download(const char *url, const char *out_path, size_t limit,
+                    DownloadProgress progress, void *context) {
     if (!url || !out_path || !limit ||
         (strncasecmp(url, "https://", 8) && strncasecmp(url, "http://", 7))) return -1;
     FILE *fp = fopen(out_path, "wb");
     if (!fp) return -1;
     CURL *curl = curl_easy_init();
     CURLcode res = CURLE_FAILED_INIT;
-    DownloadOutput output = { fp, 0, limit };
+    DownloadOutput output = { fp, 0, limit, progress, context };
     if (curl) {
 #define SET_OPTION(option, value) do { res = curl_easy_setopt(curl, option, value); if (res != CURLE_OK) goto finished; } while (0)
         SET_OPTION(CURLOPT_URL, url);
         SET_OPTION(CURLOPT_NOSIGNAL, 1L);
         SET_OPTION(CURLOPT_CONNECTTIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 10L : 3L);
-        SET_OPTION(CURLOPT_TIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 60L : 5L);
+        if (progress) {
+            SET_OPTION(CURLOPT_LOW_SPEED_LIMIT, 1024L);
+            SET_OPTION(CURLOPT_LOW_SPEED_TIME, 60L);
+        } else {
+            SET_OPTION(CURLOPT_TIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 60L : 5L);
+        }
         SET_OPTION(CURLOPT_WRITEFUNCTION, write_data);
         SET_OPTION(CURLOPT_WRITEDATA, &output);
         SET_OPTION(CURLOPT_USERAGENT, "pldmgr/1.0");
@@ -82,6 +94,15 @@ finished:
     if (fclose(fp)) failed = 1;
     if (failed) { remove(out_path); return -1; }
     return 0;
+}
+
+int download_to_file_limited(const char *url, const char *out_path, size_t limit) {
+    return download(url, out_path, limit, NULL, NULL);
+}
+
+int download_to_file_progress(const char *url, const char *out_path, size_t limit,
+                              DownloadProgress progress, void *context) {
+    return progress ? download(url, out_path, limit, progress, context) : -1;
 }
 
 int download_to_file(const char *url, const char *out_path) {
@@ -260,6 +281,8 @@ int parse_repository_payloads(const char *json, RepoPayload **out_items, size_t 
             strlen(item->category) == 0) {
             strncpy(item->category, "Uncategorized", sizeof(item->category) - 1);
         }
+        /* Optional; anything but a string that fits stays "" (never cut). */
+        json_extract_string(p, end + 1, "group", item->group, sizeof(item->group));
 
         RepoPayload *tmp = (RepoPayload *)collection_reserve(items, &capacity, count + 1, sizeof(RepoPayload));
         if (!tmp) {

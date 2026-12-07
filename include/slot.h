@@ -82,6 +82,10 @@ int slot_open_self_update(const char *path);
 /* Resolve a slot key or path to absolute payload file path */
 int slot_resolve(const char *slot_or_path, char *out_path, size_t out_size);
 
+/* Remove a file or directory tree without following symlinks. A missing
+ * path counts as removed. Returns 0 or -1. */
+int slot_remove_tree(const char *path);
+
 /* Delete an entire slot directory and remove from autoload */
 int slot_delete(const char *slot_key);
 

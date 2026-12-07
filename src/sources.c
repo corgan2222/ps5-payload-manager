@@ -720,7 +720,7 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
                 char ver_e[6 * 64], url_e[6 * 1024], src_id_e[6 * 128], src_name_e[6 * 256];
                 char last_upd_e[6 * 64], cat_e[6 * 128], csum_e[6 * 65];
                 char auth_e[6 * 128], det_url_e[6 * 1024], rn_e[6 * 2048], icon_e[6 * 128];
-                char src_pe[6 * 1024], sd_pe[6 * 1024];
+                char src_pe[6 * 1024], sd_pe[6 * 1024], group_e[6 * 128], group_member[6 * 128 + 16] = "";
 
                 json_escape_checked(&jb, items[pi].id, id_pe, sizeof(id_pe));
                 json_escape_checked(&jb, items[pi].name, name_pe, sizeof(name_pe));
@@ -739,16 +739,18 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
                 json_escape_checked(&jb, items[pi].details_url, det_url_e, sizeof(det_url_e));
                 json_escape_checked(&jb, items[pi].release_notes, rn_e, sizeof(rn_e));
                 json_escape_checked(&jb, items[pi].icon_key, icon_e, sizeof(icon_e));
+                json_escape_checked(&jb, items[pi].group, group_e, sizeof(group_e));
+                if (group_e[0]) snprintf(group_member, sizeof(group_member), ",\"group\":\"%s\"", group_e);
 
                 if (json_append(&jb, "%s    {\"id\":\"%s\",\"name\":\"%s\",\"filename\":\"%s\",\"description\":\"%s\","
                     "\"version\":\"%s\",\"checksum\":\"%s\",\"last_update\":\"%s\",\"url\":\"%s\","
                     "\"source\":\"%s\",\"source_direct\":\"%s\","
                     "\"source_id\":\"%s\",\"source_name\":\"%s\",\"category\":\"%s\","
-                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\",\"port\":%d,\"stars\":%d,\"fw_min\":%d,\"fw_max\":%d}",
+                    "\"author\":\"%s\",\"details_url\":\"%s\",\"release_notes\":\"%s\",\"icon_key\":\"%s\"%s,\"port\":%d,\"stars\":%d,\"fw_min\":%d,\"fw_max\":%d}",
                     first_payload ? "" : ",\n",
                     id_pe, name_pe, filename_e, desc_e, ver_e, csum_e, last_upd_e, url_e,
                     src_pe, sd_pe,
-                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e, items[pi].port, items[pi].stars, items[pi].fw_min, items[pi].fw_max) != 0) {
+                    src_id_e, src_name_e, cat_e, auth_e, det_url_e, rn_e, icon_e, group_member, items[pi].port, items[pi].stars, items[pi].fw_min, items[pi].fw_max) != 0) {
                     break;
                 }
                 first_payload = 0;
@@ -779,6 +781,11 @@ size_t sources_multi_repository_list_json(char *buf, size_t size, int force_refr
 
 /* One install or update at a time; the payload API reports "busy" instead of waiting. */
 static pthread_mutex_t install_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+int sources_install_lock(int wait) {
+    return wait ? pthread_mutex_lock(&install_mutex) : pthread_mutex_trylock(&install_mutex);
+}
+void sources_install_unlock(void) { pthread_mutex_unlock(&install_mutex); }
 
 static int repo_install(const char *source_url, const char *id,
                         const char *mode, const char *replace_slot,

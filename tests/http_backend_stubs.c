@@ -14,6 +14,7 @@
 #include "slot.h"
 #include "log_server.h"
 #include "payload_api.h"
+#include "package.h"
 
 int test_json_failure;
 _Atomic unsigned int test_mutation_calls, test_active_calls;
@@ -122,6 +123,19 @@ int sources_repo_install(const char *url, const char *id, const char *mode,
                         const char *replace, char *out, size_t size) {
     test_mutation_calls++; (void)url; (void)id; (void)mode; (void)replace; json(out, size, "{\"ok\":true}"); return 0;
 }
+int package_install_start(const char *data, size_t len, char *out, size_t size) {
+    test_mutation_calls++; test_post_size = len; (void)data; json(out, size, "{\"ok\":true}"); return 200;
+}
+int package_remove(const char *data, size_t len, char *out, size_t size) {
+    test_mutation_calls++; test_post_size = len; (void)data; json(out, size, "{\"ok\":true}"); return 200;
+}
+size_t package_status_json(char *out, size_t size) {
+    return json(out, size, "{\"state\":\"idle\",\"id\":\"\",\"bytes\":0,\"total\":0,\"message\":\"\"}");
+}
+size_t package_installed_json(char *out, size_t size) {
+    return json(out, size, "{\"apps\":[],\"homebrew\":[],\"free_bytes\":0}");
+}
+int package_install_busy(void) { return 0; }
 int sources_list_json(char *out, size_t size) { json(out, size, "{\"sources\":[]}"); return test_json_failure ? -1 : 0; }
 int sources_save(const char *data, size_t size) {
     test_source_saves++; test_mutation_calls++;

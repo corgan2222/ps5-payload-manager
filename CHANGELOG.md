@@ -1,3 +1,17 @@
+## v0.7.5 (Payload Manager NG)
+
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.5.elf` to your ELF loader once.
+
+### 🚀 Features & UX Improvements
+* **Apps**: A new tab in Get Payloads with about 200 homebrew apps from ZIP releases: recomp ports, emulators, media players, AI tools. Install checks the ZIP and unpacks it to `/data/homebrew`, where ShadowMountPlus puts it on the home screen. Installed apps can be updated and removed.
+* **What's new**: Every update card opens the GitHub release notes of all versions since yours.
+* **Groups**: A category in Get Payloads opens a second row with its groups, such as Controllers or Audio.
+* **GTA VI**: "PPSA38500" now reads "GTA VI", and the GTA VI starter pack includes [PS Export Bridge](https://github.com/corgan2222/ps-export-bridge).
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/apps.png" width="800" /></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/whats-new.png" width="800" /></p>
+
 ## v0.7.4 (Payload Manager NG)
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update; the new version starts with the next launch. New to NG? Send `pldmgr-ng_v0.7.4.elf` to your ELF loader once. What NG adds over the original: [v0.7.1](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.1) (catalog, dashboard, processes, GitHub sources, USB, autoload groups) and [v0.7.2](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.2) (starter packs, firmware check, clean-up).

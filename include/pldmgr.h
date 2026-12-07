@@ -51,8 +51,12 @@
 #define ROUTE_WEB_PORTS "/web_ports"
 #define ROUTE_PROCESS_KILL "/process_kill"
 #define ROUTE_HISTORY_LIST "/history_list"
+#define ROUTE_PACKAGE_INSTALL "/package_install"
+#define ROUTE_PACKAGE_STATUS "/package_status"
+#define ROUTE_PACKAGE_INSTALLED "/package_installed"
+#define ROUTE_PACKAGE_REMOVE "/package_remove"
 
-#define MENU_VERSION "0.7.4"
+#define MENU_VERSION "0.7.5"
 #define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"
 #define FAVORITES_CONFIG_PATH PLDMGR_DATA_DIR "/favorites.txt"
 #define USB_BLACKLIST_PATH PLDMGR_DATA_DIR "/usb_blacklist.txt"
@@ -63,6 +67,12 @@
 #define PLDMGR_CONFIG_PATH PLDMGR_DATA_DIR "/pldmgr_config.txt"
 #define REPOSITORY_CACHE_PATH PLDMGR_DATA_DIR "/repository_cache.json"
 #define PAYLOADS_STORAGE_DIR PLDMGR_DATA_DIR "/payloads"
+/* Package installs: downloaded ZIPs are staged here, and the record of apps
+ * Payload Manager put into /data/homebrew is kept next to it. */
+#define PACKAGES_DOWNLOAD_DIR PLDMGR_DATA_DIR "/packages"
+#define PACKAGES_RECORD_PATH PLDMGR_DATA_DIR "/packages.json"
+#define PACKAGE_SOURCE_URL "https://corgan2222.github.io/PS5-Repository-List/json/package_all.json"
+#define PACKAGE_SOURCE_NAME "PS5 Packages (NG)"
 #define REPOSITORY_SOURCE_URL                                                  \
   "https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json"
 /* PLDMGR-NG ships the PS5-Repository-List catalog as a second built-in source

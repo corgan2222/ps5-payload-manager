@@ -29,6 +29,7 @@
 #include "slot.h"
 #include "json_helpers.h"
 #include "payload_api.h"
+#include "package.h"
 
 #include "assets_index_html.h"
 #include "assets_cache_appcache.h"
@@ -80,7 +81,8 @@ static int is_mutation_route(const char *url) {
     const char *routes[] = { ROUTE_UPLOAD, ROUTE_DELETE, ROUTE_SHUTDOWN,
         ROUTE_SET_CONFIG, ROUTE_ABORT, ROUTE_AUTOLOAD_CLEAR, ROUTE_REPO_REFRESH,
         ROUTE_REPO_INSTALL, ROUTE_SOURCES_SET, ROUTE_SOURCES_ADD,
-        ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL };
+        ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL,
+        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE };
     for (size_t i = 0; i < sizeof(routes)/sizeof(routes[0]); i++)
         if (!strcmp(url, routes[i])) return 1;
     return !strncmp(url, ROUTE_LOAD_PAYLOAD, strlen(ROUTE_LOAD_PAYLOAD));
@@ -270,7 +272,7 @@ struct UploadStatus {
     char mode[32];
 };
 
-enum RequestKind { REQUEST_CONFIG, REQUEST_SOURCES, REQUEST_UPLOAD, REQUEST_ACTION };
+enum RequestKind { REQUEST_CONFIG, REQUEST_SOURCES, REQUEST_PACKAGE, REQUEST_UPLOAD, REQUEST_ACTION };
 
 struct RequestContext {
     enum RequestKind kind;
@@ -474,6 +476,7 @@ static int is_noisy_route(const char *url) {
     if (strcmp(url, ROUTE_HISTORY_LIST) == 0) return 1;
     if (strcmp(url, ROUTE_UPDATE_CHECK) == 0) return 1;
     if (strcmp(url, "/events") == 0) return 1;
+    if (strcmp(url, ROUTE_PACKAGE_STATUS) == 0) return 1;
     return 0;
 }
 
@@ -532,6 +535,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         int upload = strcmp(url, ROUTE_UPLOAD) == 0;
         int config = strcmp(url, ROUTE_SET_CONFIG) == 0 && strcmp(method, "POST") == 0;
         int sources = strcmp(url, ROUTE_SOURCES_SET) == 0 && strcmp(method, "POST") == 0;
+        int package = !strcmp(url, ROUTE_PACKAGE_INSTALL) || !strcmp(url, ROUTE_PACKAGE_REMOVE);
         if (upload || config || sources || mutation) {
             struct RequestContext *request = malloc(sizeof(*request));
             if (!request) {
@@ -539,7 +543,8 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                 return send_out_of_memory(conn);
             }
             memset(request, 0, sizeof(*request));
-            request->kind = upload ? REQUEST_UPLOAD : (config ? REQUEST_CONFIG : (sources ? REQUEST_SOURCES : REQUEST_ACTION));
+            request->kind = upload ? REQUEST_UPLOAD : (config ? REQUEST_CONFIG : (sources ? REQUEST_SOURCES :
+                            (package ? REQUEST_PACKAGE : REQUEST_ACTION)));
             *con_cls = request;
             unsigned int error;
             if (upload) {
@@ -586,6 +591,17 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             }
             if (!post->size)
                 return finish_request_error(conn, request, MHD_HTTP_BAD_REQUEST);
+            if (request->kind == REQUEST_PACKAGE) {
+                request->finished = 1;
+                pldmgr_log("[PLDMGR] Request: %s %s\n", method, url);
+                char *body;
+                if (!alloc_response_buffer_small(&body))
+                    return send_out_of_memory(conn);
+                int status = !strcmp(url, ROUTE_PACKAGE_INSTALL)
+                    ? package_install_start(post->data, post->size, body, SMALL_RESPONSE_BUFFER_SIZE)
+                    : package_remove(post->data, post->size, body, SMALL_RESPONSE_BUFFER_SIZE);
+                return send_api_body(conn, (unsigned int)status, body, NULL);
+            }
             int rc = request->kind == REQUEST_CONFIG
                 ? config_handle_set_json(post->data) : sources_save(post->data, post->size);
             if (rc != 0)
@@ -898,6 +914,14 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             }
         }
 
+        /* The package installer holds the install lock for minutes; answer
+         * instead of leaving this request waiting for it. */
+        if (package_install_busy()) {
+            const char *busy = "{\"ok\":false,\"busy\":true,\"message\":\"A package install is running\"}";
+            resp = create_buffer_response(strlen(busy), (void *)busy, MHD_RESPMEM_PERSISTENT);
+            add_response_header(resp, "Content-Type", "application/json");
+            return send_response(conn, MHD_HTTP_CONFLICT, resp);
+        }
         char *resp_buf;
         if (!alloc_response_buffer_small(&resp_buf))
             return send_out_of_memory(conn);
@@ -908,6 +932,15 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         add_response_header(resp, "Content-Type", "application/json");
 
         return send_response(conn, rc == 0 ? MHD_HTTP_OK : MHD_HTTP_BAD_REQUEST, resp);
+    } else if (strcmp(url, ROUTE_PACKAGE_STATUS) == 0 || strcmp(url, ROUTE_PACKAGE_INSTALLED) == 0) {
+        char *resp_buf;
+        if (!alloc_response_buffer_small(&resp_buf))
+            return send_out_of_memory(conn);
+        size_t len = strcmp(url, ROUTE_PACKAGE_STATUS) == 0
+            ? package_status_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE)
+            : package_installed_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
+        if (!len || len >= SMALL_RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
+        return send_api_body(conn, MHD_HTTP_OK, resp_buf, NULL);
     } else if (strcmp(url, ROUTE_SOURCES_LIST) == 0) {
         char *resp_buf;
         if (!alloc_response_buffer_sized(&resp_buf, SOURCES_RESPONSE_BUFFER_SIZE))

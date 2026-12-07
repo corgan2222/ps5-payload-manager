@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { parseMarkdown } from '../../utils/markdown';
 import { isGitHubUrl, getRepoUrl } from '../../utils/payloadStatus';
+import { categoryLabel } from '../../utils/packages';
 import { useTranslation } from 'react-i18next';
 import PayloadIcon from './PayloadIcon';
 import ExternalLinkModal from './ExternalLinkModal';
@@ -189,7 +190,7 @@ const PayloadDetailPanel = ({
             )}
             {payload.category && (
               <span className="px-2.5 py-1 rounded-lg bg-white/5 text-zinc-400 border border-white/10 font-bold text-xs uppercase tracking-wider shrink-0">
-                {t(`category.${payload.category}`, payload.category)}
+                {t(`category.${payload.category}`, categoryLabel(payload.category))}
               </span>
             )}
           </div>

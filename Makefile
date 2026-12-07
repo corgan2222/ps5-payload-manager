@@ -9,7 +9,7 @@ STRIP  := /opt/ps5-payload-sdk/bin/prospero-strip
 # Paths
 SDK      := /opt/ps5-payload-sdk
 TARGET   := $(SDK)/target
-INCLUDES := -Iinclude -I$(TARGET)/include
+INCLUDES := -Iinclude -Ithird_party/miniz -I$(TARGET)/include
 LIBS     := $(TARGET)/lib/libcurl.a \
             $(TARGET)/lib/libmbedtls.a \
             $(TARGET)/lib/libmbedx509.a \
@@ -26,7 +26,8 @@ SRCS := src/main.c src/http_server.c src/config.c src/log_server.c \
         src/ps5_launcher.c src/notification.c src/utils.c src/autoload.c \
         src/app_installer.c src/history_mgr.c src/slot.c \
         src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c \
-        src/github_source.c src/dns_fallback.c src/dns_fallback_ps5.c
+        src/github_source.c src/dns_fallback.c src/dns_fallback_ps5.c \
+        src/package.c src/zip_reader.c third_party/miniz/miniz_tinfl.c
 OBJS := $(SRCS:.c=.o)
 ELF  := pldmgr.elf
 
@@ -68,6 +69,7 @@ test-host:
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_repository_icons_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_self_update_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_storage_tests.py
+	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_package_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_autoload_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_launcher_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_local_ip_tests.py

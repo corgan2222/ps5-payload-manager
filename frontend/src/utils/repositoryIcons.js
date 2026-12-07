@@ -8,7 +8,7 @@ function browserStorage() {
   try { return globalThis.localStorage } catch { return null }
 }
 
-function validatedIcons(value) {
+export function validatedIcons(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Invalid icon catalog')
   const icons = Object.create(null)
   for (const [name, image] of Object.entries(value)) {

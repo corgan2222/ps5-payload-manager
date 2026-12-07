@@ -87,6 +87,7 @@ static int storage_remove_tree(const char *path) {
     if (closedir(d)) rc = -1;
     return rc ? rc : rmdir(path);
 }
+int slot_remove_tree(const char *path) { return storage_remove_tree(path); }
 /* Some PS5 filesystems do not support syncing directory descriptors. File
  * flush/close/sync failures are always fatal; unsupported directory fsync is
  * documented as a durability limitation, not treated as a rollback. */

@@ -135,6 +135,15 @@ recovers interrupted commits before migration or serving requests. Public slot
 layout is preserved. File syncing is checked; unsupported directory syncing limits
 power-loss durability. Configuration remaps and migration are tested separately.
 
+The package suite (`run_package_tests.py`) builds ZIP archives with Python's
+`zipfile` and runs the real ZIP reader and package installer against them:
+central-directory parsing, path traversal, absolute paths, symlinks, unsupported
+methods, duplicate names, app layout, stored and deflate extraction with CRC
+checks, the install record file, and whole app and payload installs into
+temporary folders, including failed downloads, checksum and size mismatches and
+an interrupted folder swap. Downloads copy local fixtures. Inflate uses `tinfl`
+from miniz 3.1.2, vendored unmodified under `third_party/miniz` (MIT license).
+
 The integrity suite uses local HTTP/HTTPS servers and generated trusted,
 untrusted, expired, and wrong-host certificates. It tests protocol restrictions,
 body/size/I/O failures, strict optional checksum policy, refreshed manifest entry
