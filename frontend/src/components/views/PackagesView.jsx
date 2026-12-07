@@ -3,15 +3,17 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ArrowUpCircle, CheckCircle2, CloudDownload, ExternalLink, Loader2, Play, Star } from 'lucide-react';
 import { cn } from '../../utils/helpers';
 import { formatBytes } from '../../utils/externalInstall';
-import { groupCounts, groupOf, groupName, packageState } from '../../utils/packages';
+import { filterPackages, groupCounts, groupOf, groupName, packageState, sortPackages } from '../../utils/packages';
 import PayloadIcon from '../ui/PayloadIcon';
 import GroupChips from '../ui/GroupChips';
+import GithubIcon from '../ui/GithubIcon';
 
 const btn = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-extrabold text-xs uppercase whitespace-nowrap transition-all disabled:opacity-50';
 
 const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpenRepo, onGroup }) => {
   const { t } = useTranslation();
   const author = pkg.author || (/github\.com\/([^/]+)/i.exec(pkg.source || '') || [])[1];
+  const repoUrl = /^https:\/\/github\.com\//i.test(pkg.source || '') ? pkg.source.replace(/\/releases\/?$/i, '') : null;
   let action;
   if (installing) {
     action = <span className={cn(btn, 'bg-ps-blue/20 text-ps-blue')}><Loader2 className="w-4 h-4 animate-spin" />{t('packages.installing', 'Installing...')}</span>;
@@ -60,7 +62,15 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
       state.state === 'installed' || state.state === 'update' ? 'border-emerald-500/40' : 'border-white/10')}>
       <PayloadIcon icon={pkg.icon} name={pkg.name} className="w-14 h-14 sm:w-16 sm:h-16 text-xl shrink-0" />
       <div className="flex-1 min-w-0">
-        <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">{pkg.name}</div>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="text-base sm:text-lg text-white font-extrabold leading-tight break-words min-w-0">{pkg.name}</span>
+          {repoUrl && (
+            <a href={repoUrl} target="_blank" rel="noopener noreferrer" title={repoUrl} aria-label={repoUrl}
+              className="shrink-0 p-1 rounded-md text-zinc-500 hover:text-ps-blue hover:bg-white/5">
+              <GithubIcon className="w-4 h-4" />
+            </a>
+          )}
+        </div>
         <div className="text-[11px] text-zinc-500">{[pkg.version, author].filter(Boolean).join(' · ')}</div>
         <p className="text-xs sm:text-sm text-zinc-400 line-clamp-2 mt-1 break-words">
           {pkg.description || t('storage_hub.no_description', 'No description available')}
@@ -86,11 +96,13 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
 /** The "Apps" tab of Get Payloads: homebrew apps from ZIP releases. */
 const PackagesView = ({
   apps, loading, error, onRetry, installed, smpRunning, onStartSmp, job, onInstall, onRemove, onOpenRepo,
+  search = '', sortMode = 'name',
 }) => {
   const { t } = useTranslation();
   const [group, setGroup] = useState('');
   const groups = useMemo(() => groupCounts(apps), [apps]);
-  const shown = group ? apps.filter((pkg) => groupOf(pkg) === group) : apps;
+  const shown = useMemo(() => sortPackages(filterPackages(group ? apps.filter((pkg) => groupOf(pkg) === group) : apps, search), sortMode),
+    [apps, group, search, sortMode]);
 
   if (loading && apps.length === 0) {
     return (

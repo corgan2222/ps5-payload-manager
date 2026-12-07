@@ -36,6 +36,24 @@ export function categoryCounts(items) {
 
 const repoOf = (pkg) => /github\.com\/([^/]+)\/([^/#?]+)/i.exec(pkg?.source || pkg?.url || '');
 
+// The search box of Get Payloads, for apps: name, description, author or title ID.
+export function filterPackages(items, search) {
+  const q = String(search || '').trim().toLowerCase();
+  if (!q) return items;
+  return items.filter((p) => [p.name, p.description, p.author, p.title_id].some((v) => String(v || '').toLowerCase().includes(q)));
+}
+
+// The sort menu of Get Payloads, for apps: name, category (here the group), update time or stars.
+export function sortPackages(items, mode) {
+  const byName = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' });
+  const order = {
+    category: (a, b) => groupOf(a).localeCompare(groupOf(b)) || byName(a, b),
+    update_time: (a, b) => String(b.last_update || '').localeCompare(String(a.last_update || '')) || byName(a, b),
+    stars: (a, b) => (b.stars || 0) - (a.stars || 0) || byName(a, b),
+  }[mode] || byName;
+  return [...items].sort(order);
+}
+
 // Apps that need more than their own folder ship a setup guide instead of an install.
 export const needsSetupGuide = (pkg) => {
   const repo = repoOf(pkg);
@@ -55,7 +73,8 @@ export function packageState(pkg, installed) {
       ? { state: 'update', from: app.version, to: pkg.version }
       : { state: 'installed' };
   }
-  if ((installed?.homebrew || []).includes(pkg.title_id)) return { state: 'on_ps5' };
+  // A folder in /data/homebrew, or a registered app (also one ShadowMountPlus mounts from an image).
+  if ((installed?.homebrew || []).includes(pkg.title_id) || (installed?.registered || []).includes(pkg.title_id)) return { state: 'on_ps5' };
   return { state: 'install' };
 }
 

@@ -530,7 +530,6 @@ const StorageHub = ({
           {t("storage_hub.title_1", "Get")} <span className="text-ps-blue">{t("storage_hub.title_2", "Payloads")}</span>
         </h2>
 
-        {tab === 'payloads' && (
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto min-w-0 max-w-full">
           {isSearchOpen ? (
             <div className="flex items-center bg-black/40 border border-white/10 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 focus-within:border-ps-blue/50 transition-all w-full sm:w-64 md:w-80 max-w-full">
@@ -629,7 +628,7 @@ const StorageHub = ({
 
           <button
             type="button"
-            onClick={() => fetchRemote(true)}
+            onClick={() => { fetchRemote(true); if (tab === 'apps') loadPackages(true) }}
             disabled={loading}
             className="p-3 rounded-full transition-colors flex items-center justify-center bg-white/5 text-zinc-400 hover:text-white hover:bg-white/10 disabled:opacity-50"
             title={t("storage_hub.refresh", "Refresh Repository")}
@@ -647,7 +646,6 @@ const StorageHub = ({
             </label>
           )}
         </div>
-        )}
       </div>
 
       {/* Payloads | Apps */}
@@ -684,6 +682,8 @@ const StorageHub = ({
           onInstall={(pkg) => pkgInstall.start(pkg)}
           onRemove={handleRemovePackage}
           onOpenRepo={setExternalLinkUrl}
+          search={search}
+          sortMode={sortMode}
         />
       )}
 

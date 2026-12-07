@@ -71,7 +71,7 @@ with tempfile.TemporaryDirectory(prefix="pldmgr-package-") as temp:
         "-std=c11", "-D_DEFAULT_SOURCE", "-g", "-O1", "-Wall", "-Wextra", "-fsanitize=address,undefined",
         "-fno-omit-frame-pointer", "-ffunction-sections", "-fdata-sections", "-pthread", "-I" + str(build), "-Iinclude",
         "-Ithird_party/miniz",
-        '-DPACKAGE_HOMEBREW_DIR="' + str(homebrew) + '"']
+        '-DPACKAGE_HOMEBREW_DIR="' + str(homebrew) + '"', '-DPACKAGE_REGISTERED_DIR="' + str(build / "user_app") + '"']
     objects = []
     sources = ["slot", "sources", "repository", "json_helpers", "sha256", "utils", "config", "github_source",
                "package", "zip_reader", "../third_party/miniz/miniz_tinfl"]
@@ -313,10 +313,15 @@ with tempfile.TemporaryDirectory(prefix="pldmgr-package-") as temp:
     (homebrew / "PPSA33333").mkdir()
     (homebrew / "NOTANID").mkdir()
     (homebrew / "PPSA44444").write_bytes(b"a file, not an app")
+    # Registered apps, also those mounted from an image elsewhere: their folder in /user/app.
+    (build / "user_app" / "PPSA11453").mkdir(parents=True)
+    (build / "user_app" / "CUSA09216").mkdir()
+    (build / "user_app" / "notes.txt").write_bytes(b"x")
     rc, out = run("installed")
     listing = json.loads(out)
     check([a["title_id"] for a in listing["apps"]] == ["PPSA99575", "PPSA22222"], listing)
     check(listing["homebrew"] == ["PPSA22222", "PPSA33333", "PPSA99575"] and listing["free_bytes"] > 0, listing)
+    check(listing["registered"] == ["CUSA09216", "PPSA11453"], listing)
     for body, expected_status, message in [
         ('{"title_id":"PPSA33333"}', 400, "not installed by Payload Manager"),
         ('{"title_id":"../PPSA9"}', 400, "title_id"), ('{}', 400, "title_id"), ('nope', 400, "title_id"),

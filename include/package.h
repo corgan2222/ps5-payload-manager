@@ -8,6 +8,10 @@
 #ifndef PACKAGE_HOMEBREW_DIR
 #define PACKAGE_HOMEBREW_DIR "/data/homebrew"
 #endif
+/* Every app the PS5 has registered has a folder here, also one ShadowMountPlus mounts from an image. */
+#ifndef PACKAGE_REGISTERED_DIR
+#define PACKAGE_REGISTERED_DIR "/user/app"
+#endif
 /* Kept free on /data beyond the ZIP and its unpacked size. */
 #define PACKAGE_SPACE_MARGIN ((uint64_t)64 * 1024 * 1024)
 

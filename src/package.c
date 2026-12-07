@@ -590,6 +590,27 @@ int package_remove(const char *json, size_t len, char *out, size_t size) {
 
 static int compare_ids(const void *a, const void *b) { return strcmp(a, b); }
 
+/* The folders in `dir` named like a title ID, sorted, as JSON strings. */
+static void append_title_dirs(JsonListBuilder *jb, const char *dir) {
+    char (*names)[16] = malloc(PACKAGE_MAX_HOMEBREW * sizeof(*names));
+    size_t found = 0;
+    DIR *d = names ? opendir(dir) : NULL;
+    if (d) {
+        struct dirent *ent;
+        while (found < PACKAGE_MAX_HOMEBREW && (ent = readdir(d))) {
+            char path[256];
+            struct stat st;
+            if (!zip_title_id_valid(ent->d_name)) continue;
+            snprintf(path, sizeof(path), "%s/%s", dir, ent->d_name);
+            if (!lstat(path, &st) && S_ISDIR(st.st_mode)) snprintf(names[found++], 16, "%s", ent->d_name);
+        }
+        closedir(d);
+    }
+    if (found) qsort(names, found, sizeof(*names), compare_ids);
+    for (size_t i = 0; i < found; i++) json_append(jb, "%s\"%s\"", i ? "," : "", names[i]);
+    free(names);
+}
+
 size_t package_installed_json(char *out, size_t size) {
     JsonListBuilder jb = { out, size, 0, 1, 0 };
     PackageRecord *items; size_t count;
@@ -608,23 +629,9 @@ size_t package_installed_json(char *out, size_t size) {
     }
     free(items);
     json_append(&jb, "],\"homebrew\":[");
-    char (*names)[16] = malloc(PACKAGE_MAX_HOMEBREW * sizeof(*names));
-    size_t found = 0;
-    DIR *d = names ? opendir(PACKAGE_HOMEBREW_DIR) : NULL;
-    if (d) {
-        struct dirent *ent;
-        while (found < PACKAGE_MAX_HOMEBREW && (ent = readdir(d))) {
-            char path[256];
-            struct stat st;
-            if (!zip_title_id_valid(ent->d_name)) continue;
-            snprintf(path, sizeof(path), "%s/%s", PACKAGE_HOMEBREW_DIR, ent->d_name);
-            if (!lstat(path, &st) && S_ISDIR(st.st_mode)) snprintf(names[found++], 16, "%s", ent->d_name);
-        }
-        closedir(d);
-    }
-    if (found) qsort(names, found, sizeof(*names), compare_ids);
-    for (size_t i = 0; i < found; i++) json_append(&jb, "%s\"%s\"", i ? "," : "", names[i]);
-    free(names);
+    append_title_dirs(&jb, PACKAGE_HOMEBREW_DIR);
+    json_append(&jb, "],\"registered\":[");
+    append_title_dirs(&jb, PACKAGE_REGISTERED_DIR);
     json_append(&jb, "],\"free_bytes\":%llu}", (unsigned long long)free_bytes());
     return jb.error ? 0 : jb.pos;
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   categoryLabel, categoryCounts, groupCounts, groupOf, packageState, packagePayloads, downloadProgress,
-  installStep, installRequest, needsSetupGuide, loadPackageCatalog,
+  installStep, installRequest, needsSetupGuide, loadPackageCatalog, filterPackages, sortPackages,
 } from '../src/utils/packages.js';
 
 test('title-ID categories show the game name, everything else stays', () => {
@@ -36,6 +36,8 @@ test('package card state from /package_installed', () => {
   assert.deepEqual(packageState(pkg, { apps: [{ title_id: 'PPSA99575', version: 'v0.10.0' }] }), { state: 'update', from: 'v0.10.0', to: 'v0.11.0' });
   assert.deepEqual(packageState(pkg, { apps: [{ title_id: 'PPSA99575', version: '' }] }), { state: 'installed' });
   assert.deepEqual(packageState(pkg, { apps: [], homebrew: ['PPSA99575'] }), { state: 'on_ps5' });
+  // Mounted from an image by ShadowMountPlus: no folder in /data/homebrew, but registered.
+  assert.deepEqual(packageState(pkg, { apps: [], homebrew: [], registered: ['PPSA99575'] }), { state: 'on_ps5' });
   assert.deepEqual(packageState({ ...pkg, name: 'Anything', source: 'https://github.com/Portablelle/Codex-PS5' }, null), { state: 'guide' });
   assert.equal(needsSetupGuide({ name: 'Codex-PS5' }), true);
   assert.equal(needsSetupGuide({ name: 'Codex', source: 'https://github.com/portablelle/other' }), false);
@@ -93,4 +95,19 @@ test('catalog loads, resolves icons_url relative to it and falls back to the Git
   assert.deepEqual(requests, ['https://host/list/json/package_all.json', 'https://host/list/icons/package_icons.json']);
   assert.deepEqual(list.map((p) => [p.id, p.icon]), [['a', icon], ['b', 'https://avatars.githubusercontent.com/other?s=96']]);
   await assert.rejects(loadPackageCatalog('https://host/x.json', async () => ({ ok: false, status: 404 })));
+});
+
+test('apps follow the search box and the sort menu of Get Payloads', () => {
+  const items = [
+    { name: 'beta', description: 'emulator', stars: 5, last_update: '2026-12-01', group: 'Emulators', title_id: 'PPSA00002' },
+    { name: 'Alpha', description: 'chat', stars: 9, last_update: '2026-11-01', group: 'AI', title_id: 'PPSA00001' },
+    { name: 'gamma', description: '', stars: 9, last_update: '2026-12-05', title_id: 'PPSA00003' },
+  ];
+  assert.deepEqual(filterPackages(items, '  EMU ').map((p) => p.name), ['beta']);
+  assert.deepEqual(filterPackages(items, 'ppsa00003').map((p) => p.name), ['gamma']);
+  assert.equal(filterPackages(items, ''), items);
+  assert.deepEqual(sortPackages(items, 'name').map((p) => p.name), ['Alpha', 'beta', 'gamma']);
+  assert.deepEqual(sortPackages(items, 'category').map((p) => p.name), ['Alpha', 'beta', 'gamma']);
+  assert.deepEqual(sortPackages(items, 'update_time').map((p) => p.name), ['gamma', 'beta', 'Alpha']);
+  assert.deepEqual(sortPackages(items, 'stars').map((p) => p.name), ['Alpha', 'gamma', 'beta']);
 });
