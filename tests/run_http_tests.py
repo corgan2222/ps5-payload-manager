@@ -217,7 +217,8 @@ def security_tests(port, storage, legacy=False):
               "/sources_remove?index=1", "/usb_move_perform?path=/mnt/usb0/test.elf",
               "/manage:delete?slot=local/test", "/loadpayload:missing.elf",
               "/set_config", "/sources_set", "/manage:upload?filename=policy.elf",
-              "/api/v1/update?id=test", "/api/v1/launch?slot=local%2Ftest", "/shutdown"]
+              "/api/v1/update?id=test", "/api/v1/launch?slot=local%2Ftest", "/shutdown",
+              "/package_install", "/package_remove"]
     for route in routes:
         for method, headers, expected in [
             ("GET", {}, 405), ("GET", {"Origin": own}, 405),
@@ -240,7 +241,14 @@ def security_tests(port, storage, legacy=False):
         before = state()
         assert request("POST", "/abort", headers={"Origin": bad, "X-PLDMGR-Request": "1"})[0] == 403
         assert state() == before
-    for route in ["/list_payloads", "/get_config", "/sources_list", "/history_list"]:
+    # Package routes take a JSON body and hand all of it to the backend.
+    for route in ["/package_install", "/package_remove"]:
+        before = state()
+        body = '{"title_id":"PPSA01234"}'
+        status, _, response = request("POST", route, body, {"Origin": own, "Content-Type": "application/json"})
+        assert status == 200 and json.loads(response) == {"ok": True}, (route, status, response)
+        assert state()["mutations"] == before["mutations"] + 1, route
+    for route in ["/list_payloads", "/get_config", "/sources_list", "/history_list", "/package_status", "/package_installed"]:
         before = state()
         status, headers, _ = request("GET", route, headers={"Origin": "http://evil.invalid"})
         assert status == 200 and "Access-Control-Allow-Origin" not in headers
