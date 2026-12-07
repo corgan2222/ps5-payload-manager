@@ -411,6 +411,7 @@
   "packages.smp_missing": "A ShadowMountPlus nem fut.",
   "packages.smp_missing_hint": "Az alkalmazások települnek, de csak akkor jelennek meg a kezdőképernyőn, ha fut.",
   "packages.target": "Az alkalmazások helye: {{path}}",
+  "packages.explain": "Az appok saját csempét kapnak a PS5 kezdőképernyőjén, és játékként nyílnak meg; a payloadok csempe nélkül futnak a háttérben, és a Payload Managerből indulnak.",
   "packages.free": "Szabad: {{size}}",
   "packages.smp_start": "ShadowMountPlus indítása",
   "packages.empty": "Még nincs alkalmazás a katalógusban",

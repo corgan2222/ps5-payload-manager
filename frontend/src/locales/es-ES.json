@@ -413,6 +413,7 @@
   "packages.smp_missing": "ShadowMountPlus no se está ejecutando.",
   "packages.smp_missing_hint": "Las apps se instalan, pero solo aparecen en la pantalla de inicio cuando se ejecuta.",
   "packages.target": "Las apps van a {{path}}",
+  "packages.explain": "Las apps tienen su propio icono en la pantalla de inicio de la PS5 y se abren como un juego; los payloads se ejecutan en segundo plano sin icono y se inician desde Payload Manager.",
   "packages.free": "Libre: {{size}}",
   "packages.smp_start": "Iniciar ShadowMountPlus",
   "packages.empty": "Todavía no hay apps en el catálogo",

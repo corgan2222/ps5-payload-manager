@@ -415,6 +415,7 @@
   "packages.smp_missing": "ShadowMountPlus nie działa.",
   "packages.smp_missing_hint": "Aplikacje się zainstalują, ale pojawią się na ekranie głównym dopiero, gdy będzie działać.",
   "packages.target": "Aplikacje trafiają do {{path}}",
+  "packages.explain": "Aplikacje mają własny kafelek na ekranie głównym PS5 i otwierają się jak gra; payloady działają w tle bez kafelka i uruchamia się je z Payload Managera.",
   "packages.free": "Wolne: {{size}}",
   "packages.smp_start": "Uruchom ShadowMountPlus",
   "packages.empty": "W katalogu nie ma jeszcze aplikacji",

@@ -411,6 +411,7 @@
   "packages.smp_missing": "ShadowMountPlus is niet actief.",
   "packages.smp_missing_hint": "Apps worden geïnstalleerd, maar verschijnen pas op het startscherm als het actief is.",
   "packages.target": "Apps komen in {{path}}",
+  "packages.explain": "Apps krijgen een eigen tegel op het startscherm van de PS5 en openen als een game; payloads draaien zonder tegel op de achtergrond en starten vanuit Payload Manager.",
   "packages.free": "Vrij: {{size}}",
   "packages.smp_start": "ShadowMountPlus starten",
   "packages.empty": "Nog geen apps in de catalogus",

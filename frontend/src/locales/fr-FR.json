@@ -413,6 +413,7 @@
   "packages.smp_missing": "ShadowMountPlus n'est pas lancé.",
   "packages.smp_missing_hint": "Les apps s'installent, mais n'apparaissent sur l'écran d'accueil qu'une fois ShadowMountPlus lancé.",
   "packages.target": "Les apps vont dans {{path}}",
+  "packages.explain": "Les apps ont leur propre vignette sur l'écran d'accueil de la PS5 et s'ouvrent comme un jeu ; les payloads tournent en arrière-plan sans vignette et se lancent depuis Payload Manager.",
   "packages.free": "Libre : {{size}}",
   "packages.smp_start": "Lancer ShadowMountPlus",
   "packages.empty": "Aucune app dans le catalogue pour l'instant",

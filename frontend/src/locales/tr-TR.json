@@ -411,6 +411,7 @@
   "packages.smp_missing": "ShadowMountPlus çalışmıyor.",
   "packages.smp_missing_hint": "Uygulamalar yüklenir, ancak ana ekranda yalnızca o çalışırken görünür.",
   "packages.target": "Uygulamalar şuraya gider: {{path}}",
+  "packages.explain": "Uygulamalar PS5 ana ekranında kendi kutucuğunu alır ve oyun gibi açılır; payload'lar kutucuk olmadan arka planda çalışır ve Payload Manager'dan başlatılır.",
   "packages.free": "Boş: {{size}}",
   "packages.smp_start": "ShadowMountPlus'ı başlat",
   "packages.empty": "Katalogda henüz uygulama yok",

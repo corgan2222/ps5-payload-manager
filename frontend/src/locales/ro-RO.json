@@ -413,6 +413,7 @@
   "packages.smp_missing": "ShadowMountPlus nu rulează.",
   "packages.smp_missing_hint": "Aplicațiile se instalează, dar apar pe ecranul de pornire abia când acesta rulează.",
   "packages.target": "Aplicațiile ajung în {{path}}",
+  "packages.explain": "Aplicațiile primesc propria dală pe ecranul principal al PS5 și se deschid ca un joc; payload-urile rulează în fundal fără dală și pornesc din Payload Manager.",
   "packages.free": "Liber: {{size}}",
   "packages.smp_start": "Pornește ShadowMountPlus",
   "packages.empty": "Încă nu există aplicații în catalog",

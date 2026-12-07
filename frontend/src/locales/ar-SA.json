@@ -419,6 +419,7 @@
   "packages.smp_missing": "ShadowMountPlus لا يعمل.",
   "packages.smp_missing_hint": "تُثبَّت التطبيقات، لكنها لا تظهر على الشاشة الرئيسية إلا عند تشغيله.",
   "packages.target": "تُثبَّت التطبيقات في {{path}}",
+  "packages.explain": "تحصل التطبيقات على مربع خاص بها في الشاشة الرئيسية لجهاز PS5 وتُفتح مثل اللعبة؛ أما الحمولات فتعمل في الخلفية دون مربع وتُشغَّل من Payload Manager.",
   "packages.free": "المساحة الحرة: {{size}}",
   "packages.smp_start": "تشغيل ShadowMountPlus",
   "packages.empty": "لا توجد تطبيقات في الكتالوج بعد",

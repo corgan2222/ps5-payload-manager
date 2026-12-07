@@ -409,6 +409,7 @@
   "packages.smp_missing": "ShadowMountPlus ไม่ได้ทำงาน",
   "packages.smp_missing_hint": "แอปติดตั้งได้ แต่จะแสดงบนหน้าจอหลักเมื่อมันทำงานเท่านั้น",
   "packages.target": "แอปจะถูกติดตั้งที่ {{path}}",
+  "packages.explain": "แอปจะมีไทล์ของตัวเองบนหน้าจอหลักของ PS5 และเปิดได้เหมือนเกม ส่วนเพย์โหลดทำงานเบื้องหลังโดยไม่มีไทล์และเริ่มจาก Payload Manager",
   "packages.free": "พื้นที่ว่าง: {{size}}",
   "packages.smp_start": "เริ่ม ShadowMountPlus",
   "packages.empty": "ยังไม่มีแอปในแคตตาล็อก",

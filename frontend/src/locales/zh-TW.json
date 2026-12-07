@@ -409,6 +409,7 @@
   "packages.smp_missing": "ShadowMountPlus 未執行。",
   "packages.smp_missing_hint": "應用程式可以安裝，但只有在它執行時才會出現在主畫面上。",
   "packages.target": "應用程式安裝到 {{path}}",
+  "packages.explain": "應用程式會在 PS5 主畫面上有自己的圖塊，像遊戲一樣開啟；載荷沒有圖塊，在背景執行，從 Payload Manager 啟動。",
   "packages.free": "可用：{{size}}",
   "packages.smp_start": "啟動 ShadowMountPlus",
   "packages.empty": "目錄中還沒有應用程式",

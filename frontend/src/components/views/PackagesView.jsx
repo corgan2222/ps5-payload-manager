@@ -56,8 +56,8 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
   }
 
   return (
-    <div className={cn('flex gap-4 p-4 sm:p-5 bg-white/[0.025] border rounded-2xl md:rounded-3xl',
-      state.state === 'installed' || state.state === 'update' ? 'border-emerald-500/30' : 'border-white/10')}>
+    <div className={cn('glass-card flex gap-4 p-4 sm:p-5 rounded-ps-2xl',
+      state.state === 'installed' || state.state === 'update' ? 'border-emerald-500/40' : 'border-white/10')}>
       <PayloadIcon icon={pkg.icon} name={pkg.name} className="w-14 h-14 sm:w-16 sm:h-16 text-xl shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">{pkg.name}</div>
@@ -117,6 +117,7 @@ const PackagesView = ({
 
   return (
     <div className="space-y-5">
+      <p className="text-sm text-zinc-400">{t('packages.explain', 'Apps get their own tile on the PS5 home screen and open like a game; payloads run in the background without a tile and start from Payload Manager.')}</p>
       {groups.length > 1 && (
         <GroupChips groups={groups} value={group} onChange={setGroup}
           allLabel={t('storage_hub.category_all', 'All')} allCount={apps.length} />

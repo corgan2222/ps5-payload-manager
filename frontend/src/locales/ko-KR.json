@@ -409,6 +409,7 @@
   "packages.smp_missing": "ShadowMountPlus가 실행되고 있지 않습니다.",
   "packages.smp_missing_hint": "앱은 설치되지만 실행 중일 때만 홈 화면에 나타납니다.",
   "packages.target": "앱 설치 위치: {{path}}",
+  "packages.explain": "앱은 PS5 홈 화면에 자체 타일이 생기고 게임처럼 열립니다. 페이로드는 타일 없이 백그라운드에서 실행되며 Payload Manager에서 시작합니다.",
   "packages.free": "여유 공간: {{size}}",
   "packages.smp_start": "ShadowMountPlus 시작",
   "packages.empty": "카탈로그에 아직 앱이 없습니다",

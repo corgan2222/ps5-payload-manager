@@ -415,6 +415,7 @@
   "packages.smp_missing": "ShadowMountPlus не запущен.",
   "packages.smp_missing_hint": "Приложения устанавливаются, но появятся на главном экране только после его запуска.",
   "packages.target": "Приложения устанавливаются в {{path}}",
+  "packages.explain": "Приложения получают свою плитку на главном экране PS5 и открываются как игра; пейлоады работают в фоне без плитки и запускаются из Payload Manager.",
   "packages.free": "Свободно: {{size}}",
   "packages.smp_start": "Запустить ShadowMountPlus",
   "packages.empty": "В каталоге пока нет приложений",

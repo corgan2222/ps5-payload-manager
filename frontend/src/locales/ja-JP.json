@@ -409,6 +409,7 @@
   "packages.smp_missing": "ShadowMountPlus が実行されていません。",
   "packages.smp_missing_hint": "アプリはインストールできますが、ホーム画面に表示されるのは実行中のときだけです。",
   "packages.target": "アプリの保存先: {{path}}",
+  "packages.explain": "アプリは PS5 のホーム画面に専用のタイルができ、ゲームのように起動します。ペイロードはタイルなしでバックグラウンドで動き、Payload Manager から起動します。",
   "packages.free": "空き: {{size}}",
   "packages.smp_start": "ShadowMountPlus を起動",
   "packages.empty": "カタログにはまだアプリがありません",

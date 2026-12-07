@@ -411,6 +411,7 @@
   "packages.smp_missing": "ShadowMountPlus läuft nicht.",
   "packages.smp_missing_hint": "Apps lassen sich installieren, erscheinen aber erst auf dem Startbildschirm, wenn es läuft.",
   "packages.target": "Apps landen in {{path}}",
+  "packages.explain": "Apps bekommen eine eigene Kachel auf dem Startbildschirm der PS5 und öffnen sich wie ein Spiel; Payloads laufen ohne Kachel im Hintergrund und werden aus dem Payload Manager gestartet.",
   "packages.free": "Frei: {{size}}",
   "packages.smp_start": "ShadowMountPlus starten",
   "packages.empty": "Noch keine Apps im Katalog",

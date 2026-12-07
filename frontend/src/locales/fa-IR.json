@@ -411,6 +411,7 @@
   "packages.smp_missing": "ShadowMountPlus اجرا نمی‌شود.",
   "packages.smp_missing_hint": "برنامه‌ها نصب می‌شوند، اما فقط وقتی آن اجرا شود در صفحه اصلی دیده می‌شوند.",
   "packages.target": "برنامه‌ها در {{path}} نصب می‌شوند",
+  "packages.explain": "اپ‌ها کاشی مخصوص خود را در صفحه اصلی PS5 می‌گیرند و مثل بازی باز می‌شوند؛ پیلودها بدون کاشی در پس‌زمینه اجرا می‌شوند و از Payload Manager شروع می‌شوند.",
   "packages.free": "فضای آزاد: {{size}}",
   "packages.smp_start": "اجرای ShadowMountPlus",
   "packages.empty": "هنوز برنامه‌ای در کاتالوگ نیست",

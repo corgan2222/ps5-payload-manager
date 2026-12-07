@@ -413,6 +413,7 @@
   "packages.smp_missing": "ShadowMountPlus non è in esecuzione.",
   "packages.smp_missing_hint": "Le app si installano, ma compaiono nella schermata Home solo quando è in esecuzione.",
   "packages.target": "Le app vanno in {{path}}",
+  "packages.explain": "Le app hanno un proprio riquadro nella schermata Home della PS5 e si aprono come un gioco; i payload girano in background senza riquadro e si avviano da Payload Manager.",
   "packages.free": "Libero: {{size}}",
   "packages.smp_start": "Avvia ShadowMountPlus",
   "packages.empty": "Ancora nessuna app nel catalogo",
