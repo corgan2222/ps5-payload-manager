@@ -44,6 +44,7 @@ import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGr
 import { runningPayloads, runningCards, norm, portByTitle } from './utils/processPayload'
 import useWebPorts from './hooks/useWebPorts'
 import { getRepoUrl } from './utils/payloadStatus'
+import { categoryLabel } from './utils/packages'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
 import PayloadIcon from './components/ui/PayloadIcon'
@@ -1263,7 +1264,7 @@ function App() {
                             : "bg-white/5 text-zinc-400 border-white/10 hover:text-white hover:bg-white/10"
                         )}
                       >
-                        {cat ? t(`category.${cat}`, cat) : t("storage_hub.category_all", "All")}
+                        {cat ? t(`category.${cat}`, categoryLabel(cat)) : t("storage_hub.category_all", "All")}
                       </button>
                     ))}
                   </div>
