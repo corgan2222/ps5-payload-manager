@@ -8,6 +8,10 @@
 * **Apps**: Get Payloads has a second tab, "Apps", with homebrew apps from ZIP releases. Install downloads the ZIP to the PS5, checks it and unpacks the app to `/data/homebrew`, where ShadowMountPlus puts it on the home screen; the dialog shows each step and the download speed. Cards show download and installed size, title ID and whether the app is installed, has an update or is already on the PS5; a warning appears when ShadowMountPlus is not running, with a button to start it. ZIP releases that only hold payloads show up in the Payloads tab with a "ZIP" badge.
 * **Groups**: Picking a category in Get Payloads opens a second row with its groups, such as file managers or saves, largest first; each card shows its group and a click on it filters by that group. The category chips show how many payloads they hold, and the category "PPSA38500" now reads "GTA VI".
 
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/apps.png" width="800" /></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/whats-new.png" width="800" /></p>
+
 ## v0.7.4 (Payload Manager NG)
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update; the new version starts with the next launch. New to NG? Send `pldmgr-ng_v0.7.4.elf` to your ELF loader once. What NG adds over the original: [v0.7.1](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.1) (catalog, dashboard, processes, GitHub sources, USB, autoload groups) and [v0.7.2](https://github.com/corgan2222/ps5-payload-manager/releases/tag/v0.7.2) (starter packs, firmware check, clean-up).
