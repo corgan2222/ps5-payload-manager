@@ -14,9 +14,12 @@ function githubReference(value) {
 
 // The actual download identifies the upstream repo/tag even when source is
 // an old repository alias or the release tag differs from the display version.
+// itsPLK's mirror re-hosts other projects' files under one release; its notes are not theirs.
 function releaseReference(payload) {
-  const refs = [payload?.source_direct, payload?.url, payload?.source, payload?.repository, payload?.repo_url]
+  const all = [payload?.source_direct, payload?.url, payload?.source, payload?.repository, payload?.repo_url]
     .map(githubReference).filter(Boolean);
+  const own = all.filter(ref => ref.repo.toLowerCase() !== 'itsplk/ps5-payloads-mirror');
+  const refs = own.length ? own : all;
   return refs.find(ref => ref.tag) || refs[0] || null;
 }
 

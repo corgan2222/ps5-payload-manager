@@ -20,6 +20,16 @@ test('version-only lookup handles optional v prefixes without choosing the newes
   assert.deepEqual(requests.map(url => url.split('/').pop()), ['1.2', 'v1.2']);
 });
 
+test('a payload re-hosted by the mirror takes its project repository, not the mirror release', () => {
+  const candidates = releaseCandidates({ version: '1.7beta12', source: 'https://github.com/drakmor/ShadowMountPlus/releases',
+    url: 'https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/ShadowMountPlus_1.7beta12.elf' });
+  assert.deepEqual(candidates.map(c => c.tag), ['1.7beta12', 'v1.7beta12']);
+  assert.ok(candidates.every(c => c.url.includes('/repos/drakmor/ShadowMountPlus/')));
+  // Only the mirror known: it is still used.
+  assert.equal(releaseCandidates({ version: '1', url: 'https://github.com/itsPLK/ps5-payloads-mirror/releases/download/payloads-mirror/x.elf' })[0].tag,
+    'payloads-mirror');
+});
+
 test('unsupported sources or missing version/tag do not make arbitrary release requests', () => {
   for (const payload of [null, {}, { version: '1', source: 'https://git.example.com/owner/repo' },
     { version: '1', source: 'https://github.com.evil.test/owner/repo' }, { source: 'https://github.com/owner/repo' }]) {
