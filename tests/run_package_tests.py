@@ -251,6 +251,9 @@ with tempfile.TemporaryDirectory(prefix="pldmgr-package-") as temp:
     check(status["bytes"] == status["total"] == sum(len(e[1]) for e in app_entries()), status)
     check((homebrew / "PPSA99575/eboot.bin").read_bytes() == eboot and (homebrew / "PPSA99575/data/big.bin").read_bytes() == big, "app files")
     check((homebrew / "PPSA99575/data/empty.txt").read_bytes() == b"", "empty file")
+    # Without the execute bits the PS5 refuses to start the app (0x80aa001a): every file is 0777, whatever the umask.
+    modes = {p.name: p.stat().st_mode & 0o777 for p in (homebrew / "PPSA99575").rglob("*") if p.is_file()}
+    check(modes and all(m == 0o777 for m in modes.values()), modes)
     check(records()["PPSA99575"]["id"] == "test-app" and records()["PPSA99575"]["version"] == "1.0", records())
     check(not leftovers(), leftovers())
 

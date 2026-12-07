@@ -329,8 +329,12 @@ int zip_extract_tree(FILE *zip, const ZipIndex *index, const char *prefix, const
         int dir_failed = ensure_dir_recursive(path);
         *slash = '/';
         if (dir_failed) return fail(err, err_size, "Could not create folder", e->name);
-        int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0666);
+        /* The PS5 refuses to start an app whose eboot.bin and modules lack the execute bits
+         * (launch error 0x80aa001a), so every file gets 0777 as FTP and other installers give it;
+         * fchmod because the process umask would clear bits from open()'s mode. */
+        int fd = open(path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0777);
         if (fd < 0) return fail(err, err_size, "Could not create file", e->name);
+        if (fchmod(fd, 0777)) { close(fd); return fail(err, err_size, "Could not set file permissions", e->name); }
         int rc = extract_entry(zip, index, e, fd, progress, context);
         if (!rc && fsync(fd)) rc = ZIP_IO_ERROR;
         if (close(fd) && !rc) rc = ZIP_IO_ERROR;
