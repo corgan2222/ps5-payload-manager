@@ -218,6 +218,8 @@
   "category.Games": "게임",
   "category.Files & Saves": "파일 & 세이브",
   "category.Monitoring & Debugging": "모니터링 & 디버깅",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "페이로드 충돌",
   "storage_hub.conflict_message": "“{{name}}”이(가) {{otherSource}}({{version}})에서 이미 설치되어 있습니다. {{thisSource}}에서도 설치하시겠습니까?",
   "storage_hub.conflict_replace": "교체",

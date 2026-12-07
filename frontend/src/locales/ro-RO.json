@@ -224,6 +224,8 @@
   "category.Games": "Jocuri",
   "category.Files & Saves": "Fișiere și salvări",
   "category.Monitoring & Debugging": "Monitorizare și depanare",
+  "category.AI": "IA",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "Conflict de payload-uri",
   "storage_hub.conflict_message": "„{{name}}” este deja instalat din {{otherSource}} ({{version}}). Instalați și din {{thisSource}}?",
   "storage_hub.conflict_replace": "Înlocuiește",

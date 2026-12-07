@@ -218,6 +218,8 @@
   "category.Games": "الألعاب",
   "category.Files & Saves": "الملفات والحفظ",
   "category.Monitoring & Debugging": "المراقبة والتصحيح",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "تعارض الحمولات",
   "storage_hub.conflict_message": "«{{name}}» مثبّت بالفعل من {{otherSource}} ({{version}}). هل تريد تثبيته أيضًا من {{thisSource}}؟",
   "storage_hub.conflict_replace": "استبدال",

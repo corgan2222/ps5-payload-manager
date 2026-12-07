@@ -218,6 +218,8 @@
   "category.Games": "ゲーム",
   "category.Files & Saves": "ファイル＆セーブデータ",
   "category.Monitoring & Debugging": "モニタリング＆デバッグ",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "ペイロードの競合",
   "storage_hub.conflict_message": "「{{name}}」は {{otherSource}}（{{version}}）からインストール済みです。{{thisSource}} からもインストールしますか？",
   "storage_hub.conflict_replace": "置き換える",

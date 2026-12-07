@@ -218,6 +218,8 @@
   "category.Games": "Juegos",
   "category.Files & Saves": "Archivos y Partidas guardadas",
   "category.Monitoring & Debugging": "Monitorización y Depuración",
+  "category.AI": "IA",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "Conflicto de payloads",
   "storage_hub.conflict_message": "«{{name}}» ya está instalado desde {{otherSource}} ({{version}}). ¿Instalar también desde {{thisSource}}?",
   "storage_hub.conflict_replace": "Reemplazar",

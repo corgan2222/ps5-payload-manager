@@ -2,7 +2,7 @@
 // optionally followed by "#port=<n>&category=<name>" chosen when adding it.
 
 export const CATEGORIES = [
-  'Files & Saves', 'Games', 'Loaders', 'Monitoring & Debugging',
+  'AI', 'Dev & Debug', 'Files & Saves', 'Games', 'Loaders', 'Monitoring & Debugging',
   'Networking & Servers', 'System & Jailbreak', 'Utilities & Tools',
 ];
 
@@ -51,6 +51,8 @@ const CATEGORY_WORDS = {
   'Loaders': ['loader', 'autoload', 'elfldr', 'payload loader'],
   'System & Jailbreak': ['kstuff', 'jailbreak', 'hen', 'kernel', 'fan', 'firmware', 'exploit', 'homebrew enabler'],
   'Monitoring & Debugging': ['debug', 'log', 'monitor', 'overlay', 'klog', 'temperature', 'metrics'],
+  'AI': ['llm', 'language model', 'gpt', 'codex', 'diffusion', 'inference', 'neural', 'chatbot', 'artificial intelligence'],
+  'Dev & Debug': ['debugger', 'breakpoint', 'memory editor', 'devtools', 'developer tool', 'disassembl', 'reverse engineering', 'gdb'],
 };
 
 // Best matching category for a README (and description); null if nothing fits clearly.

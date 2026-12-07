@@ -218,6 +218,8 @@
   "category.Games": "Игры",
   "category.Files & Saves": "Файлы и сохранения",
   "category.Monitoring & Debugging": "Мониторинг и отладка",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "Конфликт пейлоадов",
   "storage_hub.conflict_message": "«{{name}}» уже установлен из {{otherSource}} ({{version}}). Установить также из {{thisSource}}?",
   "storage_hub.conflict_replace": "Заменить",

@@ -220,6 +220,8 @@
   "category.Games": "遊戲",
   "category.Files & Saves": "檔案與存檔",
   "category.Monitoring & Debugging": "監控與除錯",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Dev & Debug",
   "storage_hub.conflict_title": "Payload 衝突",
   "storage_hub.conflict_message": "「{{name}}」已從 {{otherSource}}（{{version}}）安裝。是否也要從 {{thisSource}} 安裝？",
   "storage_hub.conflict_replace": "取代",

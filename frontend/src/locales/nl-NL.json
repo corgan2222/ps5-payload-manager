@@ -222,6 +222,8 @@
   "category.Games": "Spellen",
   "category.Files & Saves": "Bestanden en saves",
   "category.Monitoring & Debugging": "Monitoring en debugging",
+  "category.AI": "AI",
+  "category.Dev & Debug": "Ontwikkelen & debuggen",
   "storage_hub.conflict_title": "Payloadconflict",
   "storage_hub.conflict_message": "\"{{name}}\" is al geïnstalleerd vanuit {{otherSource}} ({{version}}). Ook installeren vanuit {{thisSource}}?",
   "storage_hub.conflict_replace": "Vervangen",

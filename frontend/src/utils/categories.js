@@ -11,4 +11,6 @@ export const extractCategories = () => {
   t('category.Games', 'Games');
   t('category.Files & Saves', 'Files & Saves');
   t('category.Monitoring & Debugging', 'Monitoring & Debugging');
+  t('category.AI', 'AI');
+  t('category.Dev & Debug', 'Dev & Debug');
 };
