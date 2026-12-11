@@ -167,6 +167,8 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
     info.names.push(proc.name);
     info.starts.push(proc.start || 0);
     info.launched = info.launched || Boolean(match?.launched);
+    // Found by the name heuristics alone: neither the file Payload Manager sent nor a declared name.
+    info.guessed = info.guessed || (!match?.launched && !owner);
     info.file = info.file || match?.file || '';
     info.port = info.port || payloadPort(proc, match?.payload);
     map.set(key, info);
@@ -199,10 +201,16 @@ export function ambiguousFiles(running = new Map()) {
 // (with or without ".elf", or cut at 19), or the same for the item's catalog entry (its
 // `filename`, its `process_names`). An installed "kstuff-ng_v1.04.elf" runs as "kstuff.elf",
 // the filename of its catalog entry.
-function itemMatchesRun(d, run, key, entry) {
+function itemMatchesRun(d, run, key, entry, inAutoload = false) {
   if (norm(d.filename) === key) return true;
   const names = run.names || [];
   if (names.some((n) => processNameMatches(n, d.filename))) return true;
+  // A guessed run names a family, not a file ("kstuff.elf": kstuff-ng, kstuff-lite, a USB test
+  // build). An item of that family in the autoload sequence is a candidate: the sequence ran it.
+  if (run.guessed && inAutoload && names.some((n) => {
+    const token = getBaseName(n).split(/[^a-z0-9]+/)[0] || '';
+    return token.length >= 4 && norm(d.filename).startsWith(token);
+  })) return true;
   // A process several entries declare is not claimed through a catalog entry (neutral hint).
   if (!entry || run.ambiguous) return false;
   if (entry.filename && (norm(entry.filename) === key || names.some((n) => processNameMatches(n, entry.filename)))) return true;
@@ -226,13 +234,14 @@ export function runningCards(items = [], running = new Map(), history = [], auto
     autoload.includes(d.key) || autoload.includes(d.path) ? 0 : 1, d.isUsb ? 1 : 0, recency(d)];
   const before = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
   const entries = new Map(items.map((d) => [d.key, entryOf(d)]));
+  const inAutoload = (d) => autoload.includes(d.key) || autoload.includes(d.path);
   const cards = new Map();
   // A certain match (the file sent) is placed first, so a guess cannot take its item.
   const runs = [...running.entries()].sort(([, a], [, b]) => (b.launched ? 1 : 0) - (a.launched ? 1 : 0));
   for (const [key, run] of runs) {
     let best = null, bestRank = null;
     for (const d of items) {
-      if (cards.has(d.key) || !itemMatchesRun(d, run, key, entries.get(d.key))) continue;
+      if (cards.has(d.key) || !itemMatchesRun(d, run, key, entries.get(d.key), inAutoload(d))) continue;
       const r = rank(d, run);
       if (!best || before(r, bestRank)) { best = d; bestRank = r; }
     }
