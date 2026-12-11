@@ -48,7 +48,7 @@ static void version_pattern(void) {
     CHECK(elf_info_version_at("0.10.3 ", 7) == 6);
     CHECK(elf_info_version_at("1.0-beta2", 9) == 9);
     CHECK(elf_info_version_at("12", 2) == 0);             /* a bare number */
-    CHECK(elf_info_version_at("192.168.1.10", 12) == 0);  /* an address */
+    CHECK(elf_info_version_at("203.0.113.10", 12) == 0);  /* an address */
     CHECK(elf_info_version_at("1.2x86", 6) == 0);         /* part of a word */
     CHECK(elf_info_version_at("123456.1", 8) == 0);       /* too many digits */
     CHECK(elf_info_version_at("1.", 2) == 0);
@@ -59,7 +59,7 @@ static void crafted(void) {
     static unsigned char file[8192];
     ElfInfo whole, bytewise;
     const char *strings[] = {
-        "clang version 18.1.8", "mbed TLS 3.6.0", "Listening on 192.168.1.10",
+        "clang version 18.1.8", "mbed TLS 3.6.0", "Listening on 203.0.113.10",
         "ps5-mvfg v0.10 by someone", "See https://github.com/example/ps5-mvfg.", "usage: ps5-mvfg [options]",
     };
     size_t length = build(file, sizeof(file), strings, 6);
