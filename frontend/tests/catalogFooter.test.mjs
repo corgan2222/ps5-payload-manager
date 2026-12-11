@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { catalogFooter, catalogUpdatedMs } from '../src/utils/catalogFooter.js';
 
 const NG = 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json';
@@ -33,6 +34,29 @@ test('several lists: the NG list is shown, the others are in the tooltip', () =>
   assert.ok(line.title.endsWith('\nOfficial Repository: L2026-12-11T13:00:00.000Z'), line.title);
   // Without the NG list the first one stands in.
   assert.equal(catalogFooter([official], t, fmt).sourceId, 'default');
+});
+
+test('PS5 local time: a UTC JavaScript zone with an offset of +60 minutes gives 15:10, German and English', () => {
+  // Run in a child process whose zone is UTC, like the PS5 browser's formatter.
+  const code = `import { footerFormats } from './src/utils/catalogFooter.js';
+    import { formatLocal, formatClockTime } from './src/utils/syncTime.js';
+    const ms = Date.parse('2026-12-11T14:10:46Z');
+    console.log(JSON.stringify([footerFormats('de-DE', 60).short(ms), footerFormats('en-US', 60).short(ms),
+      footerFormats('de-DE', 60).time(ms), formatLocal(ms, 'de-DE', { hour: '2-digit', minute: '2-digit' }, 60), formatClockTime(ms / 1000)]));`;
+  const out = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', code],
+    { cwd: new URL('../', import.meta.url), env: { ...process.env, TZ: 'UTC' }, encoding: 'utf8' }));
+  assert.match(out[0], /11\.12\..*15:10/);
+  assert.match(out[1], /12\/11.*03:10\s?PM/);
+  assert.equal(out[2], '15:10');
+  assert.equal(out[3], '15:10');
+  assert.equal(out[4], '14:10', 'the Date fields themselves stay UTC in a UTC zone');
+  // Without an explicit offset the Date fields decide: Europe/Berlin in winter is +60.
+  const berlin = execFileSync(process.execPath, ['--input-type=module', '-e',
+    `import { footerFormats } from './src/utils/catalogFooter.js';
+     Date.prototype.toLocaleString = function (l, o) { return Intl.DateTimeFormat(l, { ...o }).format(this); };
+     console.log(footerFormats('de-DE').time(Date.parse('2026-12-11T14:10:46Z')));`],
+  { cwd: new URL('../', import.meta.url), env: { ...process.env, TZ: 'Europe/Berlin' }, encoding: 'utf8' }).trim();
+  assert.equal(berlin, '15:10');
 });
 
 test('a failed fetch shows the cached list with its next attempt', () => {

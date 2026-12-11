@@ -1,5 +1,6 @@
 // The line under the version in the side menu: the state of the app's own payload list.
 import { normalizeUrl, SELF_UPDATE_REPOSITORY_URL } from './payloadStatus.js';
+import { formatLocal, localOffsetMinutes } from './syncTime.js';
 
 // Milliseconds of the catalog's "updated" (ISO 8601), or 0 when it has none or a broken one.
 export function catalogUpdatedMs(source) {
@@ -47,9 +48,10 @@ export function catalogFooter(sources = [], t, fmt) {
   };
 }
 
-// Date formats in the user's locale, for catalogFooter.
-export function footerFormats(locale) {
-  const make = (options) => (ms) => new Date(ms).toLocaleString(locale, options);
+// Date formats in the user's locale and the PS5's local time, for catalogFooter. offsetMinutes:
+// for tests; otherwise the local offset of each moment (see syncTime.js).
+export function footerFormats(locale, offsetMinutes) {
+  const make = (options) => (ms) => formatLocal(ms, locale, options, offsetMinutes ?? localOffsetMinutes(ms));
   return {
     short: make({ day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
     day: make({ day: '2-digit', month: '2-digit' }),
