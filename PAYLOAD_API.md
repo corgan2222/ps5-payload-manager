@@ -294,6 +294,23 @@ Payload Manager tries again by itself (about once a minute, every five minutes
 after 30 failures in a row). `/repository_payloads` reports the same per list,
 plus `stale: true` when it shows the last saved copy instead.
 
+### `GET /repository_payloads`
+
+A catalog entry that declares dependencies has `requires` and `recommends`
+arrays; entries without them have neither field. Payload Manager validates them
+when it reads the catalog and passes only valid items, in this form:
+
+```json
+"recommends":[{"order":"before","id":"ps5-mvfg-custom","min_version":"0.10","note":"for the in-game menu"}]
+```
+
+`order` is always present (`before` or `after`); `id`, `repo`, `file`,
+`min_version` and `note` only when the catalog gives them. The fields and the
+validation rules are in
+[CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#dependencies-requires-and-recommends).
+The web UI resolves and installs dependencies itself, one `/repository_install`
+per item; `/api/v1/` is unchanged.
+
 ---
 
 ## Updating your own payload
