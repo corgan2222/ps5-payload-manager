@@ -72,6 +72,7 @@ To create a repository, you must host a JSON file that conforms to the following
 | **`recommends`** (item-level) | Array | No | Payloads that are useful together with this one, but optional. Same format as `requires`. |
 | **`conflicts`** (item-level) | Array | No | Payloads that must not run together with this one. See [Conflicts](#conflicts). |
 | **`process_names`** (item-level) | Array of strings | No | Names the payload's processes run under when they differ from its file name. See [Process names](#process-names). |
+| **`ports`** (item-level) | Array | No | Further ports besides `port`, each with a name. See [Further ports](#further-ports). |
 
 ---
 
@@ -200,6 +201,26 @@ knows its file.
 Put `conflicts` and `process_names` after `requires` and `recommends`, as the
 last keys of the entry, for the same reason as above. Payload Manager versions
 that do not know them skip them.
+
+## Further ports
+
+`ports` names the ports a payload opens besides its main `port`, each with a
+short name:
+
+```json
+"port": 9161,
+"ports": [ { "port": 9162, "name": "screenshots and videos" } ]
+```
+
+Each item needs a `port` (integer 1 to 65535, not the main port, not listed
+twice) and a `name` (1 to 60 characters, no control characters). At most 8; a
+malformed item is dropped on its own. On Active Processes, a web port found on
+the PS5 without a page title that is such a port of a running payload is shown
+as "<payload> · <name>" with the payload's icon; a port with its own page title
+keeps it. A further port the PS5's port search did not find is not listed.
+
+`ports` comes last in the entry, after `requires`, `recommends`, `conflicts` and
+`process_names`.
 
 Payload Manager versions without this feature, including the original by PLK
 (0.6 and later read each entry with a parser that skips unknown members, arrays
