@@ -308,6 +308,9 @@ when it reads the catalog and passes only valid items, in this form:
 `min_version` and `note` only when the catalog gives them. The fields and the
 validation rules are in
 [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#dependencies-requires-and-recommends).
+`conflicts` items have the same form without `order` and `min_version`;
+`process_names` is an array of strings. Both are described in
+[CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#conflicts).
 The web UI resolves and installs dependencies itself, one `/repository_install`
 per item; `/api/v1/` is unchanged.
 

@@ -69,6 +69,8 @@ To create a repository, you must host a JSON file that conforms to the following
 | **`source`** (item-level) | String | No | Link to the upstream source repository or releases page. |
 | **`requires`** (item-level) | Array | No | Payloads this one does not work without. See [Dependencies](#dependencies-requires-and-recommends). |
 | **`recommends`** (item-level) | Array | No | Payloads that are useful together with this one, but optional. Same format as `requires`. |
+| **`conflicts`** (item-level) | Array | No | Payloads that must not run together with this one. See [Conflicts](#conflicts). |
+| **`process_names`** (item-level) | Array of strings | No | Names the payload's processes run under when they differ from its file name. See [Process names](#process-names). |
 
 ---
 
@@ -143,6 +145,60 @@ where it closes, and a payload reached twice is listed once (required wins over
 recommended, the higher `min_version` wins). Below a recommended item everything
 counts as recommended. A required dependency that fails to install stops the
 install of the payload; a recommended one does not.
+
+## Conflicts
+
+`conflicts` names payloads that must not run together with this one, for
+example two frame generation builds on one game. Each item names the other
+entry like a dependency does: `id`, or `repo` with an optional `file`, and an
+optional `note`. `min_version` and `order` do not apply and are left out. At
+most 8 items. A conflict counts both ways: when A names B, B conflicts with A
+as well, so only one of the two entries has to declare it.
+
+```json
+"conflicts": [ { "id": "ps5-mvfg-auto-mvfg120", "note": "Both are ps5-mvfg builds; only one may run." } ]
+```
+
+What Payload Manager NG does with them:
+
+- Adding a payload to the autoload list or to a group asks first when its
+  partner is already in the same sequence (the base list together with the
+  groups loaded at startup, or the group itself): "Replace <partner>" puts it in
+  the partner's place, Cancel leaves everything as it was. A pair saved by an
+  older version is marked on both rows with a button to remove one of them.
+- `/set_config` refuses a change that puts a new conflicting pair into one
+  sequence (HTTP 409, `{"error":…,"conflict":["<id>","<id>"]}`). A pair the
+  stored lists already had keeps loading and saving. The daemon checks catalog
+  ids only, so a conflict should carry an `id`; the PS5-Repository-List builder
+  adds it where a `repo` + `file` reference resolves.
+- A starter pack names an installed payload that conflicts with one of its
+  members before it installs anything; that payload stays installed but does
+  not go into the pack's autoload group.
+- Starting a payload by hand while its partner runs asks first, with Cancel
+  focused.
+- The details of a payload list "Conflicts with" and the partner's state.
+
+## Process names
+
+`process_names` lists the names a payload's processes run under, when they
+differ from its file name: an auto-launcher and the payload it starts, for
+example. Up to 8 names of at most 31 characters, letters, digits, `.`, `_` and
+`-`. A name with or without `.elf` matches; the PS5 keeps 19 characters of a
+process name, and a name cut there matches too.
+
+```json
+"process_names": [ "auto-ps5-mvfg.elf", "ps5-mvfg.elf" ]
+```
+
+A running process with a declared name counts as that payload, for an installed
+copy and for one that runs without being installed. When several entries
+declare the same name, the process belongs to the one of them that is
+installed; with none or more than one installed, each shows "A payload with this
+process name is running" instead of claiming one.
+
+Put `conflicts` and `process_names` after `requires` and `recommends`, as the
+last keys of the entry, for the same reason as above. Payload Manager versions
+that do not know them skip them.
 
 Payload Manager versions without this feature, including the original by PLK
 (0.6 and later read each entry with a parser that skips unknown members, arrays
