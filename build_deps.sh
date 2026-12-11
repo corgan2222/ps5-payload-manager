@@ -17,7 +17,11 @@ export NM=prospero-nm
 export RANLIB=prospero-ranlib
 
 echo "=== 1. Building libmicrohttpd 1.0.1 ==="
-wget -O libmicrohttpd.tar.gz https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.1.tar.gz
+# ftp.gnu.org is sometimes unreachable from CI runners: the GNU mirror redirector is tried next,
+# and the checksum makes either source the same file.
+wget -T 30 -t 2 -O libmicrohttpd.tar.gz https://ftp.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.1.tar.gz \
+  || wget -T 30 -t 2 -O libmicrohttpd.tar.gz https://ftpmirror.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.1.tar.gz
+echo "a89e09fc9b4de34dde19f4fcb4faaa1ce10299b9908db1132bbfa1de47882b94  libmicrohttpd.tar.gz" | sha256sum -c -
 tar xf libmicrohttpd.tar.gz
 cd libmicrohttpd-1.0.1
 ./configure --host=x86_64-pc-freebsd12 \
