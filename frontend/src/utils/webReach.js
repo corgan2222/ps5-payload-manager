@@ -18,7 +18,16 @@ export function reachHost(ip, hostname) {
   return local(ip) ? '' : ip;
 }
 
-const defaultFetch = (url, signal) => fetch(url, { mode: 'no-cors', cache: 'no-store', signal });
+// The check's result, or null when it does not work in this browser: an ad blocker or a policy can
+// refuse every request to another port at once. It works when a port other than the page's own
+// answered; otherwise the list stays as the PS5 reported it.
+export function usableReach(reach, ownPort) {
+  if (!reach) return null;
+  for (const [port, state] of reach) if (port !== ownPort && state === 'yes') return reach;
+  return null;
+}
+
+const defaultFetch =(url, signal) => fetch(url, { mode: 'no-cors', cache: 'no-store', signal });
 
 /**
  * Asks each port for "/" over the network, at most `limit` at a time, each for `timeout` ms.

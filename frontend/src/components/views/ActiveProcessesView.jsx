@@ -8,7 +8,7 @@ import { compareVersions } from '../../utils/versions'
 import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces, processOwners } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import { killProcess, killErrorText } from '../../utils/processKill'
-import { checkReach, reachHost } from '../../utils/webReach'
+import { checkReach, reachHost, usableReach } from '../../utils/webReach'
 import PayloadIcon from '../ui/PayloadIcon'
 import Section from '../ui/Section'
 import useWebPorts from '../../hooks/useWebPorts'
@@ -106,7 +106,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, ip = '', items = [], launc
     return () => { alive = false }
   }, [host, checkKey, rescanKey])
   const webOpen = useMemo(() => (host && !reach ? [] : webInterfaces(webPorts, candidates, window.location.hostname,
-    processOwners(processes, describe), host ? reach : null)), [webPorts, candidates, processes, describe, host, reach])
+    processOwners(processes, describe), host ? usableReach(reach, Number(window.location.port) || 8084) : null)), [webPorts, candidates, processes, describe, host, reach])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)

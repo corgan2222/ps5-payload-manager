@@ -124,12 +124,12 @@ export function processOwners(processes = [], describe) {
 // from the PS5's socket table) a catalog port of another process does not name it; the owner's
 // payload (owners: pid -> { name, payload }) gives the icon and, without a title, the name. A port
 // without a page (web: false) is listed only as a catalog port of its running payload.
-// reach (port -> 'yes' | 'no' | 'blocked', from checkReach), when given, decides instead: only a
-// port the network reaches is listed, also one without a page on loopback; a port the browser may
-// not ask ('blocked') is listed as before and marked `unchecked`.
+// reach (port -> 'yes' | 'no' | 'blocked', from checkReach, only when the check works in this
+// browser: see usableReach) only narrows the list: a port the network does not reach ('no') drops
+// out, it never adds one. A port the browser may not ask ('blocked') is marked `unchecked`.
 export function webInterfaces(ports = [], candidates = [], host, owners = new Map(), reach = null) {
   const byPort = new Map(candidates.map((c) => [c.port, c]));
-  const listed = (port, onLoopback) => (reach ? reach.get(port) === 'yes' || (reach.get(port) === 'blocked' && onLoopback) : onLoopback);
+  const listed = (port, onLoopback) => onLoopback && reach?.get(port) !== 'no';
   const found = ports
     .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
     .map((p) => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkReach, reachHost, BAD_PORTS } from '../src/utils/webReach.js';
+import { checkReach, reachHost, usableReach, BAD_PORTS } from '../src/utils/webReach.js';
 import { webCandidates, webInterfaces, webPortList, processOwners } from '../src/utils/processPayload.js';
 
 // The PS5 as a PC on the network sees it: pages, a 401, a 403 with no body; silent ports and a
@@ -50,29 +50,29 @@ const radio = { id: 'radio', name: 'Free Radio FM', filename: 'gta6-free-radio-f
 const describe = (proc) => (proc.name === 'gta6-free-radio-f' ? { label: 'Free Radio FM', payload: radio } : { label: null, payload: null });
 const processes = [{ pid: 30, name: 'gta6-free-radio-f', is_daemon: true }];
 const rows = (answer, reach) => webInterfaces(webPortList(answer), webCandidates(processes, describe, 'ps5'), 'ps5',
-  processOwners(processes, describe), reach).map((w) => [w.port, w.name, Boolean(w.unchecked)]);
-const scan = { source: 'scan', ports: [{ port: 9160, title: 'Inside Only' }, { port: 9797, title: 'Home Screen Manager' }, { port: 6000, title: 'X Page' }],
+  processOwners(processes, describe), usableReach(reach, 8084)).map((w) => [w.port, w.name, Boolean(w.unchecked)]);
+const scan = { source: 'scan',
+  ports: [{ port: 8084, title: 'Payload Manager' }, { port: 9160, title: 'Inside Only' }, { port: 9161, title: 'PS Export Bridge' },
+    { port: 9797, title: 'Home Screen Manager' }, { port: 10101, title: 'ShadowMount+ Library' }, { port: 6000, title: 'X Page' }],
   other: [{ port: 9180 }, { port: 9120 }, { port: 9295 }] };
-const reach = new Map([[9160, 'no'], [9797, 'yes'], [9180, 'yes'], [9120, 'no'], [9295, 'yes'], [6000, 'blocked']]);
+const before = rows(scan, null);
 
-test('9180: 403 on loopback, reachable, the radio runs: listed once with the catalog name', () => {
-  assert.deepEqual(rows(scan, reach).filter((r) => r[0] === 9180), [[9180, 'Free Radio FM', false]]);
+test('a browser that blocks every other port: the list stays as before the check', async () => {
+  const blocked = async (url) => { if (new URL(url).port !== '8084') throw new TypeError('net::ERR_BLOCKED_BY_CLIENT'); return {}; };
+  const reach = await checkReach([8084, 9160, 9161, 9180, 9797, 10101, 9120, 9295, 6000], 'ps5.example', { fetcher: blocked });
+  assert.equal(usableReach(reach, 8084), null);
+  assert.deepEqual(rows(scan, reach), before);
+  assert.deepEqual(before.map((r) => [r[0], r[1]]).sort((a, b) => a[0] - b[0]), [[6000, 'X Page'], [8084, 'Payload Manager'], [9160, 'Inside Only'],
+    [9161, 'PS Export Bridge'], [9180, 'Free Radio FM'], [9797, 'Home Screen Manager'], [10101, 'ShadowMount+ Library']]);
 });
 
-test('a loopback-only page and a silent port are not listed; a reachable page is', () => {
-  const ports = rows(scan, reach).map((r) => r[0]);
-  assert.equal(ports.includes(9160), false);
-  assert.equal(ports.includes(9120), false);
-  assert.deepEqual(rows(scan, reach).find((r) => r[0] === 9797), [9797, 'Home Screen Manager', false]);
-  // Reachable without a page on loopback and without a catalog entry: listed by its number.
-  assert.deepEqual(rows(scan, reach).find((r) => r[0] === 9295), [9295, 'Port 9295', false]);
-});
-
-test('a bad port is listed as before, marked as not checked', () => {
-  assert.deepEqual(rows(scan, reach).find((r) => r[0] === 6000), [6000, 'X Page', true]);
-});
-
-test('without a reach map the loopback rule stays', () => {
-  const ports = rows(scan, null).map((r) => r[0]);
-  assert.ok(ports.includes(9160) && ports.includes(9180) && !ports.includes(9295));
+test('a working check drops the loopback-only page and keeps the rest', () => {
+  const reach = new Map([[8084, 'yes'], [9160, 'no'], [9161, 'yes'], [9180, 'yes'], [9797, 'yes'], [10101, 'yes'], [9120, 'no'], [9295, 'yes'], [6000, 'blocked']]);
+  const listed = rows(scan, reach);
+  assert.equal(listed.some((r) => r[0] === 9160), false);
+  assert.deepEqual(listed.filter((r) => r[0] === 9180), [[9180, 'Free Radio FM', false]]);
+  // Reachable, no page on loopback, no catalog entry: the check adds nothing (Remote Play).
+  assert.equal(listed.some((r) => r[0] === 9295 || r[0] === 9120), false);
+  assert.deepEqual(listed.find((r) => r[0] === 6000), [6000, 'X Page', true]);
+  assert.equal(listed.length, before.length - 1);
 });
