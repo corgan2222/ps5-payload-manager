@@ -535,5 +535,9 @@
   "footer.catalog_count": "Payloadok: {{n}}",
   "footer.catalog_fetched": "A PS5 letöltötte: {{date}}",
   "footer.catalog_failed_retry": "Az utolsó letöltés sikertelen; következő próba {{time}}",
-  "footer.catalog_failed": "Az utolsó letöltés sikertelen"
+  "footer.catalog_failed": "Az utolsó letöltés sikertelen",
+  "process.still_there": "{{name}} nem állt le: még fut, állapot: {{state}}",
+  "process.stopped": "megállítva",
+  "active_processes.web_rescan": "Keresés újra",
+  "active_processes.web_unchecked": "hálózatról nem ellenőrizve"
 }

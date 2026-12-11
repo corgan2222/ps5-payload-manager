@@ -537,5 +537,9 @@
   "footer.catalog_count": "Payload: {{n}}",
   "footer.catalog_fetched": "Scaricato dalla PS5: {{date}}",
   "footer.catalog_failed_retry": "Ultimo download non riuscito; prossimo tentativo {{time}}",
-  "footer.catalog_failed": "Ultimo download non riuscito"
+  "footer.catalog_failed": "Ultimo download non riuscito",
+  "process.still_there": "{{name}} non è terminato: ancora presente, stato {{state}}",
+  "process.stopped": "fermato",
+  "active_processes.web_rescan": "Cerca di nuovo",
+  "active_processes.web_unchecked": "non verificato dalla rete"
 }

@@ -539,5 +539,9 @@
   "footer.catalog_count": "Пейлоадов: {{n}}",
   "footer.catalog_fetched": "Загружен PS5: {{date}}",
   "footer.catalog_failed_retry": "Последняя загрузка не удалась; следующая попытка {{time}}",
-  "footer.catalog_failed": "Последняя загрузка не удалась"
+  "footer.catalog_failed": "Последняя загрузка не удалась",
+  "process.still_there": "{{name}} не завершился: всё ещё есть, состояние {{state}}",
+  "process.stopped": "остановлен",
+  "active_processes.web_rescan": "Искать снова",
+  "active_processes.web_unchecked": "не проверено по сети"
 }

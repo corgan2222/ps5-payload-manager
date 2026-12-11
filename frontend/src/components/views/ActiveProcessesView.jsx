@@ -5,8 +5,10 @@ import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info
 import { useTranslation, Trans } from 'react-i18next'
 import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
-import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces } from '../../utils/processPayload'
+import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces, processOwners } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
+import { killProcess, killErrorText } from '../../utils/processKill'
+import { checkReach, reachHost, usableReach } from '../../utils/webReach'
 import PayloadIcon from '../ui/PayloadIcon'
 import Section from '../ui/Section'
 import useWebPorts from '../../hooks/useWebPorts'
@@ -38,7 +40,7 @@ const Switch = ({ checked, onChange, label }) => (
   </label>
 )
 
-const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory = [], identify = null }) => {
+const ActiveProcessesView = ({ addToast, showConfirm, ip = '', items = [], launchHistory = [], identify = null }) => {
   const { t } = useTranslation()
   const [processes, setProcesses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -87,9 +89,24 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
 
   // Web interfaces: every port that serves a page, with the page's title. A payload from the catalog
   // with that port lends its name and icon.
-  const webPorts = useWebPorts()
-  const webOpen = useMemo(() => webInterfaces(webPorts, webCandidates(processes, describe, window.location.hostname),
-    window.location.hostname), [webPorts, processes, describe])
+  // Opening the page and its refresh ask the PS5 to look for web interfaces again.
+  const [rescanKey, setRescanKey] = useState(1)
+  const webPorts = useWebPorts(true, rescanKey)
+  const candidates = useMemo(() => webCandidates(processes, describe, window.location.hostname), [processes, describe])
+  // Each port is asked once more over the network, from this browser: a page on the PS5's loopback
+  // is not one a PC gets. Nothing is shown before the first check; a new one keeps the old list.
+  const host = reachHost(ip, window.location.hostname)
+  const checkKey = useMemo(() => [...new Set([...webPorts.map((p) => p.port), ...candidates.filter((c) => !c.further).map((c) => c.port)])]
+    .sort((a, b) => a - b).join(','), [webPorts, candidates])
+  const [reach, setReach] = useState(null)
+  useEffect(() => {
+    if (!host || !checkKey) return undefined
+    let alive = true
+    checkReach(checkKey.split(',').map(Number), host).then((result) => { if (alive) setReach(result) })
+    return () => { alive = false }
+  }, [host, checkKey, rescanKey])
+  const webOpen = useMemo(() => (host && !reach ? [] : webInterfaces(webPorts, candidates, window.location.hostname,
+    processOwners(processes, describe), host ? usableReach(reach, Number(window.location.port) || 8084) : null)), [webPorts, candidates, processes, describe, host, reach])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)
@@ -115,7 +132,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
       if (!controller.aborted) setLoading(false)
     }
   }, [showDetails])
-  const refresh = () => { setLoading(true); setError(false); void fetchProcesses() }
+  const refresh = () => { setLoading(true); setError(false); setRescanKey((k) => k + 1); void fetchProcesses() }
   useEffect(() => {
     aliveRef.current = true
     // StrictMode's setup/cleanup probe cancels this startup task before it can
@@ -160,17 +177,17 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
         const controller = createRequestScope()
         killRef.current = controller
         try {
-          const res = await mutationFetch(`/process_kill?pid=${proc.pid}`, { signal: controller.signal })
-          const data = await res.json()
+          const result = await killProcess(proc.pid, mutationFetch, { signal: controller.signal })
           if (controller.aborted) return
-          if (res.ok) {
+          if (result.ok) {
             setProcesses(prev => prev.filter(p => p.pid !== proc.pid));
             addToast(t("active_processes.kill_success", "Successfully killed {{name}}", { name: proc.name }))
-            clearTimeout(refreshTimerRef.current);
-            refreshTimerRef.current = setTimeout(fetchProcesses, 1000);
           } else {
-            addToast(data.error || t("active_processes.kill_failed", "Failed to kill {{name}}", { name: proc.name }), "error")
+            // The row stays: the process is still there (its state shows in the list).
+            addToast(killErrorText(t, proc.name, result), "error")
           }
+          clearTimeout(refreshTimerRef.current);
+          refreshTimerRef.current = setTimeout(fetchProcesses, 1000);
         } catch {
           if (controller.aborted) return
           addToast(t("active_processes.kill_error", "Error killing {{name}}", { name: proc.name }), "error")
@@ -192,17 +209,22 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
       </div>
 
       {webOpen.length > 0 && (
-        <Section id="proc-web" title={t("active_processes.web_title", "Web interfaces")} count={webOpen.length}>
+        <Section id="proc-web" title={t("active_processes.web_title", "Web interfaces")} count={webOpen.length}
+          actions={<button type="button" onClick={() => setRescanKey((k) => k + 1)} title={t("active_processes.web_rescan", "Search again")}
+            aria-label={t("active_processes.web_rescan", "Search again")} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">
+            <RefreshCw className="w-4 h-4" /></button>}>
           <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
             {webOpen.map((w) => (
               <a key={w.port} href={w.url} target="_blank" rel="noopener noreferrer"
                 className="glass-card rounded-2xl p-4 flex items-center gap-4 border-white/10 hover:border-ps-blue/50 hover:bg-ps-blue/5 transition-all">
                 {w.payload?.icon
-                  ? <PayloadIcon icon={w.payload.icon} name={w.name} className="w-10 h-10 text-lg shrink-0" />
+                  ? <PayloadIcon icon={w.payload.icon} name={w.payload.filename || w.name} className="w-10 h-10 text-lg shrink-0" />
                   : <div className="p-2.5 rounded-xl bg-ps-blue/10 text-ps-blue shrink-0"><Globe className="w-5 h-5" /></div>}
                 <div className="min-w-0 flex-1">
                   <div className="text-white font-bold truncate">{w.name}</div>
                   <div className="text-xs font-mono text-zinc-400 truncate">{w.url}</div>
+                  {/* A port browsers may not ask: listed from the PS5's own check alone. */}
+                  {w.unchecked && <div className="text-xs text-amber-300/80">{t("active_processes.web_unchecked", "not checked from the network")}</div>}
                 </div>
                 <ExternalLink className="w-4 h-4 text-ps-blue shrink-0" />
               </a>
@@ -252,7 +274,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                 )}>
                   <div className="flex items-center space-x-4 min-w-0 flex-1">
                     {payload?.icon ? (
-                      <PayloadIcon icon={payload.icon} name={p.name} className="w-12 h-12 text-xl shrink-0" />
+                      <PayloadIcon icon={payload.icon} name={payload.filename || p.name} className="w-12 h-12 text-xl shrink-0" />
                     ) : (
                       <div className={cn(
                         "p-3 rounded-xl flex-shrink-0",
@@ -265,6 +287,12 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                       <h3 className="text-xl font-bold text-white break-words">
                         {label || p.name}
                         {label && version && <span className="ml-2 align-middle text-xs font-mono font-bold text-zinc-300 bg-white/10 px-1.5 py-0.5 rounded uppercase">{version}</span>}
+                        {/* Looks like a running payload otherwise: a stopped process does nothing. */}
+                        {p.state === 'stop' && (
+                          <span className="ml-2 align-middle text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded uppercase">
+                            {t("process.stopped", "stopped")}
+                          </span>
+                        )}
                       </h3>
                       {candidates && (
                         <p className="text-sm text-amber-300 break-words">
@@ -275,6 +303,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-zinc-500 uppercase tracking-wider">
                         {p.title_id && <span>ID: <span className="text-zinc-300">{p.title_id}</span></span>}
                         <span>PID: <span className="text-zinc-300">{p.pid}</span></span>
+                        {showDetails && p.state && <span>{t("active_processes.state", "State")}: <span className={p.state === 'stop' ? "text-amber-300" : "text-zinc-300"}>{p.state}</span></span>}
                         <span>MEM: <span className="text-zinc-300">{p.memory.toFixed(1)} MiB</span></span>
                       </div>
                       {showDetails && <ProcessDetails proc={p} payload={payload}

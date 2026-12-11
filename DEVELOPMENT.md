@@ -372,7 +372,34 @@ older same-origin browser window can still make a valid POST without the marker.
 The frontend helper supplies the marker for normal actions; same-origin exit
 beacons can use the Origin/Referer path.
 
-These are browser CSRF checks, not a secret credential, LAN authentication or
+`GET /web_ports` finds the ports held for the network by binding: for every TCP
+port a fresh socket is bound to 127.0.0.1 and to the LAN address and closed at
+once (no listen, no `SO_REUSEADDR`), so no program sees a connection.
+`EADDRINUSE` on both addresses means a listener on the wildcard (`all`), on
+loopback only `console`, on the LAN address only `lan`; other errors leave the
+port out. Only `all` ports are listed. Each is asked for `/` once on loopback
+for its title: `{"scanning":false,"source":"bind","ports":[{"port":9161,"title":"..."}],"other":[{"port":9180}]}`;
+`other` holds ports without a page on loopback. Payload Manager's own port has
+to show as `all`; otherwise, or without a LAN address, every loopback port is
+connected to as before (`"source":"scan"`). The kernel sysctls for a socket
+list (`net.inet.tcp.pcblist`, `kern.proc.filedesc`) answer ENOENT on firmware
+12.20. A result is kept for 5 minutes; `?rescan=1` (sent when Active Processes
+opens or is refreshed) renews one older than 10 seconds.
+Active Processes then asks each of these ports and each catalog port of a
+running payload for `/` from the browser over the network (`frontend/src/utils/webReach.js`).
+That check only narrows the list, and only when a port other than the page's
+own answered; ports browsers refuse to fetch are listed unchecked.
+The DEV build has `GET /port_scope_diag`: every port that is not free with its
+scope, the LAN address, the scope of the own port and the time the probe took.
+
+`POST /process_kill?pid=<pid>` sends SIGTERM, waits up to 1.5 s, then SIGKILL and
+up to 1.5 s more. It answers 200 `{"ok":true,"message":"Killed"}` only when the
+process is gone (not in the process table, or a zombie its parent has not
+collected yet); 409 `{"ok":false,"message":"Still there, state stop","state":"stop"}`
+when it outlived SIGKILL (a stopped process can); 500 `{"ok":false,"message":"Failed to kill"}`
+for no such process or a refused signal; 400 without `pid`.
+
+The origin checks above are browser CSRF checks, not a secret credential, LAN authentication or
 DNS-rebinding protection. A terminal script/direct LAN application can provide
 its own headers and perform actions. Read responses are not access-controlled
 by a login either. Use a trusted local network; pairing/authentication remains

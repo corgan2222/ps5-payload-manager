@@ -16,6 +16,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include "process_records.h"
+#include "utils.h"
 
 #include "process_mgr.h"
 #include "history_mgr.h"
@@ -322,35 +323,66 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
     return jb.pos;
 }
 
-int process_kill(int pid) {
-    if (pid <= 0) return -1; /* Prevent killing kernel or init */
-
-    /* Prevent killing our own process */
-    if (pid == getpid()) return -1;
-
-    if (kill(pid, SIGTERM) != 0) {
-        if (errno == ESRCH) return -1;
-        return kill(pid, SIGKILL) == 0 ? 0 : -1;
+/* State of a process from the process table: 1 and its state name while it is there, 0 when it is
+ * not in the table or is a zombie (it ended, only its parent has not collected it yet). A table
+ * that cannot be read counts as "there": success is only reported for a process known to be gone. */
+static int table_state(pid_t pid, char *state, size_t size) {
+    unsigned char *data;
+    size_t remaining;
+    if (state && size) snprintf(state, size, "%s", "unknown");
+    if (process_snapshot(&data, &remaining) != 0) return 1;
+    const unsigned char *cursor = data;
+    ProcessRecord record;
+    int there = 0;
+    while (process_record_next(&cursor, &remaining, &record) > 0) {
+        if (record.pid != pid) continue;
+        there = record.stat != 5; /* 5: zombie */
+        if (there && state && size) snprintf(state, size, "%s", state_name(record.stat)[0] ? state_name(record.stat) : "unknown");
+        break;
     }
+    free(data);
+    return there;
+}
 
+static ProcessStateLookup state_lookup = table_state;
+void process_set_state_lookup(ProcessStateLookup lookup) { state_lookup = lookup ? lookup : table_state; }
+
+/* Gone: no such process any more, or only its zombie is left. */
+static int process_gone(pid_t pid, char *state, size_t size) {
+    if (kill(pid, 0) != 0 && errno == ESRCH) return 1;
+    return !state_lookup(pid, state, size);
+}
+
+/* Up to 1.5 s for the process to go. */
+static int wait_gone(pid_t pid, char *state, size_t size) {
     for (int i = 0; i < 30; i++) {
-        if (kill(pid, 0) != 0) {
-            if (errno == ESRCH) {
-                return 0;
-            }
-            break;
-        }
+        if (process_gone(pid, state, size)) return 1;
         usleep(50000);
     }
+    return process_gone(pid, state, size);
+}
 
-    if (kill(pid, 0) != 0 && errno == ESRCH) {
-        return 0;
+int process_kill_ex(int pid, char *state, size_t size) {
+    if (state && size) state[0] = '\0';
+    if (pid <= 0) return PROCESS_KILL_FAILED; /* Prevent killing kernel or init */
+
+    /* Prevent killing our own process */
+    if (pid == getpid()) return PROCESS_KILL_FAILED;
+
+    if (kill(pid, SIGTERM) != 0) {
+        if (errno == ESRCH) return PROCESS_KILL_FAILED;
+    } else if (wait_gone(pid, state, size)) {
+        return PROCESS_KILL_OK;
     }
 
-    if (kill(pid, SIGKILL) == 0 || errno == ESRCH) {
-        return 0;
-    }
-    return -1;
+    /* A sent SIGKILL is not the end yet: a stopped process, for one, can stay. */
+    if (kill(pid, SIGKILL) != 0 && errno != ESRCH) return PROCESS_KILL_FAILED;
+    if (wait_gone(pid, state, size)) return PROCESS_KILL_OK;
+    return PROCESS_KILL_STILL_THERE;
+}
+
+int process_kill(int pid) {
+    return process_kill_ex(pid, NULL, 0);
 }
 
 /* ── Web pages on local ports ─────────────────────────────── */
@@ -436,10 +468,11 @@ static int web_port_title(unsigned short port, char *title, size_t size) {
     return web;
 }
 
-#define WEB_PORTS_MAX 32
-typedef struct { unsigned short port; char title[96]; } WebPort;
+#define WEB_PORTS_MAX 64
+/* web: answered "/" with a page. */
+typedef struct { unsigned short port; char title[96]; int web; } WebPort;
 static WebPort web_ports[WEB_PORTS_MAX];
-static int web_port_count, web_ports_scanning;
+static int web_port_count, web_ports_scanning, web_ports_by_binding;
 static time_t web_ports_scanned;
 static pthread_mutex_t web_ports_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -494,34 +527,164 @@ static int open_ports_in(unsigned first, unsigned last, unsigned short *out, int
     return found;
 }
 
-/* ponytail: a full loopback scan in the background, at most once a minute; a per-process socket list
- * would be exact, but kern.file and kern.proc.filedesc are missing on the PS5 (12.20). */
-static void *web_ports_scan(void *argument) {
-    (void)argument;
+/* Fallback when binding cannot tell: connect to every loopback port. A port without a page on
+ * loopback is kept with web = 0 ("other"): its page may be one only the network gets. */
+static int web_ports_by_connect(WebPort *found) {
     unsigned short open[WEB_PORTS_MAX * 4];
     int open_count = 0;
     for (unsigned first = 1; first <= 65535 && open_count < (int)(sizeof(open) / sizeof(open[0])); first += WEB_SCAN_BATCH) {
         unsigned last = first + WEB_SCAN_BATCH - 1 > 65535 ? 65535 : first + WEB_SCAN_BATCH - 1;
         open_count += open_ports_in(first, last, open + open_count, (int)(sizeof(open) / sizeof(open[0])) - open_count);
     }
-    WebPort found[WEB_PORTS_MAX];
     int count = 0;
-    for (int i = 0; i < open_count && count < WEB_PORTS_MAX; i++)
-        if (web_port_title(open[i], found[count].title, sizeof(found[count].title))) found[count++].port = open[i];
+    for (int i = 0; i < open_count && count < WEB_PORTS_MAX; i++) {
+        memset(&found[count], 0, sizeof(found[count]));
+        found[count].web = web_port_title(open[i], found[count].title, sizeof(found[count].title));
+        found[count++].port = open[i];
+    }
+    return count;
+}
+
+/* ── Port scopes by binding ───────────────────────────────── */
+
+/* Which addresses hold a port, from two bind attempts: errno of the bind on 127.0.0.1 and on the
+ * LAN address (0 when the bind succeeded, so the port was free there). */
+int port_scope_classify(int loopback_error, int lan_error) {
+    if (!loopback_error && !lan_error) return PORT_SCOPE_FREE;
+    if (loopback_error == EADDRINUSE && lan_error == EADDRINUSE) return PORT_SCOPE_NETWORK;
+    if (loopback_error == EADDRINUSE && !lan_error) return PORT_SCOPE_LOOPBACK;
+    if (lan_error == EADDRINUSE && !loopback_error) return PORT_SCOPE_LAN;
+    return PORT_SCOPE_UNKNOWN; /* EACCES for a low port and the like */
+}
+
+const char *port_scope_name(int scope) {
+    static const char *names[] = { "free", "all", "console", "lan", "unknown" };
+    return scope >= 0 && scope <= PORT_SCOPE_UNKNOWN ? names[scope] : "unknown";
+}
+
+/* Bind address:port and let it go at once: 0 when the port was free there, else the errno. *fd is
+ * an unbound socket to try; a failed bind leaves it unbound for the next port, a successful one
+ * uses it up (a bound socket cannot be bound again). No listen, no SO_REUSEADDR: no program ever
+ * sees anything. */
+static int bind_probe(int *fd, in_addr_t address, unsigned short port) {
+    if (*fd < 0 && (*fd = socket(AF_INET, SOCK_STREAM, 0)) < 0) return errno ? errno : EMFILE;
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof(a));
+    a.sin_family = AF_INET;
+    a.sin_port = htons(port);
+    a.sin_addr.s_addr = address;
+    if (bind(*fd, (struct sockaddr *)&a, sizeof(a)) == 0) {
+        close(*fd);
+        *fd = -1;
+        return 0;
+    }
+    return errno ? errno : EIO;
+}
+
+int port_scopes(uint32_t lan, unsigned first, unsigned last, PortScope *out, int room, long long *elapsed_ms) {
+    long long started = monotonic_ms();
+    int loop_fd = -1, lan_fd = -1, count = 0;
+    for (unsigned port = first; port && port <= last && port <= 65535; port++) {
+        int loopback_error = bind_probe(&loop_fd, htonl(INADDR_LOOPBACK), (unsigned short)port);
+        if (loopback_error == EMFILE || loopback_error == ENFILE) { count = -1; break; }
+        int scope = port_scope_classify(loopback_error, bind_probe(&lan_fd, lan, (unsigned short)port));
+        if (scope != PORT_SCOPE_FREE && count < room) out[count++] = (PortScope){ (unsigned short)port, (unsigned char)scope };
+    }
+    if (loop_fd >= 0) close(loop_fd);
+    if (lan_fd >= 0) close(lan_fd);
+    if (elapsed_ms) *elapsed_ms = monotonic_ms() - started;
+    return count;
+}
+
+static unsigned bind_first = 1, bind_last = 65535;
+static unsigned short bind_own = MENU_PORT;
+void web_ports_set_bind_range(unsigned first, unsigned last, unsigned short own) {
+    bind_first = first;
+    bind_last = last;
+    bind_own = own;
+}
+
+#define PORT_SCOPES_MAX 512
+/* The ports held for the network, -1 when binding cannot tell: no LAN address, or Payload
+ * Manager's own listener (held on every address) does not show as held for the network. */
+static int web_ports_by_bind(WebPort *found) {
+    char ip[INET_ADDRSTRLEN];
+    struct in_addr lan;
+    if (pldmgr_get_local_ip(ip, sizeof(ip)) != 0 || inet_pton(AF_INET, ip, &lan) != 1 || !lan.s_addr) return -1;
+    PortScope *held = malloc(sizeof(*held) * PORT_SCOPES_MAX);
+    if (!held) return -1;
+    long long elapsed = 0;
+    int n = port_scopes(lan.s_addr, bind_first, bind_last, held, PORT_SCOPES_MAX, &elapsed);
+    int own = 0;
+    for (int i = 0; i < n && !own; i++) own = held[i].port == bind_own && held[i].scope == PORT_SCOPE_NETWORK;
+    pldmgr_log("[PLDMGR] Port scopes by binding: %d held in %lld ms, own port %u %s\n", n, elapsed, bind_own,
+               own ? "seen" : "not seen, connect scan instead");
+    int count = own ? 0 : -1;
+    for (int i = 0; own && i < n && count < WEB_PORTS_MAX; i++) {
+        if (held[i].scope != PORT_SCOPE_NETWORK || web_port_skipped(held[i].port)) continue;
+        memset(&found[count], 0, sizeof(found[count]));
+        found[count].port = held[i].port;
+        found[count].web = web_port_title(held[i].port, found[count].title, sizeof(found[count].title));
+        count++;
+    }
+    free(held);
+    return count;
+}
+
+/* In the background, at most every 5 minutes: ports held for the network by binding, each asked
+ * for "/" once on loopback for its title. When binding cannot tell: the connect scan. */
+static void *web_ports_scan(void *argument) {
+    (void)argument;
+    WebPort found[WEB_PORTS_MAX];
+    int count = web_ports_by_bind(found), by_bind = count >= 0;
+    if (!by_bind) count = web_ports_by_connect(found);
     pthread_mutex_lock(&web_ports_mutex);
     memcpy(web_ports, found, sizeof(found[0]) * (size_t)count);
     web_port_count = count;
+    web_ports_by_binding = by_bind;
     web_ports_scanned = time(NULL);
     web_ports_scanning = 0;
     pthread_mutex_unlock(&web_ports_mutex);
     return NULL;
 }
 
+size_t port_scope_diag_json(char *buf, size_t max_size) {
+    if (!buf || !max_size) return 0;
+    char ip[INET_ADDRSTRLEN] = "";
+    struct in_addr lan = { 0 };
+    int have_lan = pldmgr_get_local_ip(ip, sizeof(ip)) == 0 && inet_pton(AF_INET, ip, &lan) == 1 && lan.s_addr;
+    PortScope *held = malloc(sizeof(*held) * PORT_SCOPES_MAX);
+    if (!held) return 0;
+    long long elapsed = 0;
+    int n = have_lan ? port_scopes(lan.s_addr, bind_first, bind_last, held, PORT_SCOPES_MAX, &elapsed) : 0;
+    const char *own = "free";
+    for (int i = 0; i < n; i++) if (held[i].port == bind_own) own = port_scope_name(held[i].scope);
+    JsonListBuilder jb = { buf, max_size, 0, 1, 0 };
+    json_append(&jb, "{\"lan\":\"%s\",\"elapsed_ms\":%lld,\"held\":%d,\"own_port\":%u,\"own_scope\":\"%s\",\"ports\":[",
+                have_lan ? ip : "", elapsed, n, bind_own, own);
+    for (int i = 0; i < n; i++)
+        json_append(&jb, "%s{\"port\":%u,\"scope\":\"%s\"}", i ? "," : "", held[i].port, port_scope_name(held[i].scope));
+    json_append(&jb, "]}\n");
+    free(held);
+    return jb.error ? 0 : jb.pos;
+}
+
+/* A connect scan costs every port a connect (the kernel rate-limits its RST answers), and every
+ * listed port gets a request, so a result is kept for 5 minutes. A rescan request (the user opened the list) renews one older than 10 s. */
+int web_ports_due(time_t now, time_t scanned, int rescan) {
+    if (!scanned || now < scanned) return 1;
+    return now - scanned >= 300 || (rescan && now - scanned >= 10);
+}
+
 size_t web_ports_json(char *buf, size_t max_size) {
+    return web_ports_json_ex(buf, max_size, 0);
+}
+
+size_t web_ports_json_ex(char *buf, size_t max_size, int rescan) {
     if (!buf || !max_size) return 0;
     pthread_mutex_lock(&web_ports_mutex);
     time_t now = time(NULL);
-    if (!web_ports_scanning && (!web_ports_scanned || now - web_ports_scanned >= 60 || now < web_ports_scanned)) {
+    if (!web_ports_scanning && web_ports_due(now, web_ports_scanned, rescan)) {
         pthread_t thread;
         pthread_attr_t attr;
         pthread_attr_init(&attr);
@@ -531,13 +694,24 @@ size_t web_ports_json(char *buf, size_t max_size) {
         pthread_attr_destroy(&attr);
     }
     JsonListBuilder jb = { buf, max_size, 0, 1, 0 };
-    json_append(&jb, "{\"scanning\":%s,\"ports\":[", web_ports_scanning ? "true" : "false");
-    for (int i = 0; i < web_port_count; i++) {
-        char title_e[6 * sizeof(web_ports[i].title)];
-        json_escape_checked(&jb, web_ports[i].title, title_e, sizeof(title_e));
-        json_append(&jb, "%s{\"port\":%u,\"title\":\"%s\"}", i ? "," : "", web_ports[i].port, title_e);
+    json_append(&jb, "{\"scanning\":%s,\"source\":\"%s\"", web_ports_scanning ? "true" : "false",
+                web_ports_by_binding ? "bind" : "scan");
+    /* "ports": pages; "other": ports held for the network that gave no page on loopback. */
+    for (int pass = 1; pass >= 0; pass--) {
+        json_append(&jb, pass ? ",\"ports\":[" : ",\"other\":[");
+        int first = 1;
+        for (int i = 0; i < web_port_count; i++) {
+            if (web_ports[i].web != pass) continue;
+            char title_e[6 * sizeof(web_ports[i].title)];
+            json_escape_checked(&jb, web_ports[i].title, title_e, sizeof(title_e));
+            json_append(&jb, "%s{\"port\":%u", first ? "" : ",", web_ports[i].port);
+            if (pass) json_append(&jb, ",\"title\":\"%s\"", title_e);
+            json_append(&jb, "}");
+            first = 0;
+        }
+        json_append(&jb, "]");
     }
-    json_append(&jb, "]}\n");
+    json_append(&jb, "}\n");
     pthread_mutex_unlock(&web_ports_mutex);
     return jb.error ? 0 : jb.pos;
 }

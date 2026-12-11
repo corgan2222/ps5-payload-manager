@@ -535,5 +535,9 @@
   "footer.catalog_count": "پی‌لودها: {{n}}",
   "footer.catalog_fetched": "دریافت توسط PS5: {{date}}",
   "footer.catalog_failed_retry": "آخرین دریافت ناموفق بود؛ تلاش بعدی {{time}}",
-  "footer.catalog_failed": "آخرین دریافت ناموفق بود"
+  "footer.catalog_failed": "آخرین دریافت ناموفق بود",
+  "process.still_there": "{{name}} پایان نیافت: هنوز هست، وضعیت {{state}}",
+  "process.stopped": "متوقف",
+  "active_processes.web_rescan": "جستجوی دوباره",
+  "active_processes.web_unchecked": "از طریق شبکه بررسی نشد"
 }

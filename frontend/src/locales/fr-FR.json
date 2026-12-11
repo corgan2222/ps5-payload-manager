@@ -537,5 +537,9 @@
   "footer.catalog_count": "Payloads : {{n}}",
   "footer.catalog_fetched": "Récupérée par la PS5 : {{date}}",
   "footer.catalog_failed_retry": "Dernière récupération échouée ; prochain essai {{time}}",
-  "footer.catalog_failed": "Dernière récupération échouée"
+  "footer.catalog_failed": "Dernière récupération échouée",
+  "process.still_there": "{{name}} ne s’est pas arrêté : toujours là, état {{state}}",
+  "process.stopped": "arrêté",
+  "active_processes.web_rescan": "Rechercher à nouveau",
+  "active_processes.web_unchecked": "non vérifié depuis le réseau"
 }

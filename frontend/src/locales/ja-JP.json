@@ -533,5 +533,9 @@
   "footer.catalog_count": "ペイロード: {{n}}",
   "footer.catalog_fetched": "PS5 が取得: {{date}}",
   "footer.catalog_failed_retry": "前回の取得に失敗、次の試行 {{time}}",
-  "footer.catalog_failed": "前回の取得に失敗"
+  "footer.catalog_failed": "前回の取得に失敗",
+  "process.still_there": "{{name}} は終了しませんでした: まだ存在します、状態 {{state}}",
+  "process.stopped": "停止中",
+  "active_processes.web_rescan": "再検索",
+  "active_processes.web_unchecked": "ネットワークから未確認"
 }

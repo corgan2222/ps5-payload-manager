@@ -311,6 +311,8 @@ validation rules are in
 `conflicts` items have the same form without `order` and `min_version`;
 `process_names` is an array of strings. Both are described in
 [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#conflicts).
+`ports` lists further ports as `[{"port":9162,"name":"screenshots and videos"}]`, see
+[CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#further-ports).
 The web UI resolves and installs dependencies itself, one `/repository_install`
 per item; `/api/v1/` is unchanged.
 

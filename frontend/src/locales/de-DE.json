@@ -535,5 +535,9 @@
   "footer.catalog_count": "Payloads: {{n}}",
   "footer.catalog_fetched": "Von der PS5 abgerufen: {{date}}",
   "footer.catalog_failed_retry": "Letzter Abruf fehlgeschlagen; nächster Versuch {{time}}",
-  "footer.catalog_failed": "Letzter Abruf fehlgeschlagen"
+  "footer.catalog_failed": "Letzter Abruf fehlgeschlagen",
+  "process.still_there": "{{name}} wurde nicht beendet: noch da, Zustand {{state}}",
+  "process.stopped": "angehalten",
+  "active_processes.web_rescan": "Erneut suchen",
+  "active_processes.web_unchecked": "nicht über das Netzwerk geprüft"
 }

@@ -533,5 +533,9 @@
   "footer.catalog_count": "페이로드: {{n}}",
   "footer.catalog_fetched": "PS5가 가져옴: {{date}}",
   "footer.catalog_failed_retry": "마지막 가져오기 실패, 다음 시도 {{time}}",
-  "footer.catalog_failed": "마지막 가져오기 실패"
+  "footer.catalog_failed": "마지막 가져오기 실패",
+  "process.still_there": "{{name}}이(가) 종료되지 않았습니다: 아직 있음, 상태 {{state}}",
+  "process.stopped": "정지됨",
+  "active_processes.web_rescan": "다시 검색",
+  "active_processes.web_unchecked": "네트워크에서 확인 안 됨"
 }
