@@ -40,7 +40,7 @@ import CleanupModal from './components/ui/CleanupModal'
 import UpdatesSection from './components/ui/UpdatesSection'
 import UpdateAllDialog from './components/ui/UpdateAllDialog'
 import Section from './components/ui/Section'
-import { listUpdates, listUsbUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
+import { listUpdates, listUsbUpdates, updatesSectionState, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
 import { setCollapsed } from './utils/sections'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
@@ -1365,6 +1365,7 @@ function App() {
                   onInfo={showInfo && !isFavoriteEditMode && !isManageMode ? showInfo : undefined}
                   infoLabel={t("local_info.button", "Details")}
                   installedVersion={installedCopy?.version || null}
+                  installedNewer={Boolean(isUsb && installedCopy?.version && version && compareVersions(installedCopy.version, version) > 0)}
                   repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}
                   onOpenRepo={setExternalLinkUrl}
                   onStart={start}
@@ -1501,7 +1502,7 @@ function App() {
                       .filter(([, , cards]) => cards.length > 0)
                       .map(([id, title, cards], index) => (
                         <Section key={id} id={id} title={title} count={cards.length}
-                          className={(index > 0 || updates.length > 0 || usbUpdates.length > 0) && "border-t border-white/10 pt-8 md:pt-12"}>
+                          className={(index > 0 || updatesSectionState(updates, usbUpdates).show) && "border-t border-white/10 pt-8 md:pt-12"}>
                           <div className={gridCols}>
                             {cards}
                           </div>

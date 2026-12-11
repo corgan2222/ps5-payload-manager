@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpCircle, CloudDownload, EyeOff, FileText, Info, Loade
 import { cn, cleanDisplayName, middleClick, parsePayloadName } from '../../utils/helpers';
 import { getRepoUrl } from '../../utils/payloadStatus';
 import { compareVersions } from '../../utils/versions';
+import { updatesSectionState } from '../../utils/updates';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
 import Section from './Section';
@@ -15,18 +16,17 @@ import WhatsNewDialog from './WhatsNewDialog';
 export default function UpdatesSection({ updates, usbUpdates = [], installingId, ignoredCount, onUpdate, onUpdateAll, onInstallUsb, onIgnore, onResetIgnored, onOpenRepo, onShowDetails }) {
   const { t } = useTranslation();
   const [notesFor, setNotesFor] = useState(null);
-  if (!updates.length && !usbUpdates.length && !ignoredCount) return null;
+  const state = updatesSectionState(updates, usbUpdates);
+  if (!state.show) return null;
   const busy = installingId !== null && installingId !== undefined;
   const button = "inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold transition-all disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-ps-blue";
-  // Only USB files without an installed copy are offers; the others are information.
-  const usbOffers = usbUpdates.filter((u) => !u.installed).length;
   const title = [
-    `${t("app.dashboard.updates", "Updates available")}${updates.length ? ` (${updates.length})` : ''}`,
-    usbOffers ? t("app.dashboard.updates_on_usb", "on USB ({{n}})", { n: usbOffers }) : '',
+    `${t("app.dashboard.updates", "Updates available")}${state.installed ? ` (${state.installed})` : ''}`,
+    state.usbOffers ? t("app.dashboard.updates_on_usb", "on USB ({{n}})", { n: state.usbOffers }) : '',
   ].filter(Boolean).join(' · ');
   return (
     <Section id="dash-updates" title={title} accent className="scroll-mt-8" actions={<>
-        {updates.length > 0 && (
+        {state.updateAll && (
           <button type="button" data-focus-first onClick={onUpdateAll} disabled={busy} className={cn(button, "bg-ps-blue text-white hover:bg-ps-blue/80")}>
             <ArrowUpCircle className="w-4 h-4" />{t("app.dashboard.update_all", "Update all")}
           </button>

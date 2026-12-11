@@ -20,6 +20,7 @@ const PayloadButton = ({
   isRunning,
   port,
   installedVersion,
+  installedNewer = false,
   updateHint,
   onShowUpdate,
   onInfo,
@@ -106,7 +107,9 @@ const PayloadButton = ({
               )}
               {installedVersion && (
                 <span className={cn(chip, "text-emerald-300 bg-emerald-500/10")}>
-                  {t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
+                  {installedNewer
+                    ? t("app.dashboard.usb_older_than_installed", "Older than your installed copy ({{version}})", { version: installedVersion })
+                    : t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
                 </span>
               )}
               {updateHint && (

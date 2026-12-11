@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { listUpdates, listUsbUpdates, isIgnored, updateKey, loadIgnored } from '../src/utils/updates.js';
+import { listUpdates, listUsbUpdates, updatesSectionState, isIgnored, updateKey, loadIgnored } from '../src/utils/updates.js';
 
 const NG = 'https://corgan2222.github.io/PS5-Repository-List/json/payload_all.json';
 const sources = [{
@@ -52,6 +52,19 @@ test('usb updates: an installed copy with the same file name decides which catal
   const [hint] = listUsbUpdates(['/mnt/usb0/kstuff-1.03.elf'], () => lite, installed, (it) => (it.id === 'kstuff-ng' ? ng : null));
   assert.equal(hint.entry.id, 'kstuff-ng');
   assert.equal(hint.installed.version, 'v1.04');
+});
+
+test('updates section: shown only when something can be updated or installed', () => {
+  const info = { installed: { version: 'v1.04' } };
+  const offer = { installed: null };
+  const update = { key: 'x' };
+  // Only information rows: no section; they stay on the USB cards.
+  assert.deepEqual(updatesSectionState([], [info, info]), { show: false, updateAll: false, installed: 0, usbOffers: 0 });
+  // Only a USB offer: the section, without "Update all".
+  assert.deepEqual(updatesSectionState([], [offer, info]), { show: true, updateAll: false, installed: 0, usbOffers: 1 });
+  // Mixed: both counts, "Update all" for the installed ones.
+  assert.deepEqual(updatesSectionState([update], [offer, info]), { show: true, updateAll: true, installed: 1, usbOffers: 1 });
+  assert.equal(updatesSectionState([], []).show, false);
 });
 
 test('updates: a broken ignore list is treated as empty', () => {

@@ -42,6 +42,18 @@ export function listUpdates(sources = [], items = [], self = null, ignored = {})
 }
 
 /**
+ * What the dashboard's "Updates available" section shows. It appears only when something can be
+ * updated or installed: an installed update or a USB file without an installed copy. USB rows that
+ * are information only ("older than your installed copy") ride along when it appears anyway and
+ * otherwise stay on their USB cards. "Update all" covers installed updates only.
+ */
+export function updatesSectionState(updates = [], usbUpdates = []) {
+  const usbOffers = (usbUpdates || []).filter((u) => !u.installed).length;
+  const installed = (updates || []).length;
+  return { show: installed > 0 || usbOffers > 0, updateAll: installed > 0, installed, usbOffers };
+}
+
+/**
  * USB files the catalog has a newer version of. The dashboard's USB cards take their "Newer"
  * hint from this list, so the card and the updates section always agree. The version comes
  * from the file name. `installed` is an installed repository copy with the same base name; its
