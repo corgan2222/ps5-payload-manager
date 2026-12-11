@@ -511,5 +511,20 @@
   "update_all.start": "به‌روزرسانی {{n}} مورد اکنون",
   "update_all.intro": "این پی‌لودهای نصب‌شده یکی پس از دیگری به‌روز می‌شوند. پی‌لودی که به چیز دیگری نیاز دارد، اول می‌پرسد. فایل‌های روی USB همان‌طور می‌مانند.",
   "update_all.progress": "{{done}} از {{total}} انجام شد",
-  "update_all.summary": "به‌روز شد: {{ok}} · به‌روز نشد: {{failed}}"
+  "update_all.summary": "به‌روز شد: {{ok}} · به‌روز نشد: {{failed}}",
+  "running.maybe": "یک پی‌لود با این نام فرایند در حال اجراست",
+  "starter.running": "در حال اجرا",
+  "conflicts.title": "پی‌لودهایی که با هم سازگار نیستند",
+  "conflicts.message": "{{name}} و {{other}} نباید با هم اجرا شوند، پس نمی‌توانند در یک ترتیب بارگذاری خودکار باشند.",
+  "conflicts.replace": "جایگزینی {{other}}",
+  "conflicts.start_title": "با این حال اجرا شود؟",
+  "conflicts.start_message": "{{other}} در حال اجراست و {{name}} نباید همراه آن اجرا شود. ابتدا {{other}} را متوقف کنید.",
+  "conflicts.start_anyway": "با این حال اجرا کن",
+  "conflicts.pack_title": "تعارض در این بسته",
+  "conflicts.pack_message": "{{other}} نصب است و نباید همراه {{member}} اجرا شود. نصب می‌ماند اما به گروه بارگذاری خودکار اضافه نمی‌شود.",
+  "conflicts.pack_continue": "ادامه",
+  "conflicts.save_refused": "ذخیره نشد: {{a}} و {{b}} نباید با هم اجرا شوند.",
+  "conflicts.details_title": "ناسازگار با",
+  "conflicts.row_warning": "نباید همراه {{other}} اجرا شود",
+  "conflicts.remove_this": "حذف این مورد"
 }

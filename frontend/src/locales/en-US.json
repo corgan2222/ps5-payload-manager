@@ -511,5 +511,20 @@
   "update_all.start": "Update {{n}} now",
   "update_all.intro": "These installed payloads are updated one after another. A payload that needs more asks first. Files on USB stay as they are.",
   "update_all.progress": "{{done}} of {{total}} done",
-  "update_all.summary": "Updated: {{ok}} · Not updated: {{failed}}"
+  "update_all.summary": "Updated: {{ok}} · Not updated: {{failed}}",
+  "running.maybe": "A payload with this process name is running",
+  "starter.running": "Running",
+  "conflicts.title": "Payloads that exclude each other",
+  "conflicts.message": "{{name}} and {{other}} must not run together, so they cannot be in the same autoload sequence.",
+  "conflicts.replace": "Replace {{other}}",
+  "conflicts.start_title": "Start anyway?",
+  "conflicts.start_message": "{{other}} is running, and {{name}} must not run together with it. Stop {{other}} first.",
+  "conflicts.start_anyway": "Start anyway",
+  "conflicts.pack_title": "Conflicts in this pack",
+  "conflicts.pack_message": "{{other}} is installed and must not run together with {{member}}. It stays installed but is not put into the autoload group.",
+  "conflicts.pack_continue": "Continue",
+  "conflicts.save_refused": "Not saved: {{a}} and {{b}} must not run together.",
+  "conflicts.details_title": "Conflicts with",
+  "conflicts.row_warning": "Must not run together with {{other}}",
+  "conflicts.remove_this": "Remove this one"
 }

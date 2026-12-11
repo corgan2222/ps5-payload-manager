@@ -25,10 +25,15 @@ typedef struct RepoPayload {
     int port; /* optional "port": main TCP/UDP port the payload listens on, 0 = unknown */
     int stars; /* optional "stars": GitHub stars of the payload's repository, -1 = unknown */
     int fw_min, fw_max; /* optional supported firmware range as major*100+minor (10.40 -> 1040), 0 = no limit known */
-    /* Optional "requires"/"recommends": the valid dependencies, re-serialized
-     * as JSON members with a leading comma (",\"requires\":[...]"), "" when none. */
-    char deps[3072];
+    /* Optional "requires"/"recommends"/"conflicts"/"process_names": the valid
+     * items, re-serialized as JSON members with a leading comma
+     * (",\"requires\":[...]"), "" when none. */
+    char deps[4096];
 } RepoPayload;
+
+/* Calls found(id) for each catalog id the entry's "conflicts" names, until found
+ * returns nonzero (then returns that). Conflicts named by repo alone are skipped. */
+int repository_conflict_ids(const RepoPayload *item, int (*found)(const char *id, void *context), void *context);
 
 #define REPOSITORY_MAX_DEPENDENCIES 8
 #define REPOSITORY_DEP_NOTE_MAX 480 /* bytes; catalogs keep notes to 160 characters */

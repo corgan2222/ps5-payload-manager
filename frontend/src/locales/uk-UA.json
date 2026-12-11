@@ -515,5 +515,20 @@
   "update_all.start": "Оновити зараз: {{n}}",
   "update_all.intro": "Ці встановлені пейлоади оновлюються по черзі. Якщо пейлоаду потрібно більше, він спершу запитає. Файли на USB лишаються як є.",
   "update_all.progress": "Готово {{done}} з {{total}}",
-  "update_all.summary": "Оновлено: {{ok}} · Не оновлено: {{failed}}"
+  "update_all.summary": "Оновлено: {{ok}} · Не оновлено: {{failed}}",
+  "running.maybe": "Запущено пейлоад із цією назвою процесу",
+  "starter.running": "Запущено",
+  "conflicts.title": "Несумісні пейлоади",
+  "conflicts.message": "{{name}} і {{other}} не можна запускати разом, тому вони не можуть бути в одній послідовності автозавантаження.",
+  "conflicts.replace": "Замінити {{other}}",
+  "conflicts.start_title": "Усе одно запустити?",
+  "conflicts.start_message": "{{other}} запущено, а {{name}} не можна запускати разом із ним. Спершу зупиніть {{other}}.",
+  "conflicts.start_anyway": "Усе одно запустити",
+  "conflicts.pack_title": "Конфлікти в цьому наборі",
+  "conflicts.pack_message": "{{other}} встановлено, і він не може працювати разом із {{member}}. Він лишається встановленим, але не потрапляє до групи автозавантаження.",
+  "conflicts.pack_continue": "Продовжити",
+  "conflicts.save_refused": "Не збережено: {{a}} і {{b}} не можна запускати разом.",
+  "conflicts.details_title": "Несумісний із",
+  "conflicts.row_warning": "Не можна запускати разом із {{other}}",
+  "conflicts.remove_this": "Видалити цей"
 }

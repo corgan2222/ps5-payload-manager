@@ -509,5 +509,20 @@
   "update_all.start": "{{n}} 件を今すぐ更新",
   "update_all.intro": "これらのインストール済みペイロードを順番に更新します。追加が必要なペイロードは先に確認します。USB 上のファイルはそのままです。",
   "update_all.progress": "{{total}} 件中 {{done}} 件完了",
-  "update_all.summary": "更新済み: {{ok}} · 未更新: {{failed}}"
+  "update_all.summary": "更新済み: {{ok}} · 未更新: {{failed}}",
+  "running.maybe": "このプロセス名のペイロードが実行中です",
+  "starter.running": "実行中",
+  "conflicts.title": "同時に使えないペイロード",
+  "conflicts.message": "{{name}} と {{other}} は同時に実行できないため、同じ自動ロード順序に入れられません。",
+  "conflicts.replace": "{{other}} を置き換える",
+  "conflicts.start_title": "それでも起動しますか？",
+  "conflicts.start_message": "{{other}} が実行中で、{{name}} はこれと同時に実行できません。先に {{other}} を停止してください。",
+  "conflicts.start_anyway": "それでも起動",
+  "conflicts.pack_title": "このパックの競合",
+  "conflicts.pack_message": "{{other}} がインストールされており、{{member}} と同時に実行できません。インストールは残りますが、自動ロードグループには入りません。",
+  "conflicts.pack_continue": "続ける",
+  "conflicts.save_refused": "保存されませんでした: {{a}} と {{b}} は同時に実行できません。",
+  "conflicts.details_title": "競合する相手",
+  "conflicts.row_warning": "{{other}} と同時に実行できません",
+  "conflicts.remove_this": "これを削除"
 }

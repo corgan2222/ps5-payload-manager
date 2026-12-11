@@ -511,5 +511,20 @@
   "update_all.start": "{{n}} jetzt aktualisieren",
   "update_all.intro": "Diese installierten Payloads werden nacheinander aktualisiert. Braucht einer mehr, fragt er vorher. Dateien auf USB bleiben, wie sie sind.",
   "update_all.progress": "{{done}} von {{total}} erledigt",
-  "update_all.summary": "Aktualisiert: {{ok}} · Nicht aktualisiert: {{failed}}"
+  "update_all.summary": "Aktualisiert: {{ok}} · Nicht aktualisiert: {{failed}}",
+  "running.maybe": "Ein Payload mit diesem Prozessnamen läuft",
+  "starter.running": "Läuft",
+  "conflicts.title": "Payloads, die sich ausschließen",
+  "conflicts.message": "{{name}} und {{other}} dürfen nicht zusammen laufen und deshalb nicht in derselben Autoload-Folge stehen.",
+  "conflicts.replace": "{{other}} ersetzen",
+  "conflicts.start_title": "Trotzdem starten?",
+  "conflicts.start_message": "{{other}} läuft, und {{name}} darf nicht zusammen damit laufen. Beende zuerst {{other}}.",
+  "conflicts.start_anyway": "Trotzdem starten",
+  "conflicts.pack_title": "Konflikte in diesem Paket",
+  "conflicts.pack_message": "{{other}} ist installiert und darf nicht zusammen mit {{member}} laufen. Es bleibt installiert, kommt aber nicht in die Autoload-Gruppe.",
+  "conflicts.pack_continue": "Weiter",
+  "conflicts.save_refused": "Nicht gespeichert: {{a}} und {{b}} dürfen nicht zusammen laufen.",
+  "conflicts.details_title": "Schließt sich aus mit",
+  "conflicts.row_warning": "Darf nicht zusammen laufen mit {{other}}",
+  "conflicts.remove_this": "Diesen entfernen"
 }

@@ -513,5 +513,20 @@
   "update_all.start": "Actualizează acum {{n}}",
   "update_all.intro": "Aceste payload-uri instalate sunt actualizate unul după altul. Un payload care are nevoie de mai mult întreabă mai întâi. Fișierele de pe USB rămân neschimbate.",
   "update_all.progress": "{{done}} din {{total}} gata",
-  "update_all.summary": "Actualizate: {{ok}} · Neactualizate: {{failed}}"
+  "update_all.summary": "Actualizate: {{ok}} · Neactualizate: {{failed}}",
+  "running.maybe": "Rulează un payload cu acest nume de proces",
+  "starter.running": "Rulează",
+  "conflicts.title": "Payload-uri care se exclud",
+  "conflicts.message": "{{name}} și {{other}} nu trebuie să ruleze împreună, deci nu pot fi în aceeași secvență autoload.",
+  "conflicts.replace": "Înlocuiește {{other}}",
+  "conflicts.start_title": "Pornești oricum?",
+  "conflicts.start_message": "{{other}} rulează, iar {{name}} nu trebuie să ruleze împreună cu el. Oprește mai întâi {{other}}.",
+  "conflicts.start_anyway": "Pornește oricum",
+  "conflicts.pack_title": "Conflicte în acest pachet",
+  "conflicts.pack_message": "{{other}} este instalat și nu trebuie să ruleze împreună cu {{member}}. Rămâne instalat, dar nu intră în grupul autoload.",
+  "conflicts.pack_continue": "Continuă",
+  "conflicts.save_refused": "Nesalvat: {{a}} și {{b}} nu trebuie să ruleze împreună.",
+  "conflicts.details_title": "Se exclude cu",
+  "conflicts.row_warning": "Nu trebuie să ruleze împreună cu {{other}}",
+  "conflicts.remove_this": "Elimină-l pe acesta"
 }

@@ -1,5 +1,6 @@
 import { fwSupported } from './firmware.js';
 import { getBaseName } from './helpers.js';
+import { withoutConflicts } from './conflicts.js';
 
 // Curated by hand; ids are catalog ids, a nested list means "one of these".
 // ponytail: fixed in the frontend; move into the catalog when the packs need to change between releases
@@ -34,8 +35,16 @@ export function resolvePack(pack, findEntry, items = [], firmware = '') {
 }
 
 // Adds the pack's slots to the autoload group of that name (created without "load at startup").
-export function withPackGroup(groups, name, slots) {
+// With entryOf (key -> catalog entry), the group never holds two payloads that conflict: the
+// pack's own slots win over entries the group had before, the earlier pack slot over a later one.
+export function withPackGroup(groups, name, slots, entryOf = null) {
+  const clean = (entries) => {
+    if (!entryOf) return entries;
+    const ordered = [...slots.filter((s) => entries.includes(s)), ...entries.filter((e) => !slots.includes(e))];
+    const keep = new Set(withoutConflicts(ordered, entryOf).entries);
+    return entries.filter((e) => keep.has(e));
+  };
   const known = groups.find((g) => g.name === name);
-  if (!known) return [...groups, { name, autostart: false, entries: slots }];
-  return groups.map((g) => (g === known ? { ...g, entries: [...g.entries, ...slots.filter((s) => !g.entries.includes(s))] } : g));
+  if (!known) return [...groups, { name, autostart: false, entries: clean(slots) }];
+  return groups.map((g) => (g === known ? { ...g, entries: clean([...g.entries, ...slots.filter((s) => !g.entries.includes(s))]) } : g));
 }

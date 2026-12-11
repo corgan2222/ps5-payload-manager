@@ -511,5 +511,20 @@
   "update_all.start": "{{n}} öğeyi şimdi güncelle",
   "update_all.intro": "Bu yüklü payload’lar sırayla güncellenir. Daha fazlasına ihtiyaç duyan bir payload önce sorar. USB’deki dosyalar olduğu gibi kalır.",
   "update_all.progress": "{{done}} / {{total}} tamamlandı",
-  "update_all.summary": "Güncellenen: {{ok}} · Güncellenmeyen: {{failed}}"
+  "update_all.summary": "Güncellenen: {{ok}} · Güncellenmeyen: {{failed}}",
+  "running.maybe": "Bu işlem adına sahip bir payload çalışıyor",
+  "starter.running": "Çalışıyor",
+  "conflicts.title": "Birbirini dışlayan payload’lar",
+  "conflicts.message": "{{name}} ve {{other}} birlikte çalışmamalı, bu yüzden aynı autoload sırasında olamazlar.",
+  "conflicts.replace": "{{other}} ile değiştir",
+  "conflicts.start_title": "Yine de başlatılsın mı?",
+  "conflicts.start_message": "{{other}} çalışıyor ve {{name}} onunla birlikte çalışmamalı. Önce {{other}} öğesini durdurun.",
+  "conflicts.start_anyway": "Yine de başlat",
+  "conflicts.pack_title": "Bu paketteki çakışmalar",
+  "conflicts.pack_message": "{{other}} yüklü ve {{member}} ile birlikte çalışmamalı. Yüklü kalır ama autoload grubuna eklenmez.",
+  "conflicts.pack_continue": "Devam",
+  "conflicts.save_refused": "Kaydedilmedi: {{a}} ve {{b}} birlikte çalışmamalı.",
+  "conflicts.details_title": "Çakıştığı payload’lar",
+  "conflicts.row_warning": "{{other}} ile birlikte çalışmamalı",
+  "conflicts.remove_this": "Bunu kaldır"
 }

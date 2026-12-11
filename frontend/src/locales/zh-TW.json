@@ -509,5 +509,20 @@
   "update_all.start": "立即更新 {{n}} 個",
   "update_all.intro": "這些已安裝的載荷將依序更新。需要其他內容的載荷會先詢問。USB 上的檔案保持不變。",
   "update_all.progress": "已完成 {{done}}/{{total}}",
-  "update_all.summary": "已更新：{{ok}} · 未更新：{{failed}}"
+  "update_all.summary": "已更新：{{ok}} · 未更新：{{failed}}",
+  "running.maybe": "有一個使用此程序名稱的載荷正在執行",
+  "starter.running": "執行中",
+  "conflicts.title": "互相排斥的載荷",
+  "conflicts.message": "{{name}} 和 {{other}} 不能同時執行，因此不能放在同一個自動載入順序中。",
+  "conflicts.replace": "取代 {{other}}",
+  "conflicts.start_title": "仍要啟動？",
+  "conflicts.start_message": "{{other}} 正在執行，{{name}} 不能與它同時執行。請先停止 {{other}}。",
+  "conflicts.start_anyway": "仍要啟動",
+  "conflicts.pack_title": "此套件中的衝突",
+  "conflicts.pack_message": "{{other}} 已安裝，不能與 {{member}} 同時執行。它會保持安裝，但不會放入自動載入群組。",
+  "conflicts.pack_continue": "繼續",
+  "conflicts.save_refused": "未儲存：{{a}} 和 {{b}} 不能同時執行。",
+  "conflicts.details_title": "衝突對象",
+  "conflicts.row_warning": "不能與 {{other}} 同時執行",
+  "conflicts.remove_this": "移除此項"
 }

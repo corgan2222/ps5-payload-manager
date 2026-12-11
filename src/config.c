@@ -213,12 +213,34 @@ static int update_member(const char *key, const char *start, const char *end, vo
     }
     return 0;
 }
+static ConfigConflictCheck conflict_check;
+void config_set_conflict_check(ConfigConflictCheck check) { conflict_check = check; }
+
+static int read_list_csv(const char *path, char *out_buf, size_t max_size, int *out_file_exists);
+
 int config_handle_set_json(const char *json) {
+    char a[128], b[128];
+    return config_handle_set_json_checked(json, a, b, sizeof(a));
+}
+
+int config_handle_set_json_checked(const char *json, char *a, char *b, size_t size) {
     Update update = {0};
     if (!json || json_visit_object(json, json + strlen(json), update_member, &update)) return CONFIG_INVALID;
     pthread_mutex_lock(&config_mutex);
     PldmgrConfig cfg;
     int result = read_config(&cfg);
+    /* A new pair of payloads that must not run together is refused; one stored before stays. */
+    unsigned lists = (1u << AUTOLOAD_LIST_INDEX) | (1u << AUTOLOAD_GROUPS_INDEX);
+    if (!result && conflict_check && (update.seen & lists)) {
+        char *old = malloc(2 * LIST_CAPACITY);
+        if (!old) result = -1;
+        else if (read_list_csv(AUTOLOAD_CONFIG_PATH, old, LIST_CAPACITY, NULL) ||
+                 read_list_csv(AUTOLOAD_GROUPS_PATH, old + LIST_CAPACITY, LIST_CAPACITY, NULL)) result = -1;
+        else if (conflict_check((update.seen & (1u << AUTOLOAD_LIST_INDEX)) ? update.autoload : old,
+                                (update.seen & (1u << AUTOLOAD_GROUPS_INDEX)) ? update.groups : old + LIST_CAPACITY,
+                                old, old + LIST_CAPACITY, a, b, size)) result = CONFIG_CONFLICT;
+        free(old);
+    }
     int *fields[] = {&cfg.autoload_enabled, &cfg.auto_browser_open, &cfg.autoload_delay,
         &cfg.scan_usb_payloads, &cfg.auto_install_app, &cfg.multi_sources_enabled, &cfg.kill_disc_player, &cfg.show_dashboard_icons, &cfg.autoload_return_to_dashboard, &cfg.autoload_return_home, &cfg.payload_api_enabled};
     for (size_t i = 0; i < SETTING_COUNT; i++) if (update.seen & (1u << i)) *fields[i] = update.values[i];

@@ -25,7 +25,7 @@ SRCS := src/main.c src/http_server.c src/config.c src/log_server.c \
         src/payload_mgr.c src/process_mgr.c \
         src/ps5_launcher.c src/notification.c src/utils.c src/autoload.c \
         src/app_installer.c src/history_mgr.c src/slot.c \
-        src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c \
+        src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c src/autoload_conflicts.c \
         src/github_source.c src/dns_fallback.c src/dns_fallback_ps5.c \
         src/package.c src/zip_reader.c src/elf_info.c src/payload_info.c \
         third_party/miniz/miniz_tinfl.c

@@ -509,5 +509,20 @@
   "update_all.start": "อัปเดต {{n}} รายการตอนนี้",
   "update_all.intro": "เพย์โหลดที่ติดตั้งเหล่านี้จะอัปเดตทีละรายการ เพย์โหลดที่ต้องการสิ่งอื่นเพิ่มจะถามก่อน ไฟล์บน USB ยังคงเดิม",
   "update_all.progress": "เสร็จ {{done}} จาก {{total}}",
-  "update_all.summary": "อัปเดตแล้ว: {{ok}} · ไม่ได้อัปเดต: {{failed}}"
+  "update_all.summary": "อัปเดตแล้ว: {{ok}} · ไม่ได้อัปเดต: {{failed}}",
+  "running.maybe": "มีเพย์โหลดที่ใช้ชื่อโพรเซสนี้กำลังทำงาน",
+  "starter.running": "กำลังทำงาน",
+  "conflicts.title": "เพย์โหลดที่ใช้ร่วมกันไม่ได้",
+  "conflicts.message": "{{name}} และ {{other}} ต้องไม่ทำงานพร้อมกัน จึงอยู่ในลำดับ autoload เดียวกันไม่ได้",
+  "conflicts.replace": "แทนที่ {{other}}",
+  "conflicts.start_title": "เริ่มต่อไหม?",
+  "conflicts.start_message": "{{other}} กำลังทำงาน และ {{name}} ต้องไม่ทำงานพร้อมกัน ให้หยุด {{other}} ก่อน",
+  "conflicts.start_anyway": "เริ่มเลย",
+  "conflicts.pack_title": "ความขัดแย้งในชุดนี้",
+  "conflicts.pack_message": "{{other}} ติดตั้งอยู่และต้องไม่ทำงานพร้อมกับ {{member}} จะยังติดตั้งอยู่แต่ไม่ถูกใส่ในกลุ่ม autoload",
+  "conflicts.pack_continue": "ดำเนินการต่อ",
+  "conflicts.save_refused": "ไม่ได้บันทึก: {{a}} และ {{b}} ต้องไม่ทำงานพร้อมกัน",
+  "conflicts.details_title": "ขัดแย้งกับ",
+  "conflicts.row_warning": "ต้องไม่ทำงานพร้อมกับ {{other}}",
+  "conflicts.remove_this": "เอารายการนี้ออก"
 }

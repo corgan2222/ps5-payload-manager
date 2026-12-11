@@ -513,5 +513,20 @@
   "update_all.start": "Atualizar {{n}} agora",
   "update_all.intro": "Estes payloads instalados são atualizados um após o outro. Um payload que precisa de mais pergunta antes. Arquivos no USB ficam como estão.",
   "update_all.progress": "{{done}} de {{total}} concluídos",
-  "update_all.summary": "Atualizados: {{ok}} · Não atualizados: {{failed}}"
+  "update_all.summary": "Atualizados: {{ok}} · Não atualizados: {{failed}}",
+  "running.maybe": "Um payload com este nome de processo está em execução",
+  "starter.running": "Em execução",
+  "conflicts.title": "Payloads incompatíveis",
+  "conflicts.message": "{{name}} e {{other}} não devem rodar juntos, por isso não podem estar na mesma sequência de autoload.",
+  "conflicts.replace": "Substituir {{other}}",
+  "conflicts.start_title": "Iniciar mesmo assim?",
+  "conflicts.start_message": "{{other}} está em execução e {{name}} não deve rodar junto. Pare {{other}} primeiro.",
+  "conflicts.start_anyway": "Iniciar mesmo assim",
+  "conflicts.pack_title": "Conflitos neste pacote",
+  "conflicts.pack_message": "{{other}} está instalado e não deve rodar junto com {{member}}. Ele continua instalado, mas não entra no grupo de autoload.",
+  "conflicts.pack_continue": "Continuar",
+  "conflicts.save_refused": "Não salvo: {{a}} e {{b}} não devem rodar juntos.",
+  "conflicts.details_title": "Incompatível com",
+  "conflicts.row_warning": "Não deve rodar junto com {{other}}",
+  "conflicts.remove_this": "Remover este"
 }

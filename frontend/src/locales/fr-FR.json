@@ -513,5 +513,20 @@
   "update_all.start": "Mettre à jour {{n}} maintenant",
   "update_all.intro": "Ces payloads installés sont mis à jour l’un après l’autre. Un payload qui a besoin d’autre chose demande d’abord. Les fichiers sur USB restent tels quels.",
   "update_all.progress": "{{done}} sur {{total}} terminés",
-  "update_all.summary": "Mis à jour : {{ok}} · Non mis à jour : {{failed}}"
+  "update_all.summary": "Mis à jour : {{ok}} · Non mis à jour : {{failed}}",
+  "running.maybe": "Un payload portant ce nom de processus est en cours d’exécution",
+  "starter.running": "En cours",
+  "conflicts.title": "Payloads incompatibles",
+  "conflicts.message": "{{name}} et {{other}} ne doivent pas tourner ensemble ; ils ne peuvent donc pas être dans la même séquence d’autoload.",
+  "conflicts.replace": "Remplacer {{other}}",
+  "conflicts.start_title": "Démarrer quand même ?",
+  "conflicts.start_message": "{{other}} est en cours d’exécution et {{name}} ne doit pas tourner en même temps. Arrêtez d’abord {{other}}.",
+  "conflicts.start_anyway": "Démarrer quand même",
+  "conflicts.pack_title": "Conflits dans ce pack",
+  "conflicts.pack_message": "{{other}} est installé et ne doit pas tourner avec {{member}}. Il reste installé mais n’est pas ajouté au groupe d’autoload.",
+  "conflicts.pack_continue": "Continuer",
+  "conflicts.save_refused": "Non enregistré : {{a}} et {{b}} ne doivent pas tourner ensemble.",
+  "conflicts.details_title": "Incompatible avec",
+  "conflicts.row_warning": "Ne doit pas tourner avec {{other}}",
+  "conflicts.remove_this": "Retirer celui-ci"
 }

@@ -515,5 +515,20 @@
   "update_all.start": "Aktualizuj teraz: {{n}}",
   "update_all.intro": "Te zainstalowane payloady są aktualizowane jeden po drugim. Payload, który potrzebuje czegoś więcej, najpierw zapyta. Pliki na USB pozostają bez zmian.",
   "update_all.progress": "Gotowe: {{done}} z {{total}}",
-  "update_all.summary": "Zaktualizowano: {{ok}} · Nie zaktualizowano: {{failed}}"
+  "update_all.summary": "Zaktualizowano: {{ok}} · Nie zaktualizowano: {{failed}}",
+  "running.maybe": "Działa payload o tej nazwie procesu",
+  "starter.running": "Działa",
+  "conflicts.title": "Payloady, które się wykluczają",
+  "conflicts.message": "{{name}} i {{other}} nie mogą działać razem, więc nie mogą być w tej samej sekwencji autoload.",
+  "conflicts.replace": "Zastąp {{other}}",
+  "conflicts.start_title": "Uruchomić mimo to?",
+  "conflicts.start_message": "{{other}} działa, a {{name}} nie może działać razem z nim. Najpierw zatrzymaj {{other}}.",
+  "conflicts.start_anyway": "Uruchom mimo to",
+  "conflicts.pack_title": "Konflikty w tym pakiecie",
+  "conflicts.pack_message": "{{other}} jest zainstalowany i nie może działać razem z {{member}}. Pozostaje zainstalowany, ale nie trafia do grupy autoload.",
+  "conflicts.pack_continue": "Dalej",
+  "conflicts.save_refused": "Nie zapisano: {{a}} i {{b}} nie mogą działać razem.",
+  "conflicts.details_title": "Wyklucza się z",
+  "conflicts.row_warning": "Nie może działać razem z {{other}}",
+  "conflicts.remove_this": "Usuń ten"
 }

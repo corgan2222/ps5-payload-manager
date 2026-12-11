@@ -519,5 +519,20 @@
   "update_all.start": "تحديث {{n}} الآن",
   "update_all.intro": "تُحدَّث هذه الحمولات المثبتة واحدة تلو الأخرى. الحمولة التي تحتاج إلى المزيد تسأل أولًا. تبقى الملفات على USB كما هي.",
   "update_all.progress": "اكتمل {{done}} من {{total}}",
-  "update_all.summary": "تم التحديث: {{ok}} · لم يتم التحديث: {{failed}}"
+  "update_all.summary": "تم التحديث: {{ok}} · لم يتم التحديث: {{failed}}",
+  "running.maybe": "تعمل حمولة بهذا الاسم للعملية",
+  "starter.running": "قيد التشغيل",
+  "conflicts.title": "حمولات لا تعمل معًا",
+  "conflicts.message": "يجب ألا يعمل {{name}} و{{other}} معًا، لذا لا يمكن وضعهما في تسلسل التحميل التلقائي نفسه.",
+  "conflicts.replace": "استبدال {{other}}",
+  "conflicts.start_title": "التشغيل على أي حال؟",
+  "conflicts.start_message": "{{other}} قيد التشغيل، ويجب ألا يعمل {{name}} معه. أوقف {{other}} أولًا.",
+  "conflicts.start_anyway": "التشغيل على أي حال",
+  "conflicts.pack_title": "تعارضات في هذه الحزمة",
+  "conflicts.pack_message": "{{other}} مثبت ويجب ألا يعمل مع {{member}}. يبقى مثبتًا لكنه لا يُضاف إلى مجموعة التحميل التلقائي.",
+  "conflicts.pack_continue": "متابعة",
+  "conflicts.save_refused": "لم يُحفظ: يجب ألا يعمل {{a}} و{{b}} معًا.",
+  "conflicts.details_title": "يتعارض مع",
+  "conflicts.row_warning": "يجب ألا يعمل مع {{other}}",
+  "conflicts.remove_this": "إزالة هذا"
 }

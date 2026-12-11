@@ -45,7 +45,8 @@ import { setCollapsed } from './utils/sections'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
-import { runningPayloads, runningCards, norm, portByTitle } from './utils/processPayload'
+import { runningPayloads, runningCards, norm, portByTitle, declaredProcessOwner, ambiguousFiles } from './utils/processPayload'
+import { conflictPartners } from './utils/conflicts'
 import { catalogByChecksum, recognisedEntry, localCardFacts } from './utils/localPayload'
 import { formatClockTime } from './utils/syncTime'
 import LocalPayloadDialog from './components/ui/LocalPayloadDialog'
@@ -327,11 +328,17 @@ function App() {
   const [localInfo, setLocalInfo] = useState(null)
   // A running payload with no known port takes the web port whose page title matches its name.
   const webPorts = useWebPorts(view === 'dashboard')
+  // Catalog entries that declare their process names are matched by them too.
+  const declaredOwner = useMemo(() => declaredProcessOwner(catalog, items), [catalog, items])
   const running = useMemo(() => {
-    const map = runningPayloads(dashProcesses, processEntries, launchHistory)
+    const map = runningPayloads(dashProcesses, processEntries, launchHistory, declaredOwner)
     for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)
     return map
-  }, [dashProcesses, processEntries, launchHistory, webPorts])
+  }, [dashProcesses, processEntries, launchHistory, webPorts, declaredOwner])
+  // Files that may run: a process several entries declare runs (neutral hint, never "running").
+  const maybeRunning = useMemo(() => ambiguousFiles(running), [running])
+  const runState = useCallback((entry) => (!entry?.filename ? false
+    : running.has(norm(entry.filename)) ? 'yes' : maybeRunning.has(norm(entry.filename)) ? 'maybe' : false), [running, maybeRunning])
   const catalogByNorm = useMemo(() => {
     const map = new Map()
     for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
@@ -350,10 +357,30 @@ function App() {
   const askDependencies = (entry, plan) => new Promise((resolve) => setDepRequest({ entry, plan, resolve }))
   const closeDependencies = (choice) => { depRequest?.resolve(choice); setDepRequest(null) }
   const confirmResolveRef = useRef(null)
-  const askConfirm = (title, message) => new Promise((resolve) => {
+  // options: confirmLabel replaces "Confirm"; defaultCancel puts the focus on Cancel.
+  const askConfirm = (title, message, options = {}) => new Promise((resolve) => {
     confirmResolveRef.current = resolve
-    setConfirmModal({ show: true, title, message, onConfirm: () => { confirmResolveRef.current = null; setConfirmModal({ show: false }); resolve(true) } })
+    setConfirmModal({ show: true, title, message, ...options, onConfirm: () => { confirmResolveRef.current = null; setConfirmModal({ show: false }); resolve(true) } })
   })
+  // The catalog entry of an autoload key: an installed slot, or a USB path by its file name.
+  const entryOfKey = useCallback((key) => {
+    const it = items.find((i) => i.slot === key)
+    if (it) return catalogEntryOf(it)
+    return String(key || '').startsWith('/mnt/usb') ? findRepoEntryByBaseName(String(key).split('/').pop()) : null
+  }, [items, catalogEntryOf, findRepoEntryByBaseName])
+  const keyLabel = useCallback((key) => {
+    const it = items.find((i) => i.slot === key)
+    return entryOfKey(key)?.name || it?.display_name || it?.name || parsePayloadName(String(key || '').split('/').pop()).displayName || key
+  }, [items, entryOfKey])
+  // "A and B must not run together": Replace (the caller swaps B for A) or Cancel, Cancel focused.
+  const askReplaceConflict = (key, partners) => askConfirm(
+    t("conflicts.title", "Payloads that exclude each other"),
+    <>
+      {t("conflicts.message", "{{name}} and {{other}} must not run together, so they cannot be in the same autoload sequence.",
+        { name: keyLabel(key), other: partners.map((p) => keyLabel(p.key)).join(', ') })}
+      {partners.filter((p) => p.note).map((p) => <span key={p.key} className="block mt-2 text-base text-zinc-400 italic">{p.note}</span>)}
+    </>,
+    { defaultCancel: true, confirmLabel: t("conflicts.replace", "Replace {{other}}", { other: partners.map((p) => keyLabel(p.key)).join(', ') }) })
   useEffect(() => {
     if (!confirmModal.show && confirmResolveRef.current) { confirmResolveRef.current(false); confirmResolveRef.current = null }
   }, [confirmModal.show])
@@ -534,6 +561,13 @@ function App() {
   const loadPayload = async (slotOrPath, presentation = {}) => {
     if (!slotOrPath) return
     const name = presentation.name || slotOrPath.split('/').pop().replace(/\.(elf|bin)$/i, '').replace(/_/g, ' ')
+    // A payload that must not run together with one that runs now: ask first, Cancel focused.
+    const entry = entryOfKey(slotOrPath)
+    const busy = entry ? conflictPartners(entry, catalog).filter((p) => runState(p.entry)) : []
+    if (busy.length && !await askConfirm(t("conflicts.start_title", "Start anyway?"),
+      t("conflicts.start_message", "{{other}} is running, and {{name}} must not run together with it. Stop {{other}} first.",
+        { name, other: busy.map((p) => p.entry.name).join(', ') }),
+      { defaultCancel: true, confirmLabel: t("conflicts.start_anyway", "Start anyway") })) return
     setLoading(true)
     setActiveLoadingPayload({ ...presentation, key: slotOrPath, name, path: presentation.path || slotOrPath })
     try {
@@ -734,6 +768,11 @@ function App() {
     return {
       plan: resolvePlan(entry, { sources, items, firmware: selfUpdate?.firmware }).filter((it) => it.depth === 1),
       neededBy: entry.id ? neededBy(entry, sources) : [],
+      // Either way round; with each partner's state on this PS5.
+      conflicts: conflictPartners(entry, catalog).map(({ entry: other, note }) => ({
+        entry: other, note, running: runState(other),
+        installed: items.some((it) => it?.slot && ((it.kind === 'repo' && it.id === other.id) || norm(it.filename) === norm(other.filename))),
+      })),
     }
   }
 
@@ -806,9 +845,22 @@ function App() {
   // Starter pack: install what is missing, then collect the pack in an autoload group
   // of its name. A new group is never loaded at startup; that stays the user's choice.
   const installPack = async (pack, name) => {
+    // A pack payload that conflicts with an installed one outside the pack: say so first. The
+    // installed one stays installed (nothing is removed) but does not go into the pack's group.
+    const packIds = new Set(pack.list.map((x) => x.entry.id))
+    const installedEntries = items.map((it) => it?.slot && catalogEntryOf(it)).filter((e) => e && !packIds.has(e.id))
+    const clashes = pack.list.flatMap((x) => conflictPartners(x.entry, installedEntries).map((p) => ({ member: x.entry, other: p.entry })))
+    if (clashes.length && !await askConfirm(t("conflicts.pack_title", "Conflicts in this pack"),
+      <>{clashes.map((c) => (
+        <span key={`${c.member.id}|${c.other.id}`} className="block mb-2">
+          {t("conflicts.pack_message", "{{other}} is installed and must not run together with {{member}}. It stays installed but is not put into the autoload group.", { other: c.other.name, member: c.member.name })}
+        </span>
+      ))}</>,
+      { confirmLabel: t("conflicts.pack_continue", "Continue") })) return
     for (const entry of pack.missing) await installWithDeps(entry, entry.source_id, entry.source_url)
     const [list, current] = await Promise.all([api('/list_payloads'), api('/get_config')])
     const installedNow = list?.items || []
+    const entryNow = (key) => { const it = installedNow.find((i) => i.slot === key); return it ? catalogEntryOf(it) : entryOfKey(key) }
     const resolved = resolvePack(pack, findRepoEntryById, installedNow, selfUpdate?.firmware).list.filter((x) => x.slot)
     let slots = resolved.map((x) => x.slot)
     if (!slots.length || !current) return
@@ -820,7 +872,7 @@ function App() {
         { deps: [...new Set(extra.map((d) => d.name))].join(', '), group: name }))) {
       for (const d of extra) slots = placeInGroup(slots, d.of, [d])
     }
-    await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots)) })
+    await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots, entryNow)) })
     addToast(t("starter.group_ready", "Autoload group \"{{name}}\" is ready", { name }))
   }
 
@@ -845,19 +897,25 @@ function App() {
   }
 
   const handleSaveConfig = async (newConfig) => {
-    const success = await api('/set_config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newConfig),
-      keepalive: true,
-    })
-    if (success) {
+    let response = null
+    try {
+      response = await mutationFetch('/set_config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newConfig),
+        keepalive: true,
+      })
+    } catch { response = null }
+    if (response?.ok) {
       refreshConfig()
       return true
-    } else {
-      addToast(t("app.toasts.save_failed", "Save failed"), "error")
-      return false
     }
+    // 409: the daemon refuses a new pair of conflicting payloads in the autoload sequence.
+    const refused = response?.status === 409 ? await response.json().catch(() => null) : null
+    addToast(refused?.conflict
+      ? t("conflicts.save_refused", "Not saved: {{a}} and {{b}} must not run together.", { a: findRepoEntryById(refused.conflict[0])?.name || refused.conflict[0], b: findRepoEntryById(refused.conflict[1])?.name || refused.conflict[1] })
+      : t("app.toasts.save_failed", "Save failed"), "error")
+    return false
   }
 
   useEffect(() => {
@@ -1012,8 +1070,8 @@ function App() {
         onClose={() => setConfirmModal({ show: false })}
         footer={
           <>
-            <button onClick={() => setConfirmModal({ show: false })} className="flex-1 px-8 py-5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all uppercase tracking-tight">{t("app.buttons.cancel", "Cancel")}</button>
-            <button onClick={confirmModal.onConfirm} className="flex-1 px-8 py-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all uppercase tracking-tight">{t("app.buttons.confirm", "Confirm")}</button>
+            <button autoFocus={Boolean(confirmModal.defaultCancel)} onClick={() => setConfirmModal({ show: false })} className="flex-1 px-8 py-5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all uppercase tracking-tight focus:outline-none focus:ring-2 focus:ring-ps-blue">{t("app.buttons.cancel", "Cancel")}</button>
+            <button onClick={confirmModal.onConfirm} className="flex-1 px-8 py-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all uppercase tracking-tight focus:outline-none focus:ring-2 focus:ring-white">{confirmModal.confirmLabel || t("app.buttons.confirm", "Confirm")}</button>
           </>
         }
       >
@@ -1364,6 +1422,7 @@ function App() {
                   port={run?.port || localPort || 0}
                   onInfo={showInfo && !isFavoriteEditMode && !isManageMode ? showInfo : undefined}
                   infoLabel={t("local_info.button", "Details")}
+                  hint={!run && maybeRunning.has(norm(itemObj.filename)) ? t("running.maybe", "A payload with this process name is running") : undefined}
                   installedVersion={installedCopy?.version || null}
                   installedNewer={Boolean(isUsb && installedCopy?.version && version && compareVersions(installedCopy.version, version) > 0)}
                   repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}
@@ -1524,7 +1583,7 @@ function App() {
               onInstallPack={installPack}
               dependencyInfo={dependencyInfo}
               sourceName={sourceName}
-              isRunning={(entry) => running.has(norm(entry.filename))}
+              isRunning={runState}
               pendingUpdates={updates.length}
               onShowUpdates={showUpdatesOnDashboard}
               onDelete={handleDelete}
@@ -1566,6 +1625,9 @@ function App() {
             // Slightly less than a window high, so the groups heading below peeks in.
             <div className="h-[calc(100%-5.5rem)] min-h-[24rem] shrink-0 flex flex-col">
             <AutoloadView
+              entryOf={entryOfKey}
+              keyLabel={keyLabel}
+              askReplaceConflict={askReplaceConflict}
               items={items}
               payloads={visiblePayloads}
               config={config}
@@ -1582,6 +1644,9 @@ function App() {
           )}
           {view === 'autoload' && (
             <AutoloadGroups
+              entryOf={entryOfKey}
+              keyLabel={keyLabel}
+              askReplaceConflict={askReplaceConflict}
               config={config}
               onSaveConfig={handleSaveConfig}
               options={dashboardItems.map((d) => {

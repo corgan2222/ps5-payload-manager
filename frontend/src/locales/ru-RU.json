@@ -515,5 +515,20 @@
   "update_all.start": "Обновить сейчас: {{n}}",
   "update_all.intro": "Эти установленные пейлоады обновляются по очереди. Если пейлоаду нужно что-то ещё, он сначала спросит. Файлы на USB остаются как есть.",
   "update_all.progress": "Готово {{done}} из {{total}}",
-  "update_all.summary": "Обновлено: {{ok}} · Не обновлено: {{failed}}"
+  "update_all.summary": "Обновлено: {{ok}} · Не обновлено: {{failed}}",
+  "running.maybe": "Запущен пейлоад с этим именем процесса",
+  "starter.running": "Запущен",
+  "conflicts.title": "Несовместимые пейлоады",
+  "conflicts.message": "{{name}} и {{other}} нельзя запускать вместе, поэтому они не могут быть в одной последовательности автозагрузки.",
+  "conflicts.replace": "Заменить {{other}}",
+  "conflicts.start_title": "Всё равно запустить?",
+  "conflicts.start_message": "{{other}} запущен, а {{name}} нельзя запускать вместе с ним. Сначала остановите {{other}}.",
+  "conflicts.start_anyway": "Всё равно запустить",
+  "conflicts.pack_title": "Конфликты в этом наборе",
+  "conflicts.pack_message": "{{other}} установлен и не может работать вместе с {{member}}. Он остаётся установленным, но не попадает в группу автозагрузки.",
+  "conflicts.pack_continue": "Продолжить",
+  "conflicts.save_refused": "Не сохранено: {{a}} и {{b}} нельзя запускать вместе.",
+  "conflicts.details_title": "Несовместим с",
+  "conflicts.row_warning": "Нельзя запускать вместе с {{other}}",
+  "conflicts.remove_this": "Удалить этот"
 }

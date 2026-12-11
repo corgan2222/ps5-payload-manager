@@ -511,5 +511,20 @@
   "update_all.start": "{{n}} frissítése most",
   "update_all.intro": "Ezek a telepített payloadok egymás után frissülnek. Ha egy payloadnak több kell, előbb rákérdez. Az USB-n lévő fájlok változatlanok maradnak.",
   "update_all.progress": "{{done}} / {{total}} kész",
-  "update_all.summary": "Frissítve: {{ok}} · Nincs frissítve: {{failed}}"
+  "update_all.summary": "Frissítve: {{ok}} · Nincs frissítve: {{failed}}",
+  "running.maybe": "Fut egy payload ezzel a folyamatnévvel",
+  "starter.running": "Fut",
+  "conflicts.title": "Egymást kizáró payloadok",
+  "conflicts.message": "{{name}} és {{other}} nem futhat együtt, ezért nem lehetnek ugyanabban az autoload-sorrendben.",
+  "conflicts.replace": "{{other}} cseréje",
+  "conflicts.start_title": "Mégis elindítod?",
+  "conflicts.start_message": "{{other}} fut, és {{name}} nem futhat vele együtt. Előbb állítsd le: {{other}}.",
+  "conflicts.start_anyway": "Indítás mégis",
+  "conflicts.pack_title": "Ütközések ebben a csomagban",
+  "conflicts.pack_message": "{{other}} telepítve van, és nem futhat együtt ezzel: {{member}}. Telepítve marad, de nem kerül az autoload-csoportba.",
+  "conflicts.pack_continue": "Tovább",
+  "conflicts.save_refused": "Nincs mentve: {{a}} és {{b}} nem futhat együtt.",
+  "conflicts.details_title": "Ütközik ezzel",
+  "conflicts.row_warning": "Nem futhat együtt ezzel: {{other}}",
+  "conflicts.remove_this": "Ennek eltávolítása"
 }

@@ -28,6 +28,7 @@
 #include "app_installer.h"
 #include "process_mgr.h"
 #include "log_server.h"
+#include "autoload_conflicts.h"
 
 #define DEFAULT_PORT MENU_PORT
 
@@ -54,6 +55,18 @@ static struct MHD_Daemon *start_http_daemon(unsigned int port) {
         MHD_OPTION_END);
     if (!daemon) log_stream_stop();
     return daemon;
+}
+
+/* /set_config refuses a new pair of payloads the cached catalogs say must not run together. */
+static void catalog_conflict_pairs(const char *const *ids, size_t count,
+                                   void (*pair)(size_t a, size_t b, void *context), void *context) {
+    (void)sources_conflict_pairs(ids, count, pair, context);
+}
+
+static int autoload_catalog_conflict(const char *new_list, const char *new_groups,
+                                     const char *old_list, const char *old_groups,
+                                     char *a, char *b, size_t size) {
+    return autoload_conflict_new_pair(new_list, new_groups, old_list, old_groups, catalog_conflict_pairs, a, b, size);
 }
 
 static void stop_http_daemon(struct MHD_Daemon *daemon) {
@@ -86,6 +99,7 @@ int main(int argc, char *argv[]) {
 
     /* Run one-time migration to layout v2 if needed */
     slot_migrate_legacy();
+    config_set_conflict_check(autoload_catalog_conflict);
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);

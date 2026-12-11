@@ -608,8 +608,20 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                     : package_remove(post->data, post->size, body, SMALL_RESPONSE_BUFFER_SIZE);
                 return send_api_body(conn, (unsigned int)status, body, NULL);
             }
+            char conflict_a[128] = "", conflict_b[128] = "";
             int rc = request->kind == REQUEST_CONFIG
-                ? config_handle_set_json(post->data) : sources_save(post->data, post->size);
+                ? config_handle_set_json_checked(post->data, conflict_a, conflict_b, sizeof(conflict_a))
+                : sources_save(post->data, post->size);
+            if (rc == CONFIG_CONFLICT) {
+                /* Catalog ids are [a-z0-9._-]: safe inside JSON without escaping. */
+                request->finished = 1;
+                char json[400];
+                snprintf(json, sizeof(json), "{\"error\":\"These payloads must not run together\",\"conflict\":[\"%s\",\"%s\"]}",
+                         conflict_a, conflict_b);
+                struct MHD_Response *resp = create_buffer_response(strlen(json), json, MHD_RESPMEM_MUST_COPY);
+                add_response_header(resp, "Content-Type", "application/json");
+                return send_response(conn, MHD_HTTP_CONFLICT, resp);
+            }
             if (rc != 0)
                 return finish_request_error(conn, request, rc == CONFIG_INVALID ? MHD_HTTP_BAD_REQUEST : MHD_HTTP_INTERNAL_SERVER_ERROR);
             request->finished = 1;

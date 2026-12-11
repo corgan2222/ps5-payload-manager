@@ -1327,3 +1327,46 @@ int sources_catalog_lookup(const char *url, const char *id, int refresh, Sources
     pthread_mutex_unlock(&repository_cache_mutex);
     return result;
 }
+
+typedef struct {
+    const char *const *ids;
+    size_t count, from;
+    void (*pair)(size_t a, size_t b, void *context);
+    void *context;
+} ConflictScan;
+
+static int conflict_target(const char *id, void *context) {
+    ConflictScan *scan = context;
+    for (size_t j = 0; j < scan->count; j++)
+        if (j != scan->from && !strcmp(scan->ids[j], id)) scan->pair(scan->from, j, scan->context);
+    return 0;
+}
+
+int sources_conflict_pairs(const char *const *ids, size_t count,
+                           void (*pair)(size_t a, size_t b, void *context), void *context) {
+    if (!ids || !count || !pair) return 0;
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int total = 0;
+    if (load_sources(sources, &total)) { free(sources); return -1; }
+    pthread_mutex_lock(&repository_cache_mutex);
+    for (int si = 0; si < total; si++) {
+        char cache_path[512], ts_path[512];
+        get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+        char *cached = NULL; size_t size = 0;
+        RepoPayload *items = NULL; size_t n = 0;
+        if (!read_file_text(cache_path, &cached, &size) && cached && !parse_repository_payloads(cached, &items, &n)) {
+            for (size_t k = 0; k < n; k++) {
+                for (size_t i = 0; i < count; i++) {
+                    if (strcmp(items[k].id, ids[i])) continue;
+                    ConflictScan scan = { ids, count, i, pair, context };
+                    repository_conflict_ids(&items[k], conflict_target, &scan);
+                }
+            }
+        }
+        free(items); free(cached);
+    }
+    pthread_mutex_unlock(&repository_cache_mutex);
+    free(sources);
+    return 0;
+}

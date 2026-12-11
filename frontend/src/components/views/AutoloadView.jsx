@@ -1,6 +1,8 @@
 import { saveConfigOnExit } from '../../utils/mutationRequest'
 import React, { useState, useEffect, useMemo, useCallback, useSyncExternalStore } from 'react'
-import { RefreshCw, Loader2, ArrowLeft, ArrowRight, Activity, Zap, ChevronUp, ChevronDown, Trash2, Globe } from 'lucide-react'
+import { RefreshCw, Loader2, ArrowLeft, ArrowRight, Activity, Zap, ChevronUp, ChevronDown, Trash2, Globe, AlertTriangle } from 'lucide-react'
+import { parseGroups, serializeGroups } from '../../utils/autoloadGroups'
+import { sequenceConflicts, conflictsWithKey } from '../../utils/conflicts'
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from '../../utils/helpers'
 import { useTranslation } from 'react-i18next'
 import PayloadName from '../ui/PayloadName'
@@ -18,6 +20,9 @@ const AutoloadView = ({
   onToast,
   delayModal: delayModalProp,
   setDelayModal: setDelayModalProp,
+  entryOf = () => null,
+  keyLabel = (key) => key,
+  askReplaceConflict = async () => false,
 }) => {
   const { t } = useTranslation()
   const repoContext = useRepository()
@@ -156,10 +161,40 @@ const AutoloadView = ({
 
   const handleToggle = val => session.edit({ enabled: val })
 
-  const addPayload = (slotKey) => {
+  // Groups that load at startup run together with this list, so their entries count for conflicts.
+  const groups = useMemo(() => parseGroups(config?.AUTOLOAD_GROUPS), [config?.AUTOLOAD_GROUPS])
+  const startupGroupKeys = useMemo(() => groups.filter((g) => g.autostart).flatMap((g) => g.entries), [groups])
+  // Rows of a conflicting pair set up before conflicts were checked: key -> partner names.
+  const clashOf = useMemo(() => {
+    const map = new Map()
+    for (const { a, b } of sequenceConflicts([...autoloadList, ...startupGroupKeys], entryOf)) {
+      map.set(a, [...(map.get(a) || []), keyLabel(b)])
+      map.set(b, [...(map.get(b) || []), keyLabel(a)])
+    }
+    return map
+  }, [autoloadList, startupGroupKeys, entryOf, keyLabel])
+
+  const addPayload = async (slotKey) => {
     const latest = session.getSnapshot().list
     if (slotKey.toLowerCase().includes('kstuff') && latest.some(x => x.toLowerCase().includes('kstuff'))) {
       onToast(t("autoload.conflict_kstuff", "Conflict: Multiple KStuff payloads detected."), 'error')
+      return
+    }
+    const partners = conflictsWithKey(slotKey, [...latest, ...startupGroupKeys], entryOf)
+    if (partners.length) {
+      if (!await askReplaceConflict(slotKey, partners)) return
+      const out = new Set(partners.map((p) => p.key))
+      // In place of the first partner in this list; partners in startup groups leave those groups.
+      if (groups.some((g) => g.autostart && g.entries.some((k) => out.has(k)))) {
+        if (!await onSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(groups.map((g) => (g.autostart ? { ...g, entries: g.entries.filter((k) => !out.has(k)) } : g))) })) return
+      }
+      session.edit(state => {
+        const at = state.list.findIndex((k) => out.has(k))
+        const list = state.list.filter((k) => !out.has(k))
+        list.splice(at < 0 ? list.length : state.list.slice(0, at).filter((k) => !out.has(k)).length, 0, slotKey)
+        return { list }
+      })
+      setSubView('list')
       return
     }
     session.edit(state => ({ list: [...state.list, slotKey] }))
@@ -397,6 +432,18 @@ const AutoloadView = ({
                       </button>
                     </div>
                   </div>
+                  {clashOf.has(p) && (
+                    <div role="alert" className="z-10 mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-amber-300">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                      <span className="min-w-0 break-words">{t("conflicts.row_warning", "Must not run together with {{other}}", { other: clashOf.get(p).join(', ') })}</span>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); removePayload(i) }}
+                        className="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 focus:bg-amber-500/30 text-amber-200 outline-none focus:ring-2 focus:ring-amber-300"
+                      >
+                        {t("conflicts.remove_this", "Remove this one")}
+                      </button>
+                    </div>
+                  )}
                   <div className="absolute inset-0 rounded-ps-xl bg-ps-blue/0 group-hover:bg-ps-blue/5 transition-colors z-0 pointer-events-none" />
                 </div>
               )

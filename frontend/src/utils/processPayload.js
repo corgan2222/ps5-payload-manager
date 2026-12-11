@@ -118,14 +118,44 @@ export function portByTitle(names = [], webPorts = []) {
   return 0;
 }
 
+/**
+ * Catalog entries can declare the names their processes run under (`process_names`), for
+ * payloads whose processes are not named like their file (an auto-launcher and the payload it
+ * starts). Returns a lookup: process name -> { entry } when one entry declares it, or when
+ * several do and exactly one of them is installed; { ambiguous: [entries] } when several
+ * declare it and none or more than one is installed; null when none declares it.
+ * Installed: a repository slot with the entry's id, or any copy with the same base file name.
+ */
+export function declaredProcessOwner(catalog = [], items = []) {
+  const owners = catalog.filter((e) => e?.id && Array.isArray(e.process_names) && e.process_names.length);
+  const installed = (e) => items.some((it) => it?.slot && ((it.kind === 'repo' && it.id === e.id) || norm(it.filename) === norm(e.filename)));
+  return (procName) => {
+    const hits = [];
+    for (const e of owners) {
+      if (e.process_names.some((n) => typeof n === 'string' && processNameMatches(procName, n)) && !hits.some((h) => h.id === e.id)) hits.push(e);
+    }
+    if (!hits.length) return null;
+    if (hits.length === 1) return { entry: hits[0] };
+    const mine = hits.filter(installed);
+    return mine.length === 1 ? { entry: mine[0] } : { ambiguous: hits };
+  };
+}
+
 // Which dashboard files are running: key = normalized payload file, value = pids and port.
-export function runningPayloads(processes = [], entries = [], history = []) {
+// `declared` (from declaredProcessOwner) is asked after the file Payload Manager sent and before
+// the name heuristics. A process several entries declare stays under its own name, with
+// `ambiguous` listing the files it may belong to (see ambiguousFiles).
+export function runningPayloads(processes = [], entries = [], history = [], declared = () => null) {
   const map = new Map();
   for (const proc of processes) {
     if (!proc.is_daemon) continue;
-    const match = resolveProcessPayload(proc.name, entries, history, proc.launched_path);
+    let match = proc.launched_path ? resolveProcessPayload(proc.name, entries, history, proc.launched_path) : null;
+    const owner = match ? null : declared(proc.name);
+    if (owner?.entry) match = { payload: owner.entry, file: owner.entry.filename, name: owner.entry.name };
+    if (!match && !owner) match = resolveProcessPayload(proc.name, entries, history, proc.launched_path);
     const key = norm(match?.file || proc.name);
     const info = map.get(key) || { pids: [], names: [], starts: [], port: 0, launched: false, file: '' };
+    if (owner?.ambiguous) info.ambiguous = [...new Set([...(info.ambiguous || []), ...owner.ambiguous.map((e) => e.filename)])];
     info.pids.push(proc.pid);
     info.names.push(proc.name);
     info.starts.push(proc.start || 0);
@@ -135,6 +165,16 @@ export function runningPayloads(processes = [], entries = [], history = []) {
     map.set(key, info);
   }
   return map;
+}
+
+// Files that may be running, because a process with a name several catalog entries declare
+// runs: normalized file -> process names. Shown as a neutral hint, never as "running".
+export function ambiguousFiles(running = new Map()) {
+  const out = new Map();
+  for (const run of running.values()) {
+    for (const file of run.ambiguous || []) out.set(norm(file), [...new Set([...(out.get(norm(file)) || []), ...run.names])]);
+  }
+  return out;
 }
 
 // A process only has a name, so an installed copy and a USB copy of the same payload

@@ -511,5 +511,20 @@
   "update_all.start": "Nu {{n}} bijwerken",
   "update_all.intro": "Deze geïnstalleerde payloads worden na elkaar bijgewerkt. Een payload die meer nodig heeft, vraagt het eerst. Bestanden op USB blijven zoals ze zijn.",
   "update_all.progress": "{{done}} van {{total}} klaar",
-  "update_all.summary": "Bijgewerkt: {{ok}} · Niet bijgewerkt: {{failed}}"
+  "update_all.summary": "Bijgewerkt: {{ok}} · Niet bijgewerkt: {{failed}}",
+  "running.maybe": "Er draait een payload met deze procesnaam",
+  "starter.running": "Draait",
+  "conflicts.title": "Payloads die elkaar uitsluiten",
+  "conflicts.message": "{{name}} en {{other}} mogen niet samen draaien en kunnen dus niet in dezelfde autoload-reeks staan.",
+  "conflicts.replace": "{{other}} vervangen",
+  "conflicts.start_title": "Toch starten?",
+  "conflicts.start_message": "{{other}} draait en {{name}} mag daar niet samen mee draaien. Stop eerst {{other}}.",
+  "conflicts.start_anyway": "Toch starten",
+  "conflicts.pack_title": "Conflicten in dit pakket",
+  "conflicts.pack_message": "{{other}} is geïnstalleerd en mag niet samen met {{member}} draaien. Het blijft geïnstalleerd, maar komt niet in de autoload-groep.",
+  "conflicts.pack_continue": "Doorgaan",
+  "conflicts.save_refused": "Niet opgeslagen: {{a}} en {{b}} mogen niet samen draaien.",
+  "conflicts.details_title": "Sluit uit",
+  "conflicts.row_warning": "Mag niet samen draaien met {{other}}",
+  "conflicts.remove_this": "Deze verwijderen"
 }

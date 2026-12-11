@@ -26,6 +26,7 @@ const PayloadButton = ({
   onInfo,
   infoLabel,
   note,
+  hint,
   repoUrl,
   onOpenRepo,
   onStart,
@@ -112,6 +113,7 @@ const PayloadButton = ({
                     : t("app.dashboard.installed_version", "Installed: {{version}}", { version: installedVersion })}
                 </span>
               )}
+              {hint && <span className={cn(chip, "text-amber-300 bg-amber-500/10")}>{hint}</span>}
               {updateHint && (
                 <span className={cn(chip, "text-amber-300 bg-amber-500/15")}>
                   {t("app.dashboard.newer_in_catalog", "Newer: {{version}}", { version: updateHint })}

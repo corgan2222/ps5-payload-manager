@@ -99,6 +99,14 @@ def main():
         long_note = deps(dict(item, requires=[{"id": "x", "note": "日" * 300}]))["requires"][0]["note"]
         assert long_note == "日" * 160, len(long_note)
         assert deps(dict(item, requires=[{"id": "x", "order": "after"}]))["requires"] == [{"order": "after", "id": "x"}]
+        # Conflicts: no order and no minimum version; process names: kernel names only, at most 8.
+        actual = deps(dict(item, conflicts=[{"id": "ps5-mvfg-auto-mvfg120", "note": "Only one [may] run.", "order": "after",
+                                             "min_version": "1"}, {"repo": "o/n", "file": "a*.elf"}, {"id": "test"}],
+                           process_names=["auto-ps5-mvfg.elf", "ps5-mvfg.elf", "bad name", 5, "x" * 32] + [f"p{i}" for i in range(9)]))
+        assert actual == {"conflicts": [{"id": "ps5-mvfg-auto-mvfg120", "note": "Only one [may] run."}, {"repo": "o/n", "file": "a*.elf"}],
+                          "process_names": ["auto-ps5-mvfg.elf", "ps5-mvfg.elf"] + [f"p{i}" for i in range(6)]}, actual
+        both = deps(dict(item, requires=[{"id": "a"}], conflicts=[{"id": "b"}]))
+        assert list(both) == ["requires", "conflicts"], both
         nested = {"nested": item, "filename": "safe.elf", "url": item["url"]}
         assert run("R", [nested])["count"] == 0
         source = {"id": "custom", "name": value, "url": "https://example.invalid/source.json", "removable": True}

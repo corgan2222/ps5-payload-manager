@@ -509,5 +509,20 @@
   "update_all.start": "立即更新 {{n}} 个",
   "update_all.intro": "这些已安装的载荷将依次更新。需要其他内容的载荷会先询问。USB 上的文件保持不变。",
   "update_all.progress": "已完成 {{done}}/{{total}}",
-  "update_all.summary": "已更新：{{ok}} · 未更新：{{failed}}"
+  "update_all.summary": "已更新：{{ok}} · 未更新：{{failed}}",
+  "running.maybe": "有一个使用此进程名的载荷正在运行",
+  "starter.running": "运行中",
+  "conflicts.title": "互相排斥的载荷",
+  "conflicts.message": "{{name}} 和 {{other}} 不能同时运行，因此不能放在同一个自动加载序列中。",
+  "conflicts.replace": "替换 {{other}}",
+  "conflicts.start_title": "仍要启动？",
+  "conflicts.start_message": "{{other}} 正在运行，{{name}} 不能与它同时运行。请先停止 {{other}}。",
+  "conflicts.start_anyway": "仍要启动",
+  "conflicts.pack_title": "此包中的冲突",
+  "conflicts.pack_message": "{{other}} 已安装，不能与 {{member}} 同时运行。它会保持安装，但不会放入自动加载组。",
+  "conflicts.pack_continue": "继续",
+  "conflicts.save_refused": "未保存：{{a}} 和 {{b}} 不能同时运行。",
+  "conflicts.details_title": "冲突对象",
+  "conflicts.row_warning": "不能与 {{other}} 同时运行",
+  "conflicts.remove_this": "移除此项"
 }
