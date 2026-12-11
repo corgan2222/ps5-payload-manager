@@ -13,9 +13,16 @@
 * **Still on 0.7.5 to 0.7.7?** Your version applies this update on the next start of Payload Manager, for example after the next PS5 restart. From 0.7.8 on it restarts by itself.
 * Translations for the new texts in the 20 languages (machine-translated).
 
+### 🧩 Refreshed cards
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/dashboard-cards.png" width="800" /></p>
+
+* **Refreshed cards** on the dashboard: version under the icon, file name, author and category, and the description on wide screens.
+* **Shortened category names**: Tools, Network, Monitoring.
+
 ### 🛠️ Bug Fixes
 
-* **Wrong names on Active Processes after autoload** (since 0.7.7): a payload started one or two seconds before the next one could be shown as the next one, for example ps5-mvfg as Free Radio FM. A process now belongs to the send closest to its start.
+* Fixed a bug that incorrectly assigned the cards: after autoload, a running payload could show another payload's name, version and port (since 0.7.7).
 
 ### 📝 For developers
 
@@ -25,16 +32,16 @@
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.7.elf` to your ELF loader once.
 
-### 🎧 GTA VI: Free Radio FM with ps5-mvfg, in one step
+### 🎧 GTA VI: [Free Radio FM](https://github.com/corgan2222/PS5-Free-Radio-FM) with ps5-mvfg, in one step
 
-Free Radio FM's in-game menu and now-playing card need ps5-mvfg 0.10. Payload Manager now offers it with the radio.
+[Free Radio FM](https://github.com/corgan2222/PS5-Free-Radio-FM)'s in-game menu and now-playing card need ps5-mvfg 0.10. Payload Manager now offers it with the radio.
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/this-also-needs.png" width="460" /></p>
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/free-radio-pack.png" width="700" /></p>
 
-* **Recommended payload**: installing Free Radio FM offers ps5-mvfg 0.10, ticked, and installs it first. The radio also plays without it.
-* **Starter pack "GTAVI - Free Radio FM"**: ps5-mvfg 0.10 with its auto-launcher, then Free Radio FM, in one autoload group. The auto-launcher waits for the game.
+* **Recommended payload**: installing [Free Radio FM](https://github.com/corgan2222/PS5-Free-Radio-FM) offers ps5-mvfg 0.10, ticked, and installs it first. The radio also plays without it.
+* **Starter pack "GTAVI - Free Radio FM"**: ps5-mvfg 0.10 with its auto-launcher, then [Free Radio FM](https://github.com/corgan2222/PS5-Free-Radio-FM), in one autoload group. The auto-launcher waits for the game.
 * **Right version**: an installed ps5-mvfg older than 0.10, or one from another list, is offered for replacement, never replaced silently.
 * **No double ps5-mvfg**: two ps5-mvfg builds cannot share an autoload sequence; Payload Manager offers "Replace" and asks before starting one while the other runs.
 

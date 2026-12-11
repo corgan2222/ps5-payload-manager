@@ -57,7 +57,7 @@ import { formatClockTime } from './utils/syncTime'
 import LocalPayloadDialog from './components/ui/LocalPayloadDialog'
 import useWebPorts from './hooks/useWebPorts'
 import { getRepoUrl } from './utils/payloadStatus'
-import { categoryLabel } from './utils/packages'
+import { categoryLabel, groupName } from './utils/packages'
 import NavButton from './components/ui/NavButton'
 import PayloadButton from './components/ui/PayloadButton'
 import PayloadIcon from './components/ui/PayloadIcon'
@@ -372,6 +372,9 @@ function App() {
     (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null,
   [getRepoEntry, findRepoEntryById, byChecksum, catalogByNorm])
   const sourceName = useCallback((x) => resolveSourceDisplayName({ source_url: x.source_url, source_name: x.source_name }, sources), [sources])
+  // A dashboard card's category: the catalog's group ("Utilities"), else its category, as in Get Payloads.
+  const cardCategory = (entry) => entry?.group ? groupName(t, entry.group)
+    : entry?.category ? t(`category.${entry.category}`, categoryLabel(entry.category)) : null
 
   // Questions answered by a dialog: the promise settles when the dialog closes, however it closes.
   const [depRequest, setDepRequest] = useState(null)
@@ -1411,6 +1414,8 @@ function App() {
               let author = null
               let icon = null
               let sourceName = null
+              let category = null
+              let description = null
               let repositoryName = null
               let updateHint = null
               let updateEntry = null
@@ -1428,6 +1433,8 @@ function App() {
                 version = parsed.version
                 icon = match?.icon || null
                 author = match?.author || null
+                category = cardCategory(match)
+                description = match?.description || null
                 // Same rule as the updates section's USB group: an installed copy makes it information only.
                 if (offer && !offer.installed) updateHint = offer.entry.version
               } else if (itemObj.kind === 'local') {
@@ -1439,6 +1446,8 @@ function App() {
                 icon = facts.icon || facts.catalogIcon
                 localPort = facts.port
                 author = recognised?.author || null
+                category = cardCategory(recognised)
+                description = itemObj.description || recognised?.description || null
                 sourceName = recognised
                   ? t("local_info.recognised_chip", "Recognised: {{name}}", { name: facts.recognised })
                   : t("app.dashboard.other_source_badge", "Other Source")
@@ -1449,9 +1458,12 @@ function App() {
                 version = itemObj.version || repoMeta?.version || null
                 author = repoMeta?.author || itemObj.author || null
                 icon = repoMeta?.icon || null
+                category = cardCategory(repoMeta)
+                description = repoMeta?.description || null
                 repositoryName = itemObj.source_name || repoMeta?.source_name || null
                 const isOfficial = isOfficialSource(repositoryName, itemObj.source_url || repoMeta?.source_url)
-                if (!isOfficial && (itemObj.hasDuplicateId || config.MULTI_SOURCES_ENABLED)) {
+                // The list only tells two installed copies of one payload apart; author and category say the rest.
+                if (!isOfficial && itemObj.hasDuplicateId) {
                   sourceName = repositoryName
                 }
               }
@@ -1503,6 +1515,8 @@ function App() {
                   icon={icon}
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false}
                   author={author}
+                  category={category}
+                  description={description}
                   updateHint={updateHint}
                   onShowUpdate={updateHint && updateEntry ? () => showCatalogEntry(updateEntry) : undefined}
                   isRunning={Boolean(run)}
@@ -1520,7 +1534,6 @@ function App() {
                   onMenu={isFavoriteEditMode || isManageMode ? undefined : openMenu}
                   displayName={displayName}
                   isFavorite={isFavorite}
-                  isLaunched={launchHistory.includes(itemObj.key) || launchHistory.includes(itemObj.path)}
                   isEditMode={isFavoriteEditMode}
                   isManageMode={isManageMode}
                   onMoveFavorite={(dir) => moveFavorite(itemObj.key, dir)}

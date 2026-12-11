@@ -56,7 +56,7 @@ test('source consumers have English entries, including dynamically selected cate
 
 test('Dutch has reviewed translations with explicit legitimate English-identical terms', () => {
   const legitimate = new Set(['app.nav.dashboard', 'app.nav.auto_mobile', 'app.dashboard.title_2',
-    'storage_hub.update_badge', 'payload_detail.readme_title', 'category.Loaders', 'category.AI',
+    'storage_hub.update_badge', 'payload_detail.readme_title', 'category.Loaders', 'category.AI', 'category.Utilities & Tools', 'category.Monitoring & Debugging',
     'storage_hub.payload_count_one', 'storage_hub.payload_count_other', 'storage_hub.tab_apps', 'storage_hub.tab_payloads']);
   for (const [key, value] of Object.entries(resources['nl-NL'].translation)) {
     if (value === english[key]) assert.ok(legitimate.has(key), `Dutch untranslated: ${key}`);

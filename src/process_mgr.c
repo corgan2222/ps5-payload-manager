@@ -278,7 +278,7 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
     cursor = data;
     int count = 0;
     /* Payloads this manager sent to the loader, matched to processes by start time. */
-    LaunchRecord launches[20];
+    LaunchRecord launches[40]; /* 20 paths, each with its last send and the one before */
     int launch_count = history_mgr_launches(launches, (int)(sizeof(launches) / sizeof(launches[0])));
     while (process_record_next(&cursor, &remaining, &record) > 0) {
         app_info_t appinfo = {0};
