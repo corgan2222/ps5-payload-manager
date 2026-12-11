@@ -60,6 +60,7 @@ all: $(ELF)
 # See DEVELOPMENT.md for the isolated container option and native build gate.
 .PHONY: test-host test-frontend test
 test-host:
+	$(PYTHON) tests/run_gen_assets_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_escape_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_decode_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_json_backend_tests.py
@@ -114,9 +115,17 @@ frontend-build:
 
 
 
+# The page title is filled in here, so every ELF path gets one: a release build after
+# frontend-build (already filled), a candidate (make ELF=...) or a DEV build.
+TITLE_SUFFIX := $(if $(filter 1,$(DEV)), - DEV,$(if $(filter-out pldmgr.elf,$(ELF)), - candidate,))
 $(ASSET_HEADER): $(FRONTEND_DIST)
 	@echo "Generating asset header..."
-	$(PYTHON) tools/gen_assets.py $(FRONTEND_DIST) $(ASSET_HEADER) index_html
+	@VERSION=$$(grep '#define MENU_VERSION' include/pldmgr.h | awk '{print $$3}' | tr -d '"'); \
+	TITLE="Payload Manager - NG - v$$VERSION - by PLK - NG by Corgan$(TITLE_SUFFIX)"; \
+	TMP=$$(mktemp "$${TMPDIR:-/tmp}/pldmgr.XXXXXX"); \
+	sed "s|\[\[TITLE_PLACEHOLDER\]\]|$$TITLE|g" $(FRONTEND_DIST) > $$TMP && \
+	$(PYTHON) tools/gen_assets.py $$TMP $(ASSET_HEADER) index_html; \
+	STATUS=$$?; rm -f $$TMP; exit $$STATUS
 
 $(MANIFEST_HEADER): $(FRONTEND_DIST)
 	@echo "Generating Manifest asset header..."

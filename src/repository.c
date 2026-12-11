@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <curl/curl.h>
 #include <stdint.h>
+#include <stdarg.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -124,6 +125,132 @@ static int number_member(const char *key, const char *start, const char *end, vo
     else if (is_min || is_max) { if (value >= 100 && value <= 9999) *(is_min ? &item->fw_min : &item->fw_max) = value; }
     else item->stars = value;
     return 0;
+}
+
+/* ── Dependencies ("requires" / "recommends") ─────────────────
+ * Each item names its target by "id" or by "repo" (GitHub owner/name, with an
+ * optional "file" glob). A malformed item is dropped with a log line; the
+ * payload entry itself always stays. The UI resolves targets only among
+ * entries of the user's enabled sources, so an item never carries a URL. */
+
+static int dep_chars(const char *s, size_t max, const char *extra) {
+    size_t n = strlen(s);
+    if (!n || n > max) return 0;
+    for (; *s; s++)
+        if (!isalnum((unsigned char)*s) && !strchr(extra, *s)) return 0;
+    return 1;
+}
+
+static int dep_repo_valid(const char *repo) {
+    const char *slash = strchr(repo, '/');
+    if (!slash || strchr(slash + 1, '/')) return 0;
+    char owner[64];
+    size_t owner_len = (size_t)(slash - repo);
+    if (!owner_len || owner_len > 39) return 0;
+    memcpy(owner, repo, owner_len);
+    owner[owner_len] = 0;
+    return dep_chars(owner, 39, "_.-") && dep_chars(slash + 1, 100, "_.-");
+}
+
+static int dep_text_valid(const char *s, int path_chars_allowed) {
+    for (; *s; s++)
+        if ((unsigned char)*s < 0x20 || *s == 0x7f || (!path_chars_allowed && (*s == '/' || *s == '\\'))) return 0;
+    return 1;
+}
+
+typedef struct {
+    RepoPayload *item;
+    const char *level;
+    int count, written, seen;
+    size_t used;
+} DepContext;
+
+static void dep_drop(const DepContext *c, const char *why) {
+    pldmgr_log("[PLDMGR] Catalog entry %s: %s dependency dropped (%s)\n", c->item->id, c->level, why);
+}
+
+static int dep_append(DepContext *c, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+static int dep_append(DepContext *c, const char *fmt, ...) {
+    va_list args;
+    va_start(args, fmt);
+    size_t room = sizeof(c->item->deps) - c->used;
+    int n = vsnprintf(c->item->deps + c->used, room, fmt, args);
+    va_end(args);
+    if (n < 0 || (size_t)n >= room) { c->item->deps[c->used] = 0; return -1; }
+    c->used += (size_t)n;
+    return 0;
+}
+
+static int dependency_value(const char *start, const char *end, void *context) {
+    DepContext *c = context;
+    char id[128], repo[160], file[128], min_version[32], order[8], note[REPOSITORY_DEP_NOTE_MAX + 1];
+    if (*start != '{') { dep_drop(c, "not an object"); return 0; }
+    if (c->count >= REPOSITORY_MAX_DEPENDENCIES) { dep_drop(c, "more than 8"); return 0; }
+    int r_id = json_extract_string(start, end, "id", id, sizeof(id));
+    int r_repo = json_extract_string(start, end, "repo", repo, sizeof(repo));
+    int r_file = json_extract_string(start, end, "file", file, sizeof(file));
+    int r_min = json_extract_string(start, end, "min_version", min_version, sizeof(min_version));
+    int r_order = json_extract_string(start, end, "order", order, sizeof(order));
+    int r_note = json_extract_string_prefix(start, end, "note", note, sizeof(note));
+#define DEP_FIELD_OK(r) ((r) == JSON_STRING_OK || (r) == JSON_STRING_MISSING)
+    if (!DEP_FIELD_OK(r_id) || !DEP_FIELD_OK(r_repo) || !DEP_FIELD_OK(r_file) ||
+        !DEP_FIELD_OK(r_min) || !DEP_FIELD_OK(r_order) ||
+        (!DEP_FIELD_OK(r_note) && r_note != JSON_STRING_TRUNCATED)) { dep_drop(c, "malformed field"); return 0; }
+#undef DEP_FIELD_OK
+    if (!id[0] && !repo[0]) { dep_drop(c, "neither id nor repo"); return 0; }
+    if (id[0] && !dep_chars(id, 127, "._-")) { dep_drop(c, "invalid id"); return 0; }
+    for (const char *s = id; *s; s++) if (isupper((unsigned char)*s)) { dep_drop(c, "invalid id"); return 0; }
+    if (repo[0] && !dep_repo_valid(repo)) { dep_drop(c, "invalid repo"); return 0; }
+    if (file[0] && (!repo[0] || !dep_text_valid(file, 0))) { dep_drop(c, "invalid file"); return 0; }
+    if (min_version[0] && !dep_chars(min_version, 31, "._+-")) { dep_drop(c, "invalid min_version"); return 0; }
+    if (order[0] && strcmp(order, "before") && strcmp(order, "after")) { dep_drop(c, "invalid order"); return 0; }
+    if (!dep_text_valid(note, 1)) { dep_drop(c, "invalid note"); return 0; }
+    if (r_note == JSON_STRING_TRUNCATED) {
+        size_t length = strlen(note);
+        while (length && ((unsigned char)note[length] & 0xc0) == 0x80) length--;
+        note[length] = 0;
+    }
+    if (id[0] && !strcmp(id, c->item->id)) { dep_drop(c, "points to itself"); return 0; }
+
+    /* Only [A-Za-z0-9._+/-] reach the output unescaped; file and note are escaped. */
+    char file_e[6 * sizeof(file)], note_e[6 * sizeof(note)];
+    if (pldmgr_json_escape(file, file_e, sizeof(file_e)) || pldmgr_json_escape(note, note_e, sizeof(note_e))) {
+        dep_drop(c, "malformed field"); return 0;
+    }
+    size_t mark = c->used;
+    int failed = dep_append(c, "%s{\"order\":\"%s\"", c->written ? "," : "", order[0] ? order : "before");
+    if (!failed && id[0]) failed = dep_append(c, ",\"id\":\"%s\"", id);
+    if (!failed && repo[0]) failed = dep_append(c, ",\"repo\":\"%s\"", repo);
+    if (!failed && file[0]) failed = dep_append(c, ",\"file\":\"%s\"", file_e);
+    if (!failed && min_version[0]) failed = dep_append(c, ",\"min_version\":\"%s\"", min_version);
+    if (!failed && note[0]) failed = dep_append(c, ",\"note\":\"%s\"", note_e);
+    if (!failed) failed = dep_append(c, "}");
+    if (failed) { c->used = mark; c->item->deps[mark] = 0; dep_drop(c, "no room left"); return 0; }
+    c->count++;
+    c->written++;
+    return 0;
+}
+
+static int dependency_member(const char *key, const char *start, const char *end, void *context) {
+    DepContext *c = context;
+    if (strcmp(key, c->level) || c->seen) return 0;
+    c->seen = 1;
+    if (*start != '[') { dep_drop(c, "not an array"); return 0; }
+    size_t mark = c->used;
+    if (dep_append(c, ",\"%s\":[", c->level)) return 0;
+    c->written = 0;
+    json_visit_array(start, end, dependency_value, c);
+    if (!c->written || dep_append(c, "]")) { c->used = mark; c->item->deps[mark] = 0; }
+    return 0;
+}
+
+static void parse_dependencies(const char *start, const char *end, RepoPayload *item) {
+    DepContext c = { item, "requires", 0, 0, 0, 0 };
+    item->deps[0] = 0;
+    json_visit_object(start, end, dependency_member, &c); /* required items count first */
+    c.level = "recommends";
+    c.seen = 0;
+    json_visit_object(start, end, dependency_member, &c);
 }
 
 int repository_checksum_valid(const char *checksum) {
@@ -283,6 +410,7 @@ int parse_repository_payloads(const char *json, RepoPayload **out_items, size_t 
         }
         /* Optional; anything but a string that fits stays "" (never cut). */
         json_extract_string(p, end + 1, "group", item->group, sizeof(item->group));
+        parse_dependencies(p, end + 1, item);
 
         RepoPayload *tmp = (RepoPayload *)collection_reserve(items, &capacity, count + 1, sizeof(RepoPayload));
         if (!tmp) {

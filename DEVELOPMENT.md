@@ -32,6 +32,10 @@ target does not track ordinary header dependencies; use a fresh candidate name
 when changing headers alone. A normal release build with `make all` produces
 `pldmgr.elf` at the repository root.
 
+The page title is filled in when the embedded page header is generated, on
+every path: a candidate gets "- candidate" appended, `DEV=1` "- DEV". The asset
+generator refuses a page that still holds the title placeholder.
+
 ## Automated Deploy
 
 For a build-and-send cycle, `deploy.sh` builds the frontend, runs

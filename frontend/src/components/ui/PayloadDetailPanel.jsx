@@ -20,6 +20,48 @@ import ExternalLinkModal from './ExternalLinkModal';
 import ReleaseDetails from './ReleaseDetails';
 import RepoStats from './RepoStats';
 import GithubIcon from './GithubIcon';
+import { stateText } from '../../utils/dependencies';
+
+// "Requires" / "Recommends" with each item's state, and "Needed by" for a dependency.
+const DependencySection = ({ dependencies, sourceName }) => {
+  const { t } = useTranslation();
+  const { plan = [], neededBy = [] } = dependencies || {};
+  if (!plan.length && !neededBy.length) return null;
+  const name = (it) => it.target?.name || it.dep.id || it.dep.repo;
+  const group = (level, title) => {
+    const list = plan.filter((it) => it.level === level);
+    if (!list.length) return null;
+    return (
+      <div className="min-w-0">
+        <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-400 mb-2">{title}</h4>
+        <ul className="space-y-1.5">
+          {list.map((it) => (
+            <li key={it.key} className="text-sm min-w-0">
+              <span className="text-white font-bold break-words">{name(it)}</span>
+              {it.dep.min_version && <span className="text-xs font-mono text-zinc-400"> ≥ {it.dep.min_version}</span>}
+              <span className={it.state === 'installed' ? "text-emerald-400" : it.state === 'unavailable' ? "text-amber-400" : "text-zinc-400"}>
+                {' · '}{stateText(it, sourceName || (() => ''), t)}
+              </span>
+              {it.dep.note && <span className="block text-xs text-zinc-500 italic break-words">{it.dep.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+  return (
+    <div className="mt-6 glass-panel p-5 rounded-2xl border border-white/5 grid gap-5 sm:grid-cols-2 min-w-0">
+      {group('requires', t("deps.details_requires", "Requires"))}
+      {group('recommends', t("deps.details_recommends", "Recommends"))}
+      {neededBy.length > 0 && (
+        <div className="min-w-0">
+          <h4 className="text-xs font-extrabold uppercase tracking-wider text-zinc-400 mb-2">{t("deps.details_needed_by", "Needed by")}</h4>
+          <p className="text-sm text-white break-words">{neededBy.map((e) => e.name || e.id).join(', ')}</p>
+        </div>
+      )}
+    </div>
+  );
+};
 
 const getReadmeUrls = (payload, srcUrl) => {
   const urls = [];
@@ -61,6 +103,8 @@ const PayloadDetailPanel = ({
   isInstalling = false,
   srcUrl,
   srcId,
+  dependencies = null,
+  sourceName,
   externalLinkUrl: propExternalLinkUrl,
   setExternalLinkUrl: propSetExternalLinkUrl,
 }) => {
@@ -333,6 +377,8 @@ const PayloadDetailPanel = ({
           )}
         </div>
       </div>
+
+      <DependencySection dependencies={dependencies} sourceName={sourceName} />
 
       <ReleaseDetails
         key={JSON.stringify([srcUrl, payload.id, payload.filename, payload.version, payload.source_direct, payload.url, payload.source, payload.repository, payload.repo_url])}

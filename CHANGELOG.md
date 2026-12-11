@@ -11,7 +11,15 @@
   * Give it your own name, description, icon, port and link there.
   * Running payloads: a process started from a file Payload Manager sent is shown as that payload, whatever the loader or the payload calls the process. Payloads that name themselves (`gta6-free-radio-fm`, names cut at 19 characters by the PS5) are matched to catalog and uploaded files by that name. A process nothing is known about shows its PID and since when it runs.
 * **Starter pack "GTAVI - Free Radio FM"**: installs ps5-mvfg 0.10 with its auto-launcher and PS5 GTA VI Free Radio FM, in this order, into an autoload group of that name. The auto-launcher waits for the game by itself.
-* **For developers**: `/processes_list` has `start` and `launched_path`, local entries in `/list_payloads` have `checksum` and the user's details, and there are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status` (see [PAYLOAD_API.md](PAYLOAD_API.md)).
+* **Payloads that need other payloads**: A catalog entry can say what it requires (does not work without it) and what it recommends, each with a minimum version. Installing it opens "This also needs…": required payloads are part of the install, recommended ones have a checkbox, and every item shows its version, its list and its state. A copy that is too old, or that came from another list, was uploaded or moved from USB, gets a clear choice: replace it and switch to the entry's list, or keep it. Nothing is replaced silently. Dependencies install first; a required one that fails stops the install with a message, a recommended one does not. A dependency no enabled list offers is shown as "Not available in your lists", and firmware limits are shown before anything is downloaded. Free Radio FM recommends ps5-mvfg 0.10.
+  * The details of a payload list what it requires and recommends with their state, and a dependency lists what needs it.
+  * Removing a payload keeps its dependencies; the ones nothing else needs are offered for removal, unticked.
+  * An update asks again only when the new version needs more, for example a higher minimum version.
+  * Adding a payload to an autoload group, or a starter pack building its group, offers to add its installed dependencies, placed before or after it as the catalog says.
+  * Any catalog can use it: see [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#dependencies-requires-and-recommends). Other Payload Manager versions ignore the new fields.
+* **Versions in autoload groups and starter packs**: Each entry shows its version, or "Installed: v1 → v2" when the list has a newer one.
+* **Running, not installed**: A starter pack payload that runs, sent to the ELF loader directly, but has no copy in Payload Manager says so instead of only counting as missing.
+* **For developers**: `/processes_list` has `start` and `launched_path`, local entries in `/list_payloads` have `checksum` and the user's details, `/repository_payloads` entries carry `requires` and `recommends`, and there are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status` (see [PAYLOAD_API.md](PAYLOAD_API.md)). A candidate or DEV build shows a proper page title instead of a placeholder.
 * Translations for all new texts in the 20 languages (machine-translated).
 
 ## v0.7.5 (Payload Manager NG)

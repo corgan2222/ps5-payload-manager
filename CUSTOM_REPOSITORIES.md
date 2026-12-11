@@ -67,6 +67,86 @@ To create a repository, you must host a JSON file that conforms to the following
 | **`details_url`** (item-level) | String | No | URL to documentation or README markdown for the payload. |
 | **`release_notes`** (item-level) | String | No | Legacy inline release notes for this version. The frontend ignores this field and fetches current notes directly from GitHub for the catalog download tag or version, shown in the collapsible Release details section above the README. It never substitutes GitHub’s latest release. The backend field holds up to 2047 UTF-8 bytes, with UTF-8-safe truncation and an ellipsis when exceeded. This is a byte budget, not 2000 Unicode characters. |
 | **`source`** (item-level) | String | No | Link to the upstream source repository or releases page. |
+| **`requires`** (item-level) | Array | No | Payloads this one does not work without. See [Dependencies](#dependencies-requires-and-recommends). |
+| **`recommends`** (item-level) | Array | No | Payloads that are useful together with this one, but optional. Same format as `requires`. |
+
+---
+
+## Dependencies: `requires` and `recommends`
+
+A payload entry can name other payloads it needs. `requires` means it does not
+work without them; `recommends` means they are useful but optional.
+
+```json
+{
+  "id": "gta6-free-radio-fm",
+  "name": "PS5 GTA VI Free Radio FM",
+  "filename": "gta6-free-radio-fm.elf",
+  "url": "https://example.com/payloads/gta6-free-radio-fm.elf",
+  "version": "v1.0",
+  "requires":   [ { "id": "elfldr" } ],
+  "recommends": [ { "repo": "Swordpdf/ps5-mvfg", "file": "auto-mvfg120*.elf", "min_version": "0.10",
+                    "order": "before", "note": "for the in-game menu and the now-playing card" } ]
+}
+```
+
+| Field | Required | Description |
+| :--- | :--- | :--- |
+| **`id`** | One of `id`, `repo` | Catalog id of the needed payload, `[a-z0-9._-]`, up to 127 bytes. Looked up in the same catalog first, then in the user's other enabled catalogs in their order. |
+| **`repo`** | One of `id`, `repo` | GitHub repository `owner/name`. Matches catalog entries whose `source`, `source_direct` or `url` points to that repository (case-insensitive). |
+| **`file`** | No | Only with `repo`: file name pattern for the entry's `filename`, `*` is the only wildcard, case-insensitive. Up to 127 bytes, no `/` or `\`. |
+| **`min_version`** | No | Lowest version that works, compared by the [version rules](#version-comparison-rules) (`v0.10` meets `0.10`). Up to 31 characters of `A-Z a-z 0-9 . _ + -`. |
+| **`order`** | No | `before` (default) or `after`: where the dependency goes in an autoload group relative to this payload. |
+| **`note`** | No | Short plain text shown to the user, no control characters. Catalogs should keep it to 160 characters; Payload Manager cuts it at 480 bytes. |
+
+Rules:
+
+- Unknown keys inside a dependency are ignored. A malformed dependency is
+  dropped with a log line; the payload entry itself stays.
+- At most 8 dependencies per entry, `requires` counted first. A dependency on the
+  entry itself is dropped.
+- Put `requires` and `recommends` **after all other keys** of the entry. Payload
+  Manager versions up to 0.5.x find a key by a text search for the first `"id"`
+  inside the entry; a dependency's `"id"` placed earlier would be read as the
+  entry's own.
+- A dependency can only point to entries of catalogs the user has enabled. It
+  never carries a download URL of its own, and every entry it leads to is
+  checked against its own `checksum` like any install.
+
+A catalog builder can take the declaration from two places. The
+[PS5-Repository-List](https://github.com/corgan2222/PS5-Repository-List) builder
+reads a file `ps5-payload.json` in the root of a payload's GitHub repository
+(default branch), so the payload's author declares it once:
+
+```json
+{ "payloads": [ { "file": "*.elf", "recommends": [ { "repo": "Swordpdf/ps5-mvfg", "min_version": "0.10" } ] } ] }
+```
+
+The first item whose `file` pattern matches the release asset applies. The
+catalog maintainer's own list (`json/payload-deps.json`, keyed by entry id)
+wins: each level it declares replaces that level from the project file as a
+whole, and an empty array removes it. Where a `repo` + `file` reference resolves
+inside the built catalog, the builder also writes the resolved `id`.
+
+What Payload Manager NG does with them:
+
+| State of the needed payload | Shown as | Offered |
+| :--- | :--- | :--- |
+| Installed from the entry's catalog, version ≥ `min_version` | Installed | nothing |
+| Installed from another catalog, uploaded or moved from USB, version ≥ `min_version` or unknown | Installed vX from … | "Replace and switch to <catalog>" or "Keep mine" (default) |
+| Installed, but older than `min_version` | Installed vX from …, needs vY or newer | "Replace and switch" (default) or "Keep mine" |
+| Not installed | Will be installed | installed first; a recommendation can be unticked |
+| No enabled catalog offers it | Not available in your lists | nothing; the payload still installs, with a warning for `requires` |
+
+Dependencies of dependencies are followed up to three levels; a cycle is cut
+where it closes, and a payload reached twice is listed once (required wins over
+recommended, the higher `min_version` wins). Below a recommended item everything
+counts as recommended. A required dependency that fails to install stops the
+install of the payload; a recommended one does not.
+
+Payload Manager versions without this feature, including the original by PLK
+(0.6 and later read each entry with a parser that skips unknown members, arrays
+and nested objects included), ignore both fields.
 
 ---
 

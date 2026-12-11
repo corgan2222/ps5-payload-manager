@@ -3,14 +3,29 @@ import { Layers, Play, Plus, Trash2, X, Zap, Loader2, ChevronUp, ChevronDown } f
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../utils/helpers'
 import { parseGroups, serializeGroups, cleanGroupName } from '../../utils/autoloadGroups'
+import { placeInGroup } from '../../utils/dependencies'
+import { VersionLine } from '../ui/DependencyDialog'
 
 // Named payload groups on top of the base autoload list. A group marked
 // "load at startup" runs after the base list; any group can be loaded by hand.
-const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGroup }) => {
+const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGroup, dependenciesOf = () => [] }) => {
   const { t } = useTranslation()
   const groups = useMemo(() => parseGroups(config.AUTOLOAD_GROUPS), [config.AUTOLOAD_GROUPS])
   const [newName, setNewName] = useState('')
   const labels = useMemo(() => new Map(options.map((o) => [o.key, o.label])), [options])
+  const optionOf = useMemo(() => new Map(options.map((o) => [o.key, o])), [options])
+  // After adding a payload: its installed dependencies not yet in the group, offered once.
+  const [offer, setOffer] = useState(null)
+  const addEntry = (index, slot) => {
+    const entries = [...groups[index].entries, slot]
+    update(index, { entries })
+    const deps = dependenciesOf(slot).filter((d) => !entries.includes(d.slot))
+    setOffer(deps.length ? { group: groups[index].name, slot, deps } : null)
+  }
+  const acceptOffer = (index) => {
+    update(index, { entries: placeInGroup(groups[index].entries, offer.slot, offer.deps) })
+    setOffer(null)
+  }
 
   const save = (next) => onSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(next) })
   const update = (index, change) => save(groups.map((g, i) => (i === index ? { ...g, ...change } : g)))
@@ -89,6 +104,7 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
                   <span className="text-zinc-600 font-mono text-xs w-5 shrink-0">{entryIndex + 1}</span>
                   {entry.startsWith('!') && <Zap className="w-4 h-4 shrink-0" />}
                   <span className="break-words min-w-0" title={entry}>{entryLabel(entry)}</span>
+                  {optionOf.get(entry) && <VersionLine installed={optionOf.get(entry).version} catalog={optionOf.get(entry).catalogVersion} newer={optionOf.get(entry).newer} />}
                 </span>
                 <span className="flex items-center gap-2 shrink-0">
                   <button
@@ -122,10 +138,24 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
             ))}
           </ol>
 
+          {offer?.group === group.name && (
+            <div className="flex flex-wrap items-center gap-3 p-3 rounded-lg bg-ps-blue/10 border border-ps-blue/30 text-sm">
+              <span className="flex-1 min-w-[12rem] text-zinc-200">
+                {t("deps.group_offer", "{{name}} works with {{deps}}. Add them to the group too?", { name: labels.get(offer.slot) || offer.slot, deps: offer.deps.map((d) => d.name).join(', ') })}
+              </span>
+              <button type="button" onClick={() => acceptOffer(index)} className="px-3 py-2 rounded-lg bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs">
+                {t("deps.group_add", "Add")}
+              </button>
+              <button type="button" onClick={() => setOffer(null)} className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-white font-bold text-xs">
+                {t("deps.group_skip", "No")}
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
             <select
               value=""
-              onChange={(e) => e.target.value && update(index, { entries: [...group.entries, e.target.value] })}
+              onChange={(e) => e.target.value && addEntry(index, e.target.value)}
               className="flex-1 min-w-[12rem] bg-black/40 border border-white/10 focus:border-ps-blue/50 rounded-lg px-3 py-2 text-sm text-white outline-none"
             >
               <option value="" className="bg-[#121214]">{t("autoload.group_add_payload", "Add payload...")}</option>
