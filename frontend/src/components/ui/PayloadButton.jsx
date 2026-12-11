@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2 } from 'lucide-react'
+import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2, ArrowUpCircle, Info } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import GithubIcon from './GithubIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName, middleClick } from '../../utils/helpers'
@@ -21,6 +21,10 @@ const PayloadButton = ({
   port,
   installedVersion,
   updateHint,
+  onShowUpdate,
+  onInfo,
+  infoLabel,
+  note,
   repoUrl,
   onOpenRepo,
   onStart,
@@ -132,6 +136,7 @@ const PayloadButton = ({
         <div className="flex items-center gap-1.5 px-4 pb-3 text-[11px] font-mono text-zinc-400" title={safePath}>
           {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
           <span className="truncate">{isUsb ? safePath : iconName}</span>
+          {note && <span className="shrink-0 text-zinc-500">{note}</span>}
         </div>
       </button>
       {/* Action row: start or stop, the payload's port, its repository */}
@@ -151,6 +156,19 @@ const PayloadButton = ({
             <button type="button" onClick={onStart} disabled={isLoading} className={cn(action, startStop, "text-emerald-400")}
               title={t("app.dashboard.start", "Start")} aria-label={t("app.dashboard.start", "Start")}>
               <Play className="w-4 h-4 shrink-0" />
+            </button>
+          )}
+          {updateHint && onShowUpdate && (
+            <button type="button" onClick={onShowUpdate} className={cn(action, "text-amber-300 border-l border-white/5")}
+              title={t("app.dashboard.newer_in_catalog", "Newer: {{version}}", { version: updateHint })}>
+              <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{updateHint}</span>
+            </button>
+          )}
+          {onInfo && (
+            <button type="button" onClick={onInfo} className={cn(action, "flex-none w-11 text-zinc-300 border-l border-white/5")}
+              title={infoLabel || t("local_info.button", "Details")} aria-label={infoLabel || t("local_info.button", "Details")}>
+              <Info className="w-4 h-4 shrink-0" />
             </button>
           )}
           {port > 0 && (href && isRunning ? (

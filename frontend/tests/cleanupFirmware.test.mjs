@@ -44,3 +44,15 @@ test('starter packs: alternatives, installed copies of any kind, autoload group'
   assert.deepEqual(withPackGroup([{ name: 'GTA VI', autostart: true, entries: ['b', '!2000'] }], 'GTA VI', ['a', 'b']),
     [{ name: 'GTA VI', autostart: true, entries: ['b', '!2000', 'a'] }]);
 });
+
+test('starter pack "GTAVI - Free Radio FM": ps5-mvfg custom first, then the radio, no pause', async () => {
+  const { STARTER_PACKS, resolvePack, withPackGroup } = await import('../src/utils/starterPacks.js');
+  const pack = STARTER_PACKS.find((p) => p.key === 'gta_radio');
+  assert.deepEqual(pack.ids, ['ps5-mvfg-custom', 'gta6-free-radio-fm']);
+  const catalog = { 'ps5-mvfg-custom': { id: 'ps5-mvfg-custom', filename: 'auto-mvfg120_custom_0.10.elf' },
+    'gta6-free-radio-fm': { id: 'gta6-free-radio-fm', filename: 'gta6-free-radio-fm.elf', port: 9180 } };
+  const resolved = resolvePack(pack, (id) => catalog[id] || null, [], '10.01');
+  assert.deepEqual(resolved.missing.map((e) => e.filename), ['auto-mvfg120_custom_0.10.elf', 'gta6-free-radio-fm.elf']);
+  assert.deepEqual(withPackGroup([], 'GTAVI - Free Radio FM', ['repo/ps5-mvfg-custom@1', 'repo/gta6-free-radio-fm@1']),
+    [{ name: 'GTAVI - Free Radio FM', autostart: false, entries: ['repo/ps5-mvfg-custom@1', 'repo/gta6-free-radio-fm@1'] }]);
+});

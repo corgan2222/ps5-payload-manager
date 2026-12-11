@@ -21,6 +21,7 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
     comfort: [t("starter.comfort.name", "Comfort & maintenance"), t("starter.comfort.desc", "Keep the console cool, tidy and free of update prompts.")],
     developer: [t("starter.developer.name", "Developer"), t("starter.developer.desc", "Logs, a shell and a debugger for writing your own payloads.")],
     gta: ['GTA VI', t("starter.gta.desc", "Patches and frame generation for GTA VI (PPSA38500).")],
+    gta_radio: ['GTAVI - Free Radio FM', t("starter.gta_radio.desc", "Free Radio FM for GTA VI (PPSA38500), started by ps5-mvfg 0.10 with its auto-launcher, which waits for the game.")],
   };
   const packs = STARTER_PACKS.map((p) => resolvePack(p, findEntry, items, firmware)).filter((p) => p.list.length > 1)
     .map((p) => ({ ...p, name: text[p.key][0], done: !p.missing.length && groupNames.includes(text[p.key][0]) }));

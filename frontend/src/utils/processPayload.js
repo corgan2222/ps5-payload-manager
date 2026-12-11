@@ -6,8 +6,37 @@ export const norm = (file) => getBaseName(file).replace(/[^a-z0-9]/g, '');
 // helper processes under other names (OnionHEN -> onion_daemon.elf), so after an
 // exact match the first word of the process name is tried as a prefix. Launch
 // history (most recent first) wins over the catalog: it is what actually ran.
-export function resolveProcessPayload(procName, entries = [], history = []) {
-  if (!/\.(elf|bin)$/i.test(procName || '')) return null;
+// The kernel keeps 19 characters of a process name. A payload that names itself
+// ("gta6-free-radio-fm", "ps5-mvfg.elf") matches a file whose name, with or without
+// ".elf", is the same, or starts with the name when that was cut at 19 characters.
+export const PROCESS_NAME_MAX = 19;
+export function processNameMatches(procName, filename) {
+  const proc = String(procName || '').toLowerCase();
+  const file = String(filename || '').split('/').pop().toLowerCase();
+  if (!proc || !file) return false;
+  const stem = (text) => text.replace(/\.(elf|bin)$/, '');
+  if (stem(proc) === stem(file)) return true;
+  return proc.length >= PROCESS_NAME_MAX && file.startsWith(proc);
+}
+
+// launchedPath: the file Payload Manager sent to the loader right before this process
+// started (from /processes_list). It names the process for sure, whatever it calls itself.
+export function resolveProcessPayload(procName, entries = [], history = [], launchedPath = '') {
+  const byFile = (file) => entries.find((e) => e.filename === file) || entries.find((e) => norm(e.filename) === norm(file)) || null;
+  if (launchedPath) {
+    const file = launchedPath.split('/').pop();
+    const payload = byFile(file);
+    return { payload, file, name: payload?.name || parsePayloadName(file).displayName, launched: true };
+  }
+  if (!/\.(elf|bin)$/i.test(procName || '')) {
+    // A self-given name without ".elf": only the exact name or its 19-character cut counts.
+    if (!procName) return null;
+    const sent = history.find((path) => processNameMatches(procName, path));
+    const file = sent ? sent.split('/').pop() : entries.find((e) => processNameMatches(procName, e.filename))?.filename;
+    if (!file) return null;
+    const payload = byFile(file);
+    return { payload, file, name: payload?.name || parsePayloadName(file).displayName };
+  }
   const full = norm(procName);
   const token = getBaseName(procName).split(/[^a-z0-9]+/)[0] || '';
   const prefix = (file) => token.length >= 4 && norm(file).startsWith(token);
@@ -94,11 +123,14 @@ export function runningPayloads(processes = [], entries = [], history = []) {
   const map = new Map();
   for (const proc of processes) {
     if (!proc.is_daemon) continue;
-    const match = resolveProcessPayload(proc.name, entries, history);
+    const match = resolveProcessPayload(proc.name, entries, history, proc.launched_path);
     const key = norm(match?.file || proc.name);
-    const info = map.get(key) || { pids: [], names: [], port: 0 };
+    const info = map.get(key) || { pids: [], names: [], starts: [], port: 0, launched: false, file: '' };
     info.pids.push(proc.pid);
     info.names.push(proc.name);
+    info.starts.push(proc.start || 0);
+    info.launched = info.launched || Boolean(match?.launched);
+    info.file = info.file || match?.file || '';
     info.port = info.port || payloadPort(proc, match?.payload);
     map.set(key, info);
   }
