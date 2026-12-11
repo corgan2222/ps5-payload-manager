@@ -30,6 +30,8 @@
 #include "log_server.h"
 #include "autoload_conflicts.h"
 #include "payload_names.h"
+#include "history_mgr.h"
+#include <sys/time.h>
 
 #define DEFAULT_PORT MENU_PORT
 
@@ -70,6 +72,14 @@ static int autoload_catalog_conflict(const char *new_list, const char *new_group
     return autoload_conflict_new_pair(new_list, new_groups, old_list, old_groups, catalog_conflict_pairs, a, b, size);
 }
 
+/* When the PS5 booted (seconds since the epoch), 0 when unknown. */
+static long boot_time(void) {
+    int mib[2] = { CTL_KERN, KERN_BOOTTIME };
+    struct timeval tv;
+    size_t length = sizeof(tv);
+    return sysctl(mib, 2, &tv, &length, NULL, 0) == 0 && length == sizeof(tv) ? (long)tv.tv_sec : 0;
+}
+
 static void stop_http_daemon(struct MHD_Daemon *daemon) {
     log_stream_stop();
     MHD_stop_daemon(daemon);
@@ -103,6 +113,8 @@ int main(int argc, char *argv[]) {
     config_set_conflict_check(autoload_catalog_conflict);
     /* Payload processes whose name lacks ".elf" stay listed after their parent exits. */
     process_set_name_lookup(payload_names_known);
+    /* Which file started which process survives a restart of Payload Manager, within one boot. */
+    pldmgr_log("[PLDMGR] Launch records kept from this boot: %d\n", history_mgr_load(boot_time()));
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
