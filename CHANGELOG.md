@@ -11,6 +11,10 @@
 * **Still on 0.7.5 to 0.7.7?** Your version still applies the update on the next start of Payload Manager. From 0.7.8 on it restarts by itself.
 * Translations for the new texts in the 20 languages (machine-translated).
 
+### 🛠️ Bug Fixes
+
+* **Wrong names on Active Processes after autoload** (since 0.7.7): a payload started one or two seconds before the next one could be shown as the next one, for example ps5-mvfg as Free Radio FM. A process now belongs to the send closest to its start.
+
 ### 📝 For developers
 
 * API: new `POST /self_update_restart`; the `self` object of `/list_payloads` has `restart` (`""`, `"restarting"`, `"failed"`). See [PAYLOAD_API.md](https://github.com/corgan2222/ps5-payload-manager/blob/main/PAYLOAD_API.md).
