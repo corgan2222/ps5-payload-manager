@@ -542,5 +542,6 @@
   "footer.catalog_failed": "Последняя загрузка не удалась",
   "process.still_there": "{{name}} не завершился: всё ещё есть, состояние {{state}}",
   "process.stopped": "остановлен",
-  "active_processes.web_rescan": "Искать снова"
+  "active_processes.web_rescan": "Искать снова",
+  "active_processes.web_unchecked": "не проверено по сети"
 }

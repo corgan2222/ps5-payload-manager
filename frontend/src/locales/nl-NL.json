@@ -538,5 +538,6 @@
   "footer.catalog_failed": "Laatste ophaalpoging mislukt",
   "process.still_there": "{{name}} is niet beëindigd: nog aanwezig, status {{state}}",
   "process.stopped": "gestopt",
-  "active_processes.web_rescan": "Opnieuw zoeken"
+  "active_processes.web_rescan": "Opnieuw zoeken",
+  "active_processes.web_unchecked": "niet via het netwerk gecontroleerd"
 }

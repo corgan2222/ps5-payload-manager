@@ -538,5 +538,6 @@
   "footer.catalog_failed": "Last fetch failed",
   "process.still_there": "{{name}} did not end: still there, state {{state}}",
   "process.stopped": "stopped",
-  "active_processes.web_rescan": "Search again"
+  "active_processes.web_rescan": "Search again",
+  "active_processes.web_unchecked": "not checked from the network"
 }

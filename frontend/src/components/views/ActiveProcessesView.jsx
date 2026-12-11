@@ -8,6 +8,7 @@ import { compareVersions } from '../../utils/versions'
 import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces, processOwners } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import { killProcess, killErrorText } from '../../utils/processKill'
+import { checkReach, reachHost } from '../../utils/webReach'
 import PayloadIcon from '../ui/PayloadIcon'
 import Section from '../ui/Section'
 import useWebPorts from '../../hooks/useWebPorts'
@@ -39,7 +40,7 @@ const Switch = ({ checked, onChange, label }) => (
   </label>
 )
 
-const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory = [], identify = null }) => {
+const ActiveProcessesView = ({ addToast, showConfirm, ip = '', items = [], launchHistory = [], identify = null }) => {
   const { t } = useTranslation()
   const [processes, setProcesses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -91,8 +92,21 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
   // Opening the page and its refresh ask the PS5 to look for web interfaces again.
   const [rescanKey, setRescanKey] = useState(1)
   const webPorts = useWebPorts(true, rescanKey)
-  const webOpen = useMemo(() => webInterfaces(webPorts, webCandidates(processes, describe, window.location.hostname),
-    window.location.hostname, processOwners(processes, describe)), [webPorts, processes, describe])
+  const candidates = useMemo(() => webCandidates(processes, describe, window.location.hostname), [processes, describe])
+  // Each port is asked once more over the network, from this browser: a page on the PS5's loopback
+  // is not one a PC gets. Nothing is shown before the first check; a new one keeps the old list.
+  const host = reachHost(ip, window.location.hostname)
+  const checkKey = useMemo(() => [...new Set([...webPorts.map((p) => p.port), ...candidates.filter((c) => !c.further).map((c) => c.port)])]
+    .sort((a, b) => a - b).join(','), [webPorts, candidates])
+  const [reach, setReach] = useState(null)
+  useEffect(() => {
+    if (!host || !checkKey) return undefined
+    let alive = true
+    checkReach(checkKey.split(',').map(Number), host).then((result) => { if (alive) setReach(result) })
+    return () => { alive = false }
+  }, [host, checkKey, rescanKey])
+  const webOpen = useMemo(() => (host && !reach ? [] : webInterfaces(webPorts, candidates, window.location.hostname,
+    processOwners(processes, describe), host ? reach : null)), [webPorts, candidates, processes, describe, host, reach])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)
@@ -209,6 +223,8 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                 <div className="min-w-0 flex-1">
                   <div className="text-white font-bold truncate">{w.name}</div>
                   <div className="text-xs font-mono text-zinc-400 truncate">{w.url}</div>
+                  {/* A port browsers may not ask: listed from the PS5's own check alone. */}
+                  {w.unchecked && <div className="text-xs text-amber-300/80">{t("active_processes.web_unchecked", "not checked from the network")}</div>}
                 </div>
                 <ExternalLink className="w-4 h-4 text-ps-blue shrink-0" />
               </a>

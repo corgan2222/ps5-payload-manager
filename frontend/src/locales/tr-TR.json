@@ -538,5 +538,6 @@
   "footer.catalog_failed": "Son alma başarısız",
   "process.still_there": "{{name}} sonlanmadı: hâlâ var, durum {{state}}",
   "process.stopped": "durduruldu",
-  "active_processes.web_rescan": "Yeniden ara"
+  "active_processes.web_rescan": "Yeniden ara",
+  "active_processes.web_unchecked": "ağdan denetlenmedi"
 }

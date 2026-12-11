@@ -536,5 +536,6 @@
   "footer.catalog_failed": "上次取得失敗",
   "process.still_there": "{{name}} 未結束：仍然存在，狀態 {{state}}",
   "process.stopped": "已停止",
-  "active_processes.web_rescan": "重新搜尋"
+  "active_processes.web_rescan": "重新搜尋",
+  "active_processes.web_unchecked": "未從網路檢查"
 }

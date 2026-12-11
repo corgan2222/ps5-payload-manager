@@ -538,5 +538,6 @@
   "footer.catalog_failed": "آخرین دریافت ناموفق بود",
   "process.still_there": "{{name}} پایان نیافت: هنوز هست، وضعیت {{state}}",
   "process.stopped": "متوقف",
-  "active_processes.web_rescan": "جستجوی دوباره"
+  "active_processes.web_rescan": "جستجوی دوباره",
+  "active_processes.web_unchecked": "از طریق شبکه بررسی نشد"
 }

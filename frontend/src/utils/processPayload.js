@@ -124,25 +124,31 @@ export function processOwners(processes = [], describe) {
 // from the PS5's socket table) a catalog port of another process does not name it; the owner's
 // payload (owners: pid -> { name, payload }) gives the icon and, without a title, the name. A port
 // without a page (web: false) is listed only as a catalog port of its running payload.
-export function webInterfaces(ports = [], candidates = [], host, owners = new Map()) {
+// reach (port -> 'yes' | 'no' | 'blocked', from checkReach), when given, decides instead: only a
+// port the network reaches is listed, also one without a page on loopback; a port the browser may
+// not ask ('blocked') is listed as before and marked `unchecked`.
+export function webInterfaces(ports = [], candidates = [], host, owners = new Map(), reach = null) {
   const byPort = new Map(candidates.map((c) => [c.port, c]));
+  const listed = (port, onLoopback) => (reach ? reach.get(port) === 'yes' || (reach.get(port) === 'blocked' && onLoopback) : onLoopback);
   const found = ports
     .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
     .map((p) => {
       let known = byPort.get(p.port);
       if (known && p.pid > 0 && known.pid > 0 && known.pid !== p.pid) known = null;
-      if (p.web === false && !known) return null;
+      if (!listed(p.port, p.web !== false || Boolean(known))) return null;
       const owner = p.pid > 0 ? owners.get(p.pid) : null;
       const name = known?.further ? p.title || known.name : known?.name || p.title || owner?.name || `Port ${p.port}`;
-      return { port: p.port, url: `http://${host}:${p.port}`, name, title: p.title || '', payload: known?.payload || owner?.payload || null };
+      return { port: p.port, url: `http://${host}:${p.port}`, name, title: p.title || '', payload: known?.payload || owner?.payload || null,
+        ...(reach?.get(p.port) === 'blocked' ? { unchecked: true } : {}) };
     })
     .filter(Boolean);
   // A running payload with a known web port that the PS5's port search did not report is
   // listed too: the search asks each port once on loopback and can miss a page. Not a further
   // port: those are often no page at all, so only one the search found is named.
   const seen = new Set(found.map((w) => w.port));
-  const known = candidates.filter((c) => c.port > 0 && !c.further && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:'))
-    .map((c) => ({ port: c.port, url: `http://${host}:${c.port}`, name: c.name || `Port ${c.port}`, title: '', payload: c.payload || null }));
+  const known = candidates.filter((c) => c.port > 0 && !c.further && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:') && listed(c.port, true))
+    .map((c) => ({ port: c.port, url: `http://${host}:${c.port}`, name: c.name || `Port ${c.port}`, title: '', payload: c.payload || null,
+      ...(reach?.get(c.port) === 'blocked' ? { unchecked: true } : {}) }));
   return [...found, ...known];
 }
 

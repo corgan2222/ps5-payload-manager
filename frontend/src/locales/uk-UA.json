@@ -542,5 +542,6 @@
   "footer.catalog_failed": "Останнє завантаження не вдалося",
   "process.still_there": "{{name}} не завершився: досі є, стан {{state}}",
   "process.stopped": "зупинено",
-  "active_processes.web_rescan": "Шукати знову"
+  "active_processes.web_rescan": "Шукати знову",
+  "active_processes.web_unchecked": "не перевірено через мережу"
 }

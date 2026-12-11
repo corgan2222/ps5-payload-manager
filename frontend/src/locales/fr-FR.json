@@ -540,5 +540,6 @@
   "footer.catalog_failed": "Dernière récupération échouée",
   "process.still_there": "{{name}} ne s’est pas arrêté : toujours là, état {{state}}",
   "process.stopped": "arrêté",
-  "active_processes.web_rescan": "Rechercher à nouveau"
+  "active_processes.web_rescan": "Rechercher à nouveau",
+  "active_processes.web_unchecked": "non vérifié depuis le réseau"
 }
