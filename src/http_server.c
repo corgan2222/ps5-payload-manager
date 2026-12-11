@@ -471,6 +471,7 @@ static int is_noisy_route(const char *url) {
     if (strcmp(url, ROUTE_LIST_PAYLOADS) == 0) return 1;
     if (strcmp(url, ROUTE_GET_CONFIG) == 0) return 1;
     if (strcmp(url, ROUTE_REPO_LIST) == 0) return 1;
+    if (strcmp(url, ROUTE_REPO_STATUS) == 0) return 1;
     if (strcmp(url, ROUTE_PROCESSES_LIST) == 0) return 1;
     if (strcmp(url, ROUTE_WEB_PORTS) == 0) return 1;
     if (strcmp(url, ROUTE_HISTORY_LIST) == 0) return 1;
@@ -876,6 +877,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         if (!len || len >= RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
+    } else if (strcmp(url, ROUTE_REPO_STATUS) == 0) {
+        char *resp_buf;
+        if (!alloc_response_buffer_small(&resp_buf))
+            return send_out_of_memory(conn);
+        if (sources_status_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE) != 0) resp_buf[0] = '\0';
+        return send_api_body(conn, MHD_HTTP_OK, resp_buf, NULL);
     } else if (strcmp(url, ROUTE_REPO_REFRESH) == 0) {
         char *resp_buf;
         if (!alloc_response_buffer(&resp_buf))

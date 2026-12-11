@@ -137,6 +137,7 @@ size_t package_installed_json(char *out, size_t size) {
 }
 int package_install_busy(void) { return 0; }
 int sources_list_json(char *out, size_t size) { json(out, size, "{\"sources\":[]}"); return test_json_failure ? -1 : 0; }
+int sources_status_json(char *out, size_t size) { json(out, size, "{\"now\":0,\"sources\":[]}"); return test_json_failure ? -1 : 0; }
 int sources_save(const char *data, size_t size) {
     test_source_saves++; test_mutation_calls++;
     test_post_size = size;

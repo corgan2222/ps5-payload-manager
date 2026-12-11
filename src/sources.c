@@ -21,6 +21,7 @@
 #include "payload_mgr.h"
 #include "github_source.h"
 #include "autoload.h"
+#include "fetch_retry.h"
 
 /* ── Source entry type ─────────────────────────────────────── */
 
@@ -334,7 +335,41 @@ static void get_cache_paths(const char *url, char *cache_path, size_t csize,
 
 static pthread_mutex_t repository_cache_mutex = PTHREAD_MUTEX_INITIALIZER;
 
-static int ensure_catalog_fresh(const char *url, int force_refresh) {
+/* Failed list downloads, so a list that cannot be reached (no DNS yet, no
+ * internet) is retried once a minute instead of on every page load. Lock
+ * order: repository_cache_mutex may be held while taking fetch_retry_mutex,
+ * never the other way round. */
+static FetchRetryTable fetch_retries;
+static pthread_mutex_t fetch_retry_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+static void retry_key(const char *url, char key[16]) {
+    if (slot_source_hash(url, key, 16)) key[0] = '\0';
+}
+static int retry_due(const char *url, int force) {
+    char key[16];
+    retry_key(url, key);
+    pthread_mutex_lock(&fetch_retry_mutex);
+    int due = fetch_retry_due(fetch_retry_find(&fetch_retries, key, 0), (long)time(NULL), force);
+    pthread_mutex_unlock(&fetch_retry_mutex);
+    return due;
+}
+static void retry_note(const char *url, int ok) {
+    char key[16];
+    retry_key(url, key);
+    pthread_mutex_lock(&fetch_retry_mutex);
+    fetch_retry_record(&fetch_retries, key, ok, (long)time(NULL));
+    pthread_mutex_unlock(&fetch_retry_mutex);
+}
+static long retry_next(const char *url) {
+    char key[16];
+    retry_key(url, key);
+    pthread_mutex_lock(&fetch_retry_mutex);
+    long next = fetch_retry_next(&fetch_retries, key);
+    pthread_mutex_unlock(&fetch_retry_mutex);
+    return next;
+}
+
+static int refresh_catalog(const char *url, int force_refresh) {
     if (!url || !url[0]) return -1;
 
     char cache_path[512], ts_path[512];
@@ -400,6 +435,12 @@ static int ensure_catalog_fresh(const char *url, int force_refresh) {
     if (!strcmp(url, REPOSITORY_SOURCE_URL) && config_write_last_update((long)now)) return -1;
 
     return 0;
+}
+
+static int ensure_catalog_fresh(const char *url, int force_refresh) {
+    int result = refresh_catalog(url, force_refresh);
+    if (url && url[0]) retry_note(url, result == 0);
+    return result;
 }
 
 #define ICON_CATALOG_LIMIT ((size_t)4 * 1024 * 1024 - 1024)
@@ -666,7 +707,12 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
     json_append(&jb, "{\"sources\":[\n");
 
     for (int si = 0; si < src_count; si++) {
-        int fetch_ok = (ensure_catalog_fresh(sources[si].url, force_refresh) == 0);
+        /* A list that failed recently is not downloaded again before its
+         * retry time: the page answers from the cache at once instead of
+         * waiting for another timeout. The refresh button forces it. */
+        int fetch_ok = retry_due(sources[si].url, force_refresh) &&
+                       ensure_catalog_fresh(sources[si].url, force_refresh) == 0;
+        long retry_at = fetch_ok ? 0 : retry_next(sources[si].url);
 
         char cache_path[512], ts_path[512];
         get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
@@ -704,8 +750,9 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
         json_escape_checked(&jb, sources[si].name, name_e, sizeof(name_e));
         json_escape_checked(&jb, sources[si].url, url_e, sizeof(url_e));
 
-        if (json_append(&jb, "  {\"id\":\"%s\",\"name\":\"%s\",\"url\":\"%s\",\"last_update\":%ld,\"error\":%s,\"icons_revision\":\"%s\",\"payloads\":[\n",
-            id_e, name_e, url_e, last_update, fetch_ok ? "false" : "true", icons_revision) != 0) {
+        if (json_append(&jb, "  {\"id\":\"%s\",\"name\":\"%s\",\"url\":\"%s\",\"last_update\":%ld,\"error\":%s,\"stale\":%s,\"retry_at\":%ld,\"icons_revision\":\"%s\",\"payloads\":[\n",
+            id_e, name_e, url_e, last_update, fetch_ok ? "false" : "true",
+            !fetch_ok && have_catalog ? "true" : "false", retry_at, icons_revision) != 0) {
             free(items); break;
         }
 
@@ -776,6 +823,95 @@ size_t sources_multi_repository_list_json(char *buf, size_t size, int force_refr
     pthread_mutex_lock(&repository_cache_mutex);
     size_t result = repository_list_locked(buf, size, force_refresh);
     pthread_mutex_unlock(&repository_cache_mutex);
+    return result;
+}
+
+/* The lists the UI shows: all sources, or only the first one when multiple
+ * sources are turned off. Returns the count, or -1. */
+static int shown_sources(SourceEntry *sources) {
+    int count = 0;
+    if (load_sources(sources, &count)) return -1;
+    PldmgrConfig cfg;
+    config_read(&cfg);
+    if (!cfg.multi_sources_enabled && count > 1) count = 1;
+    return count;
+}
+
+static long cache_timestamp(const char *url) {
+    char cache_path[512], ts_path[512];
+    long stamp = 0;
+    get_cache_paths(url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+    FILE *tf = fopen(ts_path, "r");
+    if (tf) { if (fscanf(tf, "%ld", &stamp) != 1) stamp = 0; fclose(tf); }
+    return stamp;
+}
+
+int sources_status_json(char *buf, size_t size) {
+    if (!buf || !size) return -1;
+    buf[0] = '\0';
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int count = shown_sources(sources);
+    if (count < 0) { free(sources); return -1; }
+    JsonListBuilder jb = { buf, size, 0, 1, 0 };
+    json_append(&jb, "{\"now\":%ld,\"sources\":[", (long)time(NULL));
+    for (int i = 0; i < count; i++) {
+        char id_e[6 * 64];
+        json_escape_checked(&jb, sources[i].id, id_e, sizeof(id_e));
+        long retry_at = retry_next(sources[i].url);
+        json_append(&jb, "%s{\"id\":\"%s\",\"last_update\":%ld,\"error\":%s,\"retry_at\":%ld}",
+                    i ? "," : "", id_e, cache_timestamp(sources[i].url), retry_at ? "true" : "false", retry_at);
+    }
+    json_append(&jb, "]}\n");
+    free(sources);
+    return jb.error ? -1 : 0;
+}
+
+/* Background retry: lists that failed are downloaded again when their retry
+ * time comes, whether or not a browser is open, so a page opened later shows
+ * them. One worker, one download at a time, each bounded by the download
+ * timeouts in repository.c. The first round, a little after startup so a DNS
+ * payload loaded by autoload can come up, refreshes every shown list once. */
+#define RETRY_WORKER_FIRST_DELAY 10
+#define RETRY_WORKER_TICK 15
+static void retry_round(int all) {
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return;
+    int count = shown_sources(sources);
+    if (count >= 0) {
+        char keys[MAX_SOURCES][16];
+        for (int i = 0; i < count; i++) retry_key(sources[i].url, keys[i]);
+        pthread_mutex_lock(&fetch_retry_mutex);
+        fetch_retry_keep(&fetch_retries, (const char (*)[16])keys, count);
+        pthread_mutex_unlock(&fetch_retry_mutex);
+        for (int i = 0; i < count; i++) {
+            if ((all || retry_next(sources[i].url)) && retry_due(sources[i].url, 0)) {
+                if (sources_ensure_fresh(sources[i].url, 0) == 0 && !all)
+                    pldmgr_log("[PLDMGR] Repository list loaded on retry: %s\n", sources[i].name);
+            }
+        }
+    }
+    free(sources);
+}
+static void *retry_worker(void *argument) {
+    (void)argument;
+    sleep(RETRY_WORKER_FIRST_DELAY);
+    retry_round(1);
+    for (;;) {
+        sleep(RETRY_WORKER_TICK);
+        retry_round(0);
+    }
+    return NULL;
+}
+int sources_retry_start(void) {
+    pthread_t thread;
+    pthread_attr_t attr;
+    if (pthread_attr_init(&attr)) return -1;
+    pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+    /* The same stack as an HTTP connection thread: TLS downloads run here too. */
+    pthread_attr_setstacksize(&attr, 1024 * 1024);
+    int result = pthread_create(&thread, &attr, retry_worker, NULL) ? -1 : 0;
+    pthread_attr_destroy(&attr);
     return result;
 }
 
