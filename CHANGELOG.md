@@ -15,8 +15,6 @@
 
 ### 🧩 Refreshed cards
 
-<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/dashboard-cards.png" width="800" /></p>
-
 * **Refreshed cards** on the dashboard: version under the icon, file name, author and category, and the description on wide screens.
 * **Shortened category names**: Tools, Network, Monitoring.
 * **Translations**: the descriptions of system processes and a few other texts were still English in 17 languages.
