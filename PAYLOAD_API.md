@@ -239,6 +239,11 @@ way have no `launched_path`.
 
 ### `GET /list_payloads`
 
+The `self` object describes Payload Manager itself: `running_version`,
+`pending_version` (a downloaded update newer than the running one, else `""`)
+and, since 0.7.8, `restart`: `""`, `"restarting"` while a pending update is
+handed to the ELF loader, or `"failed"` when the loader did not take it.
+
 Entries with `"kind": "local"` (uploaded or copied from USB) also have
 `checksum` (SHA-256, recorded on import; older uploads get it on one of the next
 listings), `size`, `installed_at`, and what the user set: `display_name`,
@@ -280,6 +285,26 @@ Every field replaces the stored one; an empty string or `0` clears it. Limits:
 `name` 127 bytes, `description` 511 bytes, `url` 511 bytes and only `http://`
 or `https://`, `icon` lowercase letters, digits, `-` and `_`, `port` 0 to 65535
 (a number or a string of digits). Invalid input answers `400`, an unknown slot `404`.
+
+### `POST /self_update_restart`
+
+Added in 0.7.8. Applies a downloaded Payload Manager update without
+restarting the PS5. The answer comes first; about half a second later Payload
+Manager sends the pending ELF to the ELF loader on port 9021. Only when that
+transfer succeeds does the running version stop. The new version starts,
+keeps the payloads that already run and does not run autoload again.
+
+| Status | Body |
+|---|---|
+| `200` | `{"ok":true,"version":"0.7.9"}`: the restart begins |
+| `409` | `{"ok":false,"message":"No newer Payload Manager is waiting"}` |
+| `409` | `{"ok":false,"busy":true,"message":"A restart is already running"}` |
+| `409` | `{"ok":false,"dev":true,"message":"A test build never replaces itself"}` |
+
+To follow it, poll `GET /version` until it answers the new version. While the
+old version still answers, `restart` in the `self` object of `/list_payloads`
+turns to `"failed"` when the loader did not take the file; the old version
+keeps running then. `/repository_install` does not restart by itself.
 
 ### `GET /repository_status`
 

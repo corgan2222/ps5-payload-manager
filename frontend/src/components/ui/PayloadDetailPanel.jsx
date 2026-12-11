@@ -10,6 +10,7 @@ import {
   FileText,
   Trash2,
   Globe,
+  RotateCw,
 } from 'lucide-react';
 import { parseMarkdown } from '../../utils/markdown';
 import { isGitHubUrl, getRepoUrl } from '../../utils/payloadStatus';
@@ -117,6 +118,8 @@ const PayloadDetailPanel = ({
   onClose,
   onInstall,
   onDelete,
+  // Payload Manager NG with a downloaded, newer version: restart into it (App.jsx restartSelf).
+  onRestartSelf,
   statusInfo,
   isInstalled,
   isUpdate,
@@ -262,11 +265,17 @@ const PayloadDetailPanel = ({
             )}
           </div>
 
-          {statusInfo?.restartRequired && (
+          {statusInfo?.restartRequired && (onRestartSelf ? (
+            <button type="button" onClick={() => onRestartSelf(statusInfo.installedSlot?.version || '')}
+              className="self-start inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-bold bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 focus:outline-none focus:ring-2 focus:ring-ps-blue">
+              <RotateCw className="w-4 h-4" />
+              {t("self_restart.restart_now", "Restart now to apply v{{version}}", { version: String(statusInfo.installedSlot?.version || '').replace(/^v/i, '') })}
+            </button>
+          ) : (
             <p className="text-sm text-emerald-400">
               {t("app.toasts.self_update_downloaded", "Update downloaded — applies on next start")}
             </p>
-          )}
+          ))}
 
           {/* Author & Repository Metadata */}
           <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs sm:text-sm text-zinc-400">

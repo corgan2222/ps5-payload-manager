@@ -539,5 +539,16 @@
   "process.still_there": "{{name}} sonlanmadı: hâlâ var, durum {{state}}",
   "process.stopped": "durduruldu",
   "active_processes.web_rescan": "Yeniden ara",
-  "active_processes.web_unchecked": "ağdan denetlenmedi"
+  "active_processes.web_unchecked": "ağdan denetlenmedi",
+  "self_restart.title": "Payload Manager güncellemesi",
+  "self_restart.restarting": "v{{version}} sürümüne yeniden başlatılıyor…",
+  "self_restart.restarting_hint": "Payload Manager yeni sürümü ELF yükleyicisine verir ve başlatır. Çalışan payload'lar çalışmaya devam eder. Bu sayfa kendiliğinden yenilenir.",
+  "self_restart.done": "v{{version}} çalışıyor. Yenileniyor…",
+  "self_restart.failed": "v{{version}} güncellemesi uygulanmadı",
+  "self_restart.failed_hint": "Bu sürüm çalışmaya devam ediyor. PS5 bildirimlerine bakın.",
+  "self_restart.timeout": "v{{version}} 60 saniye içinde yanıt vermedi",
+  "self_restart.timeout_hint": "Bu sayfayı birazdan yenileyin. Payload Manager geri gelmezse ELF yükleyicinizden yeniden başlatın.",
+  "self_restart.retry": "Tekrar dene",
+  "self_restart.pending": "Payload Manager NG v{{version}} indirildi ancak henüz çalışmıyor.",
+  "self_restart.restart_now": "v{{version}} sürümünü uygulamak için şimdi yeniden başlat"
 }

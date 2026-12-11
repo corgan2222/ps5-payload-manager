@@ -537,5 +537,16 @@
   "process.still_there": "{{name}}이(가) 종료되지 않았습니다: 아직 있음, 상태 {{state}}",
   "process.stopped": "정지됨",
   "active_processes.web_rescan": "다시 검색",
-  "active_processes.web_unchecked": "네트워크에서 확인 안 됨"
+  "active_processes.web_unchecked": "네트워크에서 확인 안 됨",
+  "self_restart.title": "Payload Manager 업데이트",
+  "self_restart.restarting": "v{{version}}(으)로 다시 시작하는 중…",
+  "self_restart.restarting_hint": "Payload Manager가 새 버전을 ELF 로더에 넘겨 실행합니다. 실행 중인 페이로드는 계속 실행됩니다. 이 페이지는 자동으로 새로고침됩니다.",
+  "self_restart.done": "v{{version}} 실행 중. 새로고침 중…",
+  "self_restart.failed": "v{{version}} 업데이트가 적용되지 않았습니다",
+  "self_restart.failed_hint": "이 버전이 계속 실행됩니다. PS5 알림을 확인하세요.",
+  "self_restart.timeout": "v{{version}}이(가) 60초 안에 응답하지 않았습니다",
+  "self_restart.timeout_hint": "잠시 후 이 페이지를 새로고침하세요. Payload Manager가 돌아오지 않으면 ELF 로더에서 다시 실행하세요.",
+  "self_restart.retry": "다시 시도",
+  "self_restart.pending": "Payload Manager NG v{{version}}이(가) 다운로드되었지만 아직 실행되지 않았습니다.",
+  "self_restart.restart_now": "지금 다시 시작하여 v{{version}} 적용"
 }

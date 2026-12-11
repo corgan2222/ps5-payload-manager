@@ -11,9 +11,12 @@
 #include "slot.h"
 #include "payload_mgr.h"
 #include "ps5_launcher.h"
+#include "self_restart.h"
+#include <time.h>
 
 static int sockets, history;
 void pldmgr_log(const char *fmt, ...) { (void)fmt; }
+void pldmgr_notify(const char *fmt, ...) { (void)fmt; }
 int pldmgr_autoload_update_config_entry(const char *a, const char *b) { (void)a; (void)b; return 0; }
 void history_mgr_add(const char *path) { (void)path; history++; }
 int self_test_socket(int domain, int type, int protocol) {
@@ -67,6 +70,26 @@ int main(int argc, char **argv) {
         if (argc < 3) return 2;
         int rc = !strcmp(argv[1], "self") ? ps5_launch_self_update(argv[2]) : ps5_launch_elf(argv[2]);
         printf("%d %d %d\n", rc, sockets, history);
+    } else if (!strcmp(argv[1], "marker-write") || !strcmp(argv[1], "marker-consume")) {
+        if (argc < 4) return 2;
+        long boot = atol(argv[2]), now = atol(argv[3]);
+        int rc = !strcmp(argv[1], "marker-write") ? self_restart_marker_write(boot, now, "92.0.0")
+                                                  : self_restart_marker_consume(boot, now);
+        printf("%d %d\n", rc, access(SELF_RESTART_MARKER_PATH, F_OK) == 0);
+    } else if (!strcmp(argv[1], "restart")) {
+        /* The real route function and worker, with the real launcher against recorded sockets. */
+        static volatile int keep_running = 1;
+        if (!getenv("NO_INIT")) self_restart_init(1000, &keep_running, ps5_launch_self_update);
+        int status = self_restart_request(out, sizeof(out));
+        printf("%d %s\n", status, out);
+        for (int i = 0; i < 500 && keep_running && strcmp(self_restart_state(), "failed") && status == 200; i++)
+            usleep(10000);
+        printf("%d %s %d\n", keep_running, self_restart_state(), access(SELF_RESTART_MARKER_PATH, F_OK) == 0);
+        int again = self_restart_request(out, sizeof(out));
+        printf("%d %s\n", again, out);
+        /* A second accepted request (after a failure) finishes before the process exits. */
+        for (int i = 0; i < 500 && again == 200 && !strcmp(self_restart_state(), "restarting") && keep_running; i++)
+            usleep(10000);
     } else if (!strcmp(argv[1], "guards")) {
         if (argc < 4) return 2;
         int check = payload_mgr_check_existing(argv[2], out, sizeof(out));

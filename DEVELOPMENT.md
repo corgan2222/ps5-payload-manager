@@ -360,7 +360,7 @@ normally uses **5173** with its same-origin proxy.
 | Request class | Method and behavior |
 | --- | --- |
 | Read APIs | GET: `/list_payloads`, `/get_config`, `/processes_list`, `/history_list`, `/repository_payloads`, `/repository_icons?source=<source-id>`, `/repository_status`, `/payload_info?slot=<local-slot>`, `/sources_list`, `/autoload_status`, `/log`, `/events`, `/version`, `/getip`, `/manage:check`, `/usb_move_check`. Ordinary repository reads may refresh their cache. Anonymous/foreign autoload status reads do not signal frontend readiness. |
-| Explicit mutations | POST: `/manage:upload`, `/manage:delete`, `/loadpayload:<slot-or-path>`, `/set_config`, `/abort`, `/autoload_clear`, `/repository_refresh`, `/repository_cache_clear`, `/repository_install`, `/sources_set`, `/sources_add`, `/sources_remove`, `/payload_meta`, `/usb_move_perform`, `/process_kill`, `/shutdown`. GET does not perform these actions. |
+| Explicit mutations | POST: `/manage:upload`, `/manage:delete`, `/loadpayload:<slot-or-path>`, `/set_config`, `/abort`, `/autoload_clear`, `/repository_refresh`, `/repository_cache_clear`, `/repository_install`, `/sources_set`, `/sources_add`, `/sources_remove`, `/payload_meta`, `/usb_move_perform`, `/process_kill`, `/self_update_restart`, `/shutdown`. GET does not perform these actions. |
 | Preflight | OPTIONS is validated against the requesting origin, route/method and supported headers. Foreign origins do not gain mutation access. |
 | Removed updater compatibility | GET `/update_check` returns `{"status":"none"}`. It does not check, download or apply updates. |
 
@@ -391,6 +391,18 @@ That check only narrows the list, and only when a port other than the page's
 own answered; ports browsers refuse to fetch are listed unchecked.
 The DEV build has `GET /port_scope_diag`: every port that is not free with its
 scope, the LAN address, the scope of the own port and the time the probe took.
+
+`POST /self_update_restart` applies a downloaded self-update at runtime
+(`src/self_restart.c`). It answers first; a background thread then writes
+`/data/pldmgr/self_update_restart.txt` (`<boot time>\t<written at>\t<version>`)
+and sends the pending ELF to the loader with the self-update handoff. A
+successful transfer clears `http_keep_running`, and the new process kills the
+old one by name at startup, which frees port 8084. A failed transfer deletes
+the marker, keeps the old process running and sets `restart` to `"failed"` in
+the `self` object of `/list_payloads`. At startup a marker from the same boot
+written at most 120 seconds ago skips `pldmgr_autoload_start()`; any marker is
+deleted when read. The launch history survives because it is kept on disk per
+boot. A DEV build answers 409 and never replaces itself.
 
 `POST /process_kill?pid=<pid>` sends SIGTERM, waits up to 1.5 s, then SIGKILL and
 up to 1.5 s more. It answers 200 `{"ok":true,"message":"Killed"}` only when the
@@ -476,8 +488,9 @@ remains disabled; there is no restored notification banner or settings toggle.
 
 `tests/run_self_update_tests.py` covers selection, malformed/non-ELF files,
 legacy directory preservation, official-only installation, checksum/version
-validation, failed commit preservation, pending status, upload/USB guards, and
-recorded loader transfers.
+validation, failed commit preservation, pending status, upload/USB guards,
+recorded loader transfers, the restart marker and the runtime restart route
+(nothing pending, failed and successful transfer, DEV build).
 It runs under `make test-host` without connecting to a console.
 
 ### Changes from the self-update handoff plan

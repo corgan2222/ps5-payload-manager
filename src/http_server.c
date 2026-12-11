@@ -31,6 +31,7 @@
 #include "payload_api.h"
 #include "package.h"
 #include "payload_info.h"
+#include "self_restart.h"
 
 #include "assets_index_html.h"
 #include "assets_cache_appcache.h"
@@ -83,7 +84,7 @@ static int is_mutation_route(const char *url) {
         ROUTE_SET_CONFIG, ROUTE_ABORT, ROUTE_AUTOLOAD_CLEAR, ROUTE_REPO_REFRESH,
         ROUTE_REPO_INSTALL, ROUTE_SOURCES_SET, ROUTE_SOURCES_ADD,
         ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL,
-        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE, ROUTE_PAYLOAD_META };
+        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE, ROUTE_PAYLOAD_META, ROUTE_SELF_UPDATE_RESTART };
     for (size_t i = 0; i < sizeof(routes)/sizeof(routes[0]); i++)
         if (!strcmp(url, routes[i])) return 1;
     return !strncmp(url, ROUTE_LOAD_PAYLOAD, strlen(ROUTE_LOAD_PAYLOAD));
@@ -1128,6 +1129,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             http_status = MHD_HTTP_BAD_REQUEST;
         }
         add_response_header(resp, "Content-Type", "text/plain");
+    } else if (strcmp(url, ROUTE_SELF_UPDATE_RESTART) == 0) {
+        char *resp_buf;
+        if (!alloc_response_buffer_small(&resp_buf))
+            return send_out_of_memory(conn);
+        int status = self_restart_request(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
+        return send_api_body(conn, (unsigned int)status, resp_buf, NULL);
     } else if (strcmp(url, ROUTE_SHUTDOWN) == 0) {
         const char *msg = "Payload Manager Core shutting down...\n";
         pldmgr_log("[PLDMGR] %s", msg);

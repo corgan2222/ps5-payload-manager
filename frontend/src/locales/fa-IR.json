@@ -539,5 +539,16 @@
   "process.still_there": "{{name}} پایان نیافت: هنوز هست، وضعیت {{state}}",
   "process.stopped": "متوقف",
   "active_processes.web_rescan": "جستجوی دوباره",
-  "active_processes.web_unchecked": "از طریق شبکه بررسی نشد"
+  "active_processes.web_unchecked": "از طریق شبکه بررسی نشد",
+  "self_restart.title": "به‌روزرسانی Payload Manager",
+  "self_restart.restarting": "در حال راه‌اندازی مجدد به v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager نسخه جدید را به بارگذار ELF می‌دهد و اجرا می‌کند. پی‌لودهای در حال اجرا به کار خود ادامه می‌دهند. این صفحه خودکار دوباره بارگذاری می‌شود.",
+  "self_restart.done": "v{{version}} در حال اجراست. بارگذاری مجدد…",
+  "self_restart.failed": "به‌روزرسانی به v{{version}} اعمال نشد",
+  "self_restart.failed_hint": "این نسخه به کار خود ادامه می‌دهد. اعلان‌های PS5 را بررسی کنید.",
+  "self_restart.timeout": "v{{version}} در ۶۰ ثانیه پاسخ نداد",
+  "self_restart.timeout_hint": "کمی بعد این صفحه را دوباره بارگذاری کنید. اگر Payload Manager برنگشت، آن را دوباره از بارگذار ELF اجرا کنید.",
+  "self_restart.retry": "تلاش دوباره",
+  "self_restart.pending": "Payload Manager NG v{{version}} دانلود شده اما هنوز اجرا نمی‌شود.",
+  "self_restart.restart_now": "اکنون راه‌اندازی مجدد برای اعمال v{{version}}"
 }

@@ -1,3 +1,26 @@
+## v0.7.8 (Payload Manager NG)
+
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.8.elf` to your ELF loader once.
+
+### 🔄 Updates apply at once
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/self-update-restarting.png" width="440" /> <img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/self-update-failed.png" width="440" /></p>
+
+* **No PS5 restart**: after the download Payload Manager restarts itself into the new version. The page shows "Restarting into v0.7.8…" and reloads by itself once the new version answers.
+* **Payloads keep running**: the restart does not run autoload again, so nothing starts twice. The list of which file started which process stays.
+* **When it fails**: if the ELF loader does not take the new version, the running one stays, says so and offers "Try again". The same happens after 60 seconds without an answer.
+* **Downloaded earlier**: an update that is downloaded but not running yet shows "Restart now to apply vX" on the dashboard and in its details.
+* **Still on 0.7.5 to 0.7.7?** Your version applies this update on the next start of Payload Manager, for example after the next PS5 restart. From 0.7.8 on it restarts by itself.
+* Translations for the new texts in the 20 languages (machine-translated).
+
+### 🛠️ Bug Fixes
+
+* **Wrong names on Active Processes after autoload** (since 0.7.7): a payload started one or two seconds before the next one could be shown as the next one, for example ps5-mvfg as Free Radio FM. A process now belongs to the send closest to its start.
+
+### 📝 For developers
+
+* API: new `POST /self_update_restart`; the `self` object of `/list_payloads` has `restart` (`""`, `"restarting"`, `"failed"`). See [PAYLOAD_API.md](https://github.com/corgan2222/ps5-payload-manager/blob/main/PAYLOAD_API.md).
+
 ## v0.7.7 (Payload Manager NG)
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.7.elf` to your ELF loader once.

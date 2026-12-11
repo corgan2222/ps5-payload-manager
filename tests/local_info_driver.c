@@ -142,6 +142,18 @@ static void launches(void) {
     strcpy(records[3].path, records[0].path);
     CHECK(launch_match(records, 4, 1002) >= 0);
     CHECK(launch_match(NULL, 3, 1000) == -1 && launch_match(records, 0, 1000) == -1);
+
+    /* An autoload sequence sends the next payload a second or two later. A process belongs to the send at or
+       before its start, not to the next one that is still inside the early window (send times from a PS5). */
+    LaunchRecord seq[6];
+    memset(seq, 0, sizeof(seq));
+    const char *files[] = { "kstuff.elf", "smp.elf", "ps5upload.elf", "noupdate.elf", "hsm.elf", "mvfg.elf" };
+    const long sent[] = { 36, 38, 40, 41, 43, 44 };
+    for (int i = 0; i < 6; i++) { strcpy(seq[i].path, files[i]); seq[i].at = 1797016000 + sent[i]; }
+    CHECK(launch_match(seq, 6, 1797016038) == 1);  /* ShadowMountPlus, not ps5upload sent 2 s later */
+    CHECK(launch_match(seq, 6, 1797016043) == 4);  /* HomeScreenManager, not ps5-mvfg sent 1 s later */
+    CHECK(launch_match(seq, 6, 1797016045) == 5);  /* ps5-mvfg's own process, a second after its send */
+    CHECK(launch_match(seq, 6, 1797016035) == 0);  /* before every send: the closest one ahead */
 }
 
 int main(void) {

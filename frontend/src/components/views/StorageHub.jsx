@@ -55,6 +55,7 @@ const StorageHub = ({
   isRunning,
   pendingUpdates = 0,
   onShowUpdates,
+  onRestartSelf,
   onDelete,
   onUpload,
   onImportFromUsb,
@@ -446,6 +447,7 @@ const StorageHub = ({
           externalLinkUrl={externalLinkUrl}
           setExternalLinkUrl={setExternalLinkUrl}
           onClose={handleCloseDetail}
+          onRestartSelf={onRestartSelf}
           onInstall={(p, sid, surl, sInfo) => {
             handleInstallClick(p, sid, surl, sInfo || resolvedPayloadData.statusInfo)
           }}

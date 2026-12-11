@@ -541,5 +541,16 @@
   "process.still_there": "{{name}} nu s-a încheiat: încă prezent, stare {{state}}",
   "process.stopped": "oprit",
   "active_processes.web_rescan": "Caută din nou",
-  "active_processes.web_unchecked": "neverificat din rețea"
+  "active_processes.web_unchecked": "neverificat din rețea",
+  "self_restart.title": "Actualizare Payload Manager",
+  "self_restart.restarting": "Repornire în v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager predă noua versiune încărcătorului ELF și o pornește. Payload-urile active continuă să ruleze. Această pagină se reîncarcă singură.",
+  "self_restart.done": "v{{version}} rulează. Se reîncarcă…",
+  "self_restart.failed": "Actualizarea la v{{version}} nu a fost aplicată",
+  "self_restart.failed_hint": "Această versiune continuă să ruleze. Verifică notificările PS5.",
+  "self_restart.timeout": "v{{version}} nu a răspuns în 60 de secunde",
+  "self_restart.timeout_hint": "Reîncarcă pagina peste puțin timp. Dacă Payload Manager nu revine, pornește-l din nou din încărcătorul ELF.",
+  "self_restart.retry": "Încearcă din nou",
+  "self_restart.pending": "Payload Manager NG v{{version}} este descărcat, dar nu rulează încă.",
+  "self_restart.restart_now": "Repornește acum pentru a aplica v{{version}}"
 }

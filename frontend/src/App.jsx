@@ -14,7 +14,8 @@ import {
   X,
   Star,
   Trash2,
-  Eraser
+  Eraser,
+  RotateCw
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,6 +40,8 @@ import ExternalLinkModal from './components/ui/ExternalLinkModal'
 import CleanupModal from './components/ui/CleanupModal'
 import UpdatesSection from './components/ui/UpdatesSection'
 import UpdateAllDialog from './components/ui/UpdateAllDialog'
+import SelfRestartDialog from './components/ui/SelfRestartDialog'
+import { runSelfRestart, pendingRestartVersion, reloadIntoNewBuild } from './utils/selfRestart'
 import Section from './components/ui/Section'
 import { listUpdates, listUsbUpdates, updatesSectionState, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
 import { setCollapsed } from './utils/sections'
@@ -173,6 +176,12 @@ function App() {
   const [storageScrollTarget, setStorageScrollTarget] = useState(null)
   const [dashScrollTarget, setDashScrollTarget] = useState(null)
   const [updateRun, setUpdateRun] = useState(null)
+  // Payload Manager restarting into a downloaded update (SelfRestartDialog), null when idle.
+  const [selfRestart, setSelfRestart] = useState(null)
+  const selfRestartActiveRef = useRef(false)
+  // During "Update all" a Payload Manager update restarts only after the whole list.
+  const updateAllActiveRef = useRef(false)
+  const selfRestartDueRef = useRef(false)
   const [showLogs, setShowLogs] = useState(false)
   const payloadMeta = useMemo(() => ({}), [])
 
@@ -709,11 +718,14 @@ function App() {
       const data = await res.json().catch(() => null)
       if (res.ok && data?.ok) {
         setDownloadModal((prev) => ({ ...prev, progress: 100 }))
-        addToast(
-          data.self_update ? t("app.toasts.self_update_downloaded", "Update downloaded — applies on next start") : t("app.toasts.payload_installed", "{{fileName}} installed", {
-            fileName: displayName,
-          })
-        )
+        if (!data.self_update) {
+          addToast(t("app.toasts.payload_installed", "{{fileName}} installed", { fileName: displayName }))
+        } else if (updateAllActiveRef.current) {
+          addToast(t("app.toasts.self_update_downloaded", "Update downloaded — applies on next start"))
+          selfRestartDueRef.current = true
+        } else {
+          restartSelf(p.version)
+        }
         await refreshPayloads()
         if (data.refreshed) {
           fetchRemote(true)
@@ -820,14 +832,45 @@ function App() {
     const list = updateRun?.list || []
     const mark = (key, state) => setUpdateRun((run) => run && { ...run, status: { ...run.status, [key]: state } })
     setUpdateRun((run) => run && { ...run, phase: 'running', status: Object.fromEntries(list.map((u) => [u.key, 'waiting'])) })
+    updateAllActiveRef.current = true
     for (const { payload, src, key } of list) {
       mark(key, 'running')
       let ok = false
       try { ok = Boolean(await installWithDeps(payload, src.id, src.url)) } catch { ok = false }
       mark(key, ok ? 'ok' : 'failed')
     }
+    updateAllActiveRef.current = false
     setUpdateRun((run) => run && { ...run, phase: 'done' })
+    if (selfRestartDueRef.current) {
+      selfRestartDueRef.current = false
+      restartSelf('')
+    }
   }
+
+  // Restart into a downloaded Payload Manager update and reload the page once the new version answers.
+  // An empty version is filled in from the route's answer.
+  async function restartSelf(version) {
+    if (selfRestartActiveRef.current) return
+    selfRestartActiveRef.current = true
+    const result = await runSelfRestart({
+      version,
+      request: async () => {
+        const res = await mutationFetch('/self_update_restart')
+        return { status: res.status, data: await res.json().catch(() => null) }
+      },
+      getVersion: async () => {
+        const res = await apiFetch('/version', { cache: 'no-store' })
+        return res.ok ? res.text() : null
+      },
+      getSelf: async () => (await api('/list_payloads'))?.self || null,
+      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      onState: setSelfRestart,
+    })
+    selfRestartActiveRef.current = false
+    if (result.phase === 'done') reloadIntoNewBuild()
+    else refreshPayloads()
+  }
+  const restartPending = pendingRestartVersion(selfUpdate)
   // Dashboard "Show in Get Payloads": the catalog entries with an update, for their details.
   const showUpdatesInStorage = () => { setStorageScrollTarget('updates'); navigate('storage') }
   // Get Payloads "Show updates": the dashboard's updates section, opened, with focus on its first button.
@@ -1057,6 +1100,7 @@ function App() {
 
       {/* Modals. "Update all" comes first, so the install progress and the dependency dialog it opens lie on top. */}
       <UpdateAllDialog run={updateRun} onStart={startUpdateAll} onClose={() => setUpdateRun(null)} />
+      <SelfRestartDialog state={selfRestart} onRetry={() => restartSelf(selfRestart?.version || '')} onClose={() => setSelfRestart(null)} />
       {/* During "Update all" its own list shows the progress; this one would cover it. */}
       <Modal show={downloadModal.show && updateRun?.phase !== 'running'} title={t("app.modals.installing.title", "Installing Payload")} onClose={() => { }}>
         <div className="space-y-6">
@@ -1585,6 +1629,18 @@ function App() {
                   </div>
                 ) : (
                   <div className="space-y-8 md:space-y-12">
+                    {!isFavoriteEditMode && !isManageMode && restartPending && (
+                      // Downloaded but not running yet, for example by a version before 0.7.8.
+                      <div className="glass-card rounded-ps-xl border-ps-blue/25 p-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+                        <p className="flex-1 min-w-[12rem] text-sm text-zinc-200">
+                          {t("self_restart.pending", "Payload Manager NG v{{version}} is downloaded but not running yet.", { version: restartPending })}
+                        </p>
+                        <button type="button" onClick={() => restartSelf(restartPending)}
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-ps-blue text-white hover:bg-ps-blue/80 focus:outline-none focus:ring-2 focus:ring-ps-blue">
+                          <RotateCw className="w-4 h-4" />{t("self_restart.restart_now", "Restart now to apply v{{version}}", { version: restartPending })}
+                        </button>
+                      </div>
+                    )}
                     {!isFavoriteEditMode && !isManageMode && (
                       <UpdatesSection
                         updates={updates}
@@ -1630,6 +1686,7 @@ function App() {
               isRunning={runState}
               pendingUpdates={updates.length}
               onShowUpdates={showUpdatesOnDashboard}
+              onRestartSelf={restartSelf}
               onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}

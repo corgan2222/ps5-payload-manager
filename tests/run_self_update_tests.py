@@ -31,8 +31,10 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
         '-DPLDMGR_BUILD_LABEL=" DEV 2026-12-11 11:52 UTC"', '-DPLDMGR_TILE_LABEL=" DEV"',
         '-DPLDMGR_USB_ROOT_FORMAT="'+str(build / 'usb%d')+'"']
     objects = []
-    for name in ['repository', 'sources', 'slot', 'utils', 'json_helpers', 'sha256', 'config', 'payload_mgr', 'ps5_launcher', 'github_source']:
+    for name in ['repository', 'sources', 'slot', 'utils', 'json_helpers', 'sha256', 'config', 'payload_mgr', 'ps5_launcher', 'github_source', 'self_restart']:
         extra = []
+        if name == 'self_restart':
+            extra = ['-DPLDMGR_RESTART_DELAY_MS=10']
         if name == 'repository':
             extra = ['-Ddownload_to_file=unused_download', '-Ddownload_to_file_limited=unused_limited_download',
                      '-Drenameat=self_test_renameat', '-Dfsync=self_test_fsync']
@@ -43,6 +45,12 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
         objects.append(str(obj))
     binary = build / 'self_tests'
     subprocess.run(flags+objects+['tests/self_update_driver.c', '-Wl,--gc-sections', '-lcurl', '-o', str(binary)], cwd=ROOT, check=True)
+    # A DEV build never replaces itself: the same driver with the DEV restart module.
+    dev_object = build / 'self_restart_dev.o'
+    subprocess.run(flags+['-DPLDMGR_DEV', '-c', 'src/self_restart.c', '-o', str(dev_object)], cwd=ROOT, check=True)
+    dev_binary = build / 'self_tests_dev'
+    subprocess.run(flags+[o for o in objects if not o.endswith('self_restart.o')]+[str(dev_object), 'tests/self_update_driver.c',
+                   '-Wl,--gc-sections', '-lcurl', '-o', str(dev_binary)], cwd=ROOT, check=True)
     def run(*args, **env):
         return subprocess.run([str(binary), *map(str, args)], env={**os.environ, **env}, capture_output=True, text=True, check=True).stdout.strip()
     def elf(version, prefix=0):
@@ -61,6 +69,25 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
     (legacy / 'pldmgr_overlong.elf').write_bytes(elf('9'*70))
     (legacy / 'pldmgr_unterminated.elf').write_bytes(b'\x7fELFPLDMGR_VER:999.0.0')
     assert run('scan').splitlines()[0] == '0 '+current
+    # Restart at runtime with nothing newer pending: refused, no loader contact, no marker.
+    marker = data / 'self_update_restart.txt'
+    lines = run('restart').splitlines()
+    assert lines[0] == '409 {"ok":false,"message":"No newer Payload Manager is waiting"}', lines
+    assert lines[1] == '1  0', lines
+    assert run('restart', NO_INIT='1').splitlines()[0].startswith('503 '), 'restart before init'
+    assert json.loads(run('list'))['self']['restart'] == ''
+    # The restart marker: same boot and recent skips autoload; anything else is ignored. Always deleted.
+    assert run('marker-consume', 1000, 5000) == '0 0'  # missing: normal start
+    assert run('marker-write', 1000, 5000) == '0 1'
+    assert marker.read_text() == '1000\t5000\t92.0.0\n'
+    assert run('marker-consume', 1000, 5000 + 120) == '1 0'
+    for boot, now in [(999, 5010), (1000, 5000 + 121), (1000, 4999)]:  # other boot, too old, written in the future
+        run('marker-write', 1000, 5000)
+        assert run('marker-consume', boot, now) == '0 0', (boot, now)
+    run('marker-write', 0, 5000)
+    assert run('marker-consume', 0, 5001) == '0 0'  # unknown boot time
+    marker.write_text('garbage\n')
+    assert run('marker-consume', 1000, 5000) == '0 0'
     assert run('self', equal) == '-1 0 0'
     low = legacy / 'pldmgr_v90.0.0.elf'
     low.write_bytes(elf('90.0.0'))
@@ -79,7 +106,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
     assert run('migrate') == '0 0'
     assert equal.exists() and high.exists() and low.exists()
     listing = json.loads(run('list'))
-    assert listing['self'] == {'id': 'pldmgr', 'running_version': current, 'pending_version': '91.0.0', 'firmware': '0.00'}  # host build: no kernel, firmware 0
+    assert listing['self'] == {'id': 'pldmgr', 'running_version': current, 'pending_version': '91.0.0', 'firmware': '0.00', 'restart': ''}  # host build: no kernel, firmware 0
     assert not listing['items'] and not listing['payloads']
 
     fixture = build / 'download.elf'
@@ -118,6 +145,21 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
     assert not list(payloads.glob('.download-*'))
     assert json.loads(run('list'))['self']['pending_version'] == '92.0.0'
     assert run('self', installed) == '0 1 0'
+    # Restart at runtime: a failed loader transfer keeps this process running and removes the marker.
+    lines = run('restart', FAIL_LAUNCH='1').splitlines()
+    assert lines[0] == '200 {"ok":true,"version":"92.0.0"}', lines
+    assert lines[1] == '1 failed 0', lines
+    assert lines[2].startswith('200 '), lines  # "Try again" is allowed after a failure
+    # A successful transfer stops the main loop; the marker stays for the new process; a second request is busy.
+    lines = run('restart').splitlines()
+    assert lines[0] == '200 {"ok":true,"version":"92.0.0"}', lines
+    assert lines[1] == '0 restarting 1', lines
+    assert lines[2] == '409 {"ok":false,"busy":true,"message":"A restart is already running"}', lines
+    assert marker.read_text().split('\t')[0] == '1000' and marker.read_text().endswith('\t92.0.0\n')
+    marker.unlink()
+    lines = subprocess.run([str(dev_binary), 'restart'], capture_output=True, text=True, check=True).stdout.splitlines()
+    assert lines[0] == '409 {"ok":false,"dev":true,"message":"A test build never replaces itself"}', lines
+    assert not marker.exists()
     assert run('launch', installed) == '-1 0 0'
     usb = build / 'usb0' / 'pldmgr'
     usb.mkdir(parents=True)

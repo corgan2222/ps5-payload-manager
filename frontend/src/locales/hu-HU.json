@@ -539,5 +539,16 @@
   "process.still_there": "{{name}} nem állt le: még fut, állapot: {{state}}",
   "process.stopped": "megállítva",
   "active_processes.web_rescan": "Keresés újra",
-  "active_processes.web_unchecked": "hálózatról nem ellenőrizve"
+  "active_processes.web_unchecked": "hálózatról nem ellenőrizve",
+  "self_restart.title": "Payload Manager frissítés",
+  "self_restart.restarting": "Újraindítás a v{{version}} verzióra…",
+  "self_restart.restarting_hint": "A Payload Manager átadja az új verziót az ELF-betöltőnek, és elindítja. A futó payloadok tovább futnak. Ez az oldal magától újratöltődik.",
+  "self_restart.done": "A v{{version}} fut. Újratöltés…",
+  "self_restart.failed": "A v{{version}} frissítés nem lett alkalmazva",
+  "self_restart.failed_hint": "Ez a verzió tovább fut. Nézd meg a PS5 értesítéseit.",
+  "self_restart.timeout": "A v{{version}} nem válaszolt 60 másodpercen belül",
+  "self_restart.timeout_hint": "Töltsd újra az oldalt egy kis idő múlva. Ha a Payload Manager nem tér vissza, indítsd újra az ELF-betöltőből.",
+  "self_restart.retry": "Újra",
+  "self_restart.pending": "A Payload Manager NG v{{version}} le van töltve, de még nem fut.",
+  "self_restart.restart_now": "Újraindítás most a v{{version}} alkalmazásához"
 }

@@ -541,5 +541,16 @@
   "process.still_there": "{{name}} no terminó: sigue ahí, estado {{state}}",
   "process.stopped": "detenido",
   "active_processes.web_rescan": "Buscar de nuevo",
-  "active_processes.web_unchecked": "no comprobado desde la red"
+  "active_processes.web_unchecked": "no comprobado desde la red",
+  "self_restart.title": "Actualización de Payload Manager",
+  "self_restart.restarting": "Reiniciando en v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager entrega la nueva versión al cargador ELF y la inicia. Los payloads en ejecución siguen funcionando. Esta página se recarga sola.",
+  "self_restart.done": "v{{version}} está en ejecución. Recargando…",
+  "self_restart.failed": "La actualización a v{{version}} no se aplicó",
+  "self_restart.failed_hint": "Esta versión sigue en ejecución. Revisa las notificaciones de la PS5.",
+  "self_restart.timeout": "v{{version}} no respondió en 60 segundos",
+  "self_restart.timeout_hint": "Recarga esta página en un momento. Si Payload Manager no vuelve, inícialo de nuevo desde tu cargador ELF.",
+  "self_restart.retry": "Reintentar",
+  "self_restart.pending": "Payload Manager NG v{{version}} está descargado pero aún no se ejecuta.",
+  "self_restart.restart_now": "Reiniciar ahora para aplicar v{{version}}"
 }
