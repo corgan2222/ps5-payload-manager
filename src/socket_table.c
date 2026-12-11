@@ -73,7 +73,8 @@ static int i32_at(const unsigned char *p) { int32_t v; memcpy(&v, p, 4); return 
 static unsigned short be16_at(const unsigned char *p) { return (unsigned short)((p[0] << 8) | p[1]); }
 
 const char *socket_path_name(int path) {
-    return path == SOCKET_PATH_TRUSTED ? "trusted" : path == SOCKET_PATH_FALLBACK ? "fallback" : "unavailable";
+    return path == SOCKET_PATH_TRUSTED ? "trusted" : path == SOCKET_PATH_FALLBACK ? "fallback"
+         : path == SOCKET_PATH_FILEDESC ? "filedesc" : "unavailable";
 }
 
 const char *socket_scope_name(int scope) {
@@ -155,20 +156,61 @@ int socket_table_parse_pcblist(const unsigned char *buf, size_t length, SocketTa
     return t->path;
 }
 
-void socket_table_join_filedesc(SocketTable *t, pid_t pid, const unsigned char *buf, size_t length) {
-    for (size_t pos = 0; buf && length - pos >= 4;) {
-        int size = i32_at(buf + pos);
-        if (size < 4 || (size_t)size > length - pos) return; /* malformed: stop, keep what was joined */
-        const unsigned char *kf = buf + pos;
-        pos += (size_t)size;
+/* The next TCP socket over IPv4 or IPv6 in a kern.proc.filedesc answer: 1 with its local address in
+ * *local, its pcb address and whether it has no peer (address and port zero); 0 at the end or at a
+ * malformed record (what came before stays valid). */
+static int next_tcp_socket(const unsigned char *buf, size_t length, size_t *pos, ListenSocket *local, uint64_t *pcb, int *no_peer) {
+    while (buf && length - *pos >= 4) {
+        int size = i32_at(buf + *pos);
+        if (size < 4 || (size_t)size > length - *pos) return 0;
+        const unsigned char *kf = buf + *pos;
+        *pos += (size_t)size;
         if ((size_t)size < KF_SOCKET_MIN || i32_at(kf + KF_TYPE) != KF_TYPE_SOCKET_ID || i32_at(kf + KF_SOCK_PROTOCOL) != PROTO_TCP) continue;
         int family = i32_at(kf + KF_SOCK_DOMAIN);
         if ((family != FAMILY_INET && family != FAMILY_INET6) || kf[KF_SA_LOCAL + 1] != family) continue;
-        ListenSocket local = { .family = family, .port = be16_at(kf + KF_SA_LOCAL + 2) };
-        memcpy(local.addr, kf + KF_SA_LOCAL + (family == FAMILY_INET ? 4 : 8), family == FAMILY_INET ? 4 : 16);
-        classify(&local);
-        uint64_t pcb = u64_at(kf + KF_SOCK_PCB);
-        int unconnected = be16_at(kf + KF_SA_PEER + 2) == 0;
+        memset(local, 0, sizeof(*local));
+        local->family = family;
+        local->port = be16_at(kf + KF_SA_LOCAL + 2);
+        size_t at = family == FAMILY_INET ? 4 : 8, n = family == FAMILY_INET ? 4 : 16;
+        memcpy(local->addr, kf + KF_SA_LOCAL + at, n);
+        classify(local);
+        *pcb = u64_at(kf + KF_SOCK_PCB);
+        static const unsigned char zero[16];
+        *no_peer = be16_at(kf + KF_SA_PEER + 2) == 0 && !memcmp(kf + KF_SA_PEER + at, zero, n);
+        return 1;
+    }
+    return 0;
+}
+
+void socket_table_listeners_from_filedesc(SocketTable *t, pid_t pid, const unsigned char *buf, size_t length) {
+    ListenSocket local;
+    uint64_t pcb;
+    int no_peer;
+    for (size_t pos = 0; next_tcp_socket(buf, length, &pos, &local, &pcb, &no_peer);) {
+        t->tcp_sockets++;
+        if (!no_peer) continue;
+        t->zero_peer++;
+        /* ponytail: kinfo_file in this SDK has no listen flag or queue lengths (only sockbuf states), so
+         * a bound TCP socket without a peer counts as a listener; pcblist would tell them apart. */
+        if (!local.port) continue;
+        int known = 0;
+        for (int i = 0; i < t->count && !known; i++)
+            known = t->sockets[i].family == local.family && t->sockets[i].port == local.port && !memcmp(t->sockets[i].addr, local.addr, 16);
+        if (known || t->count == SOCKET_TABLE_MAX) continue;
+        local.pcb = pcb;
+        local.pid = pid;
+        t->sockets[t->count++] = local;
+    }
+}
+
+void socket_table_join_filedesc(SocketTable *t, pid_t pid, const unsigned char *buf, size_t length) {
+    ListenSocket local;
+    uint64_t pcb;
+    int unconnected;
+    for (size_t pos = 0; next_tcp_socket(buf, length, &pos, &local, &pcb, &unconnected);) {
+        int family = local.family;
+        t->tcp_sockets++;
+        t->zero_peer += unconnected;
         for (int i = 0; i < t->count; i++) {
             ListenSocket *s = &t->sockets[i];
             if (s->pid) continue;
@@ -208,18 +250,38 @@ int socket_table_read(SocketTable *t, const pid_t *pids, int count) {
     const int pcblist[4] = { MIB_CTL_NET, FAMILY_INET, PROTO_TCP, MIB_TCPCTL_PCBLIST };
     size_t length = 0;
     unsigned char *buf = sysctl_bytes(pcblist, 4, &length);
-    if (!buf) { t->pcblist_errno = errno ? errno : EIO; return t->path; }
+    if (!buf) { t->pcblist_errno = errno ? errno : EIO; return socket_table_read_filedesc(t, pids, count); }
     t->pcblist_bytes = length;
     socket_table_parse_pcblist(buf, length, t);
     free(buf);
-    if (t->path == SOCKET_PATH_UNAVAILABLE) return t->path;
+    return socket_table_read_filedesc(t, pids, count);
+}
+
+int socket_table_read_filedesc(SocketTable *t, const pid_t *pids, int count) {
+    /* Every process, whether pcblist answered or not: owners for its listeners, or without it the
+     * listener candidates themselves. */
+    int with_pcblist = t->path != SOCKET_PATH_UNAVAILABLE;
+    if (!with_pcblist) t->count = 0;
     for (int i = 0; i < count; i++) {
         const int mib[4] = { MIB_CTL_KERN, MIB_KERN_PROC, MIB_KERN_PROC_FILEDESC, (int)pids[i] };
-        buf = sysctl_bytes(mib, 4, &length);
-        if (!buf) { t->filedesc_failed++; t->filedesc_errno = errno; continue; }
+        size_t length = 0;
+        unsigned char *buf = sysctl_bytes(mib, 4, &length);
+        if (!buf) {
+            int e = errno ? errno : EIO, k = 0;
+            t->filedesc_failed++;
+            t->filedesc_errno = e;
+            while (k < t->errno_kinds && t->errno_values[k] != e) k++;
+            if (k < SOCKET_ERRNO_KINDS) {
+                if (k == t->errno_kinds) { t->errno_values[k] = e; t->errno_kinds++; }
+                t->errno_counts[k]++;
+            }
+            continue;
+        }
         t->filedesc_read++;
-        socket_table_join_filedesc(t, pids[i], buf, length);
+        if (with_pcblist) socket_table_join_filedesc(t, pids[i], buf, length);
+        else socket_table_listeners_from_filedesc(t, pids[i], buf, length);
         free(buf);
     }
+    if (!with_pcblist && t->count) t->path = SOCKET_PATH_FILEDESC;
     return t->path;
 }

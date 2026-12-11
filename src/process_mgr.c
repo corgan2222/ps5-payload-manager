@@ -602,9 +602,15 @@ static void *web_ports_scan(void *argument) {
     char (*names)[sizeof(((ProcessRecord *)0)->name)];
     int processes = process_pids(&pids, &names);
     SocketTable *table = malloc(sizeof(*table));
-    if (table && socket_table_read(table, pids, processes) != SOCKET_PATH_UNAVAILABLE) {
-        count = web_ports_from_sockets(table, found, WEB_PORTS_MAX);
-        from_table = count > 0; /* Payload Manager's own port is always there; none means the table is wrong */
+    int path = table ? socket_table_read(table, pids, processes) : SOCKET_PATH_UNAVAILABLE;
+    if (path != SOCKET_PATH_UNAVAILABLE) {
+        /* Payload Manager's own listener is always there; without it the table is wrong. The
+         * descriptor tables alone have to show it with its owner, being only candidates. */
+        int own = path != SOCKET_PATH_FILEDESC;
+        for (int i = 0; i < table->count && !own; i++)
+            own = table->sockets[i].pid == getpid() && table->sockets[i].scope == SOCKET_SCOPE_WILDCARD;
+        count = own ? web_ports_from_sockets(table, found, WEB_PORTS_MAX) : 0;
+        from_table = count > 0;
     }
     free(table);
     if (from_table) {
@@ -640,11 +646,14 @@ size_t socket_table_diag_json(char *buf, size_t max_size) {
     json_append(&jb, "{\"path\":\"%s\",\"processes\":%d,"
                 "\"pcblist\":{\"mib\":\"net.inet.tcp.pcblist\",\"ok\":%s,\"errno\":%d,\"bytes\":%zu,\"records\":%d,"
                 "\"record_size\":%zu,\"record_expected\":%zu,\"fallback_records\":%d,\"listening\":%d},"
-                "\"filedesc\":{\"mib\":\"kern.proc.filedesc\",\"read\":%d,\"failed\":%d,\"errno\":%d},"
-                "\"joined\":{\"pcb\":%d,\"address\":%d},\"sockets\":[",
+                "\"filedesc\":{\"mib\":\"kern.proc.filedesc\",\"read\":%d,\"failed\":%d,\"errno\":%d,"
+                "\"tcp_sockets\":%d,\"zero_peer\":%d,\"errors\":[",
                 socket_path_name(t->path), processes, t->pcblist_errno ? "false" : "true", t->pcblist_errno, t->pcblist_bytes,
                 t->records, t->record_size, t->record_expected, t->fallback_records, t->listening,
-                t->filedesc_read, t->filedesc_failed, t->filedesc_errno, t->joined_pcb, t->joined_address);
+                t->filedesc_read, t->filedesc_failed, t->filedesc_errno, t->tcp_sockets, t->zero_peer);
+    for (int k = 0; k < t->errno_kinds; k++)
+        json_append(&jb, "%s{\"errno\":%d,\"count\":%d}", k ? "," : "", t->errno_values[k], t->errno_counts[k]);
+    json_append(&jb, "]},\"joined\":{\"pcb\":%d,\"address\":%d},\"sockets\":[", t->joined_pcb, t->joined_address);
     for (int i = 0; i < t->count; i++) {
         const ListenSocket *s = &t->sockets[i];
         char address[64], name_e[6 * sizeof(names[0])] = "";

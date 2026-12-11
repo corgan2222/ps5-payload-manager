@@ -137,8 +137,46 @@ static void read_both(void) {
     assert(socket_table_read(&table, pids, 2) == SOCKET_PATH_TRUSTED);
     assert(table.sockets[0].pid == 77 && table.filedesc_read == 1 && table.filedesc_failed == 1 && table.filedesc_errno == ESRCH);
     assert(table.pcblist_bytes == pcb_answer.length && !table.pcblist_errno);
+    /* Without pcblist the descriptor tables are read anyway; failures are counted by errno. */
     pcblist_errno = ENOENT;
-    assert(socket_table_read(&table, pids, 2) == SOCKET_PATH_UNAVAILABLE && table.pcblist_errno == ENOENT && table.filedesc_read == 0);
+    assert(socket_table_read(&table, pids, 2) == SOCKET_PATH_FILEDESC && table.pcblist_errno == ENOENT && table.filedesc_read == 1);
+    assert(table.count == 1 && table.sockets[0].pid == 77 && table.sockets[0].port == 8084 && table.tcp_sockets == 1 && table.zero_peer == 1);
+    assert(table.errno_kinds == 1 && table.errno_values[0] == ESRCH && table.errno_counts[0] == 1);
+    file_answer.length = 0;
+    fx_vnode(&file_answer);
+    assert(socket_table_read(&table, pids, 2) == SOCKET_PATH_UNAVAILABLE && table.count == 0 && table.filedesc_read == 1);
+    pcblist_errno = 0;
+}
+
+static void filedesc_only(void) {
+    static const unsigned char any6[16], loop6[16] = { [15] = 1 };
+    Fixture f = {0};
+    fx_file(&f, 2, FX_ANY, 9180, 0, 0);          /* listener on the wildcard */
+    fx_file(&f, 2, FX_LAN, 9180, 0, 51000);      /* connected: peer port */
+    fx_file(&f, 2, FX_LOOP, 9180, 0, 0);         /* loopback listener on the same port: its own entry */
+    fx_file(&f, 2, FX_ANY, 0, 0, 0);             /* socket without a port yet */
+    fx_file(&f, 2, FX_ANY, 5353, 0, 0);
+    fx_i32(f.bytes + f.length - 312 + 44, 17);   /* UDP: never a listener */
+    fx_file(&f, 28, any6, 9161, 0, 0);           /* IPv6 wildcard */
+    fx_file(&f, 28, loop6, 9162, 0, 0);
+    fx_file(&f, 2, FX_ANY, 9180, 0, 0);          /* the same listener again (a second descriptor) */
+    memset(&table, 0, sizeof(table));
+    socket_table_listeners_from_filedesc(&table, 42, f.bytes, f.length);
+    assert(table.count == 4 && table.tcp_sockets == 7 && table.zero_peer == 6);
+    assert(table.sockets[0].port == 9180 && table.sockets[0].scope == SOCKET_SCOPE_WILDCARD && table.sockets[0].pid == 42);
+    assert(table.sockets[1].port == 9180 && table.sockets[1].scope == SOCKET_SCOPE_LOOPBACK);
+    assert(table.sockets[2].port == 9161 && table.sockets[2].family == 28 && table.sockets[2].scope == SOCKET_SCOPE_WILDCARD);
+    assert(table.sockets[3].port == 9162 && table.sockets[3].scope == SOCKET_SCOPE_LOOPBACK);
+    char text[64];
+    socket_address_text(&table.sockets[2], text, sizeof(text));
+    assert(!strcmp(text, "::"));
+    /* Truncated: the cut record and everything after it are ignored, what came before stays. */
+    memset(&table, 0, sizeof(table));
+    socket_table_listeners_from_filedesc(&table, 42, f.bytes, 312 + 100);
+    assert(table.count == 1 && table.tcp_sockets == 1);
+    memset(&table, 0, sizeof(table));
+    socket_table_listeners_from_filedesc(&table, 42, f.bytes, 3);
+    assert(table.count == 0 && table.tcp_sockets == 0);
 }
 
 int main(void) {
@@ -147,6 +185,7 @@ int main(void) {
     broken();
     join_by_address();
     read_both();
+    filedesc_only();
     puts("{\"socket_table\":true}");
     return 0;
 }

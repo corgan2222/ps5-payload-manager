@@ -10,9 +10,11 @@
 
 #define SOCKET_TABLE_MAX 64
 
-/* How the pcblist records were read: at the offsets of the SDK headers, by finding the socket
- * record inside a record of unknown layout, or not at all (the caller falls back). */
-enum { SOCKET_PATH_UNAVAILABLE = 0, SOCKET_PATH_TRUSTED, SOCKET_PATH_FALLBACK };
+/* Where the listeners came from: pcblist at the offsets of the SDK headers, pcblist by finding the
+ * socket record inside a record of unknown layout, the descriptor tables alone (no pcblist: a TCP
+ * socket with a local port and no peer), or nowhere (the caller falls back). */
+enum { SOCKET_PATH_UNAVAILABLE = 0, SOCKET_PATH_TRUSTED, SOCKET_PATH_FALLBACK, SOCKET_PATH_FILEDESC };
+#define SOCKET_ERRNO_KINDS 5
 /* Where a listener is bound. UNKNOWN until an address is known (fallback before the join). */
 enum { SOCKET_SCOPE_UNKNOWN = 0, SOCKET_SCOPE_WILDCARD, SOCKET_SCOPE_LOOPBACK, SOCKET_SCOPE_ADDRESS };
 
@@ -34,6 +36,8 @@ typedef struct {
     int records, listening, fallback_records;
     int filedesc_read, filedesc_failed, filedesc_errno; /* errno of the last failure */
     int joined_pcb, joined_address;
+    int tcp_sockets, zero_peer;            /* TCP sockets seen in the descriptor tables, those without a peer */
+    int errno_kinds, errno_values[SOCKET_ERRNO_KINDS], errno_counts[SOCKET_ERRNO_KINDS]; /* filedesc failures */
     int count;                /* listeners kept, at most SOCKET_TABLE_MAX */
     ListenSocket sockets[SOCKET_TABLE_MAX];
 } SocketTable;
@@ -43,8 +47,12 @@ int socket_table_parse_pcblist(const unsigned char *buf, size_t length, SocketTa
 /* Join one process's kern.proc.filedesc answer: owner by pcb address, else by address and port;
  * a listener without an address (fallback path) takes the descriptor's local address. */
 void socket_table_join_filedesc(SocketTable *table, pid_t pid, const unsigned char *buf, size_t length);
-/* Both sysctls: pcblist once, then the descriptor table of every pid in pids. */
+/* Without pcblist: listener candidates from one process's kern.proc.filedesc answer. */
+void socket_table_listeners_from_filedesc(SocketTable *table, pid_t pid, const unsigned char *buf, size_t length);
+/* Both sysctls: pcblist once, then the descriptor table of every pid in pids, also when pcblist failed. */
 int socket_table_read(SocketTable *table, const pid_t *pids, int count);
+/* The descriptor tables only, after pcblist was parsed into table (or failed: table->path unavailable). */
+int socket_table_read_filedesc(SocketTable *table, const pid_t *pids, int count);
 
 const char *socket_path_name(int path);
 const char *socket_scope_name(int scope);

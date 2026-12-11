@@ -138,3 +138,6 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         result = subprocess.run([str(binary), 'web-sockets'], capture_output=True, text=True, timeout=30)
         assert result.returncode == 0 and json.loads(result.stdout) == {'web_sockets': True}, result.stderr
         print('Web ports: the socket table lists reachable listeners with their owner, loopback-only ones are left out')
+        result = subprocess.run([str(binary), 'web-filedesc'], capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'web_filedesc': True}, result.stderr
+        print('Web ports: without pcblist the descriptor tables alone list the listeners when they show Payload Manager')

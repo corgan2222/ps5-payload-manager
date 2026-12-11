@@ -205,6 +205,36 @@ static void web_sockets_check(void) {
            strstr(output, "\"address\":\"127.0.0.1\",\"scope\":\"loopback\",\"port\":2") && strstr(output, "\"joined\":{\"pcb\":2,"));
 }
 
+/* No pcblist (as on the PS5 with 12.20): the descriptor tables alone, Payload Manager's own wildcard
+ * listener among them, give the probe port with its owner. */
+static void web_filedesc_check(void) {
+    struct sockaddr_in address = {0};
+    socklen_t length_ = sizeof(address);
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    probe_listener = socket(AF_INET, SOCK_STREAM, 0);
+    assert(probe_listener >= 0 && !bind(probe_listener, (struct sockaddr *)&address, sizeof(address)) && !listen(probe_listener, 16));
+    assert(!getsockname(probe_listener, (struct sockaddr *)&address, &length_));
+    unsigned short probe = ntohs(address.sin_port);
+    pthread_t thread;
+    assert(!pthread_create(&thread, NULL, serve_probe, NULL));
+    add_record(467, getpid(), "pldmgr.elf", 0);
+    file_owner = getpid();
+    fx_file(&file_answer, 2, FX_ANY, probe, 0, 0);
+    fx_file(&file_answer, 2, FX_LAN, probe, 0, 40000);
+    char output[8192], expected[160];
+    assert(web_ports_json(output, sizeof(output)) && strstr(output, "\"scanning\":true"));
+    for (int i = 0; i < 100 && strstr(output, "\"scanning\":true"); i++) {
+        usleep(100000);
+        assert(web_ports_json(output, sizeof(output)));
+    }
+    snprintf(expected, sizeof(expected), "\"source\":\"sockets\",\"ports\":[{\"port\":%u,\"title\":\"Probe Page\",\"pid\":%d,\"name\":\"pldmgr.elf\"}]",
+             probe, (int)getpid());
+    assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
+    assert(socket_table_diag_json(output, sizeof(output)) && strstr(output, "\"path\":\"filedesc\"") &&
+           strstr(output, "\"tcp_sockets\":2,\"zero_peer\":1,\"errors\":[]"));
+}
+
 /* Installed gta6-free-radio-fm.elf and HomeScreenManager.elf, a catalog that declares ps5-mvfg.elf. */
 static int known_lookup(const char *name) {
     static const char *const known[] = { "gta6-free-radio-fm.elf", "HomeScreenManager.elf", "ps5-mvfg.elf" };
@@ -250,6 +280,7 @@ int main(int argc, char **argv) {
     if (!strcmp(scenario, "classify")) { classify_checks(); puts("{\"classify\":true}"); return 0; }
     if (!strcmp(scenario, "web-title")) { web_title_checks(); puts("{\"web_title\":true}"); return 0; }
     if (!strcmp(scenario, "web-scan")) { web_scan_check(); puts("{\"web_scan\":true}"); return 0; }
+    if (!strcmp(scenario, "web-filedesc")) { web_filedesc_check(); puts("{\"web_filedesc\":true}"); return 0; }
     if (!strcmp(scenario, "web-sockets")) { web_sockets_check(); puts("{\"web_sockets\":true}"); return 0; }
     if (!strcmp(scenario, "empty")) length = 0;
     else if (!strcmp(scenario, "short-header")) length = 3;
