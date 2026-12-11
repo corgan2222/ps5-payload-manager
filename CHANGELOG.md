@@ -2,55 +2,60 @@
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.7.elf` to your ELF loader once.
 
-### 🚀 Features & UX Improvements
-* **Lists load again by themselves**: A payload list that could not be loaded, for example because nanoDNS was not running yet when Payload Manager started, is tried again about once a minute in the background until it loads, also while no browser is open. Get Payloads says so ("Could not be loaded. Next attempt at 14:05") and shows the list as soon as it arrived, without reloading the page. A list that loaded before and now fails keeps its saved copy, marked as not updated. Opening the page no longer waits for a list that just failed, and startup and autoload never wait for the lists.
-* **Updates in one place**: The dashboard's update section is where updates happen. Its "Update all" first lists every payload it will update with the installed and the new version, then updates them one after another and shows the state of each. A payload that needs more asks first; one that fails is marked "Not updated" and the rest goes on. In Get Payloads, "Show updates (N)" (before: "Update all") leads there, with the controller's focus on "Update all". "Show in Get Payloads" goes the other way, to the catalog entries with an update ("Updates" filter) and their details. The counter on *Get Payloads* in the menu counts the same updates.
+### 🔄 Updates
 
-<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/show-updates.png" width="800" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/dashboard-updates.png" width="800" /></p>
 
-* **USB files with a newer version**: The update section lists USB files the catalog has a newer version of in its own "On USB" group, with "Install from repo (vX)"; the file on the USB drive stays as it is, and "Update all" leaves the group out. A USB file older than an installed copy of the same payload is shown there as information only, without an action, and is not counted. The USB card's "Newer" hint, the update section and the autoload groups follow the same rule; a pre-release counts as newer than an older stable version, as for every update.
-* **Uploaded payloads say more than "payload.elf"**:
-  * An uploaded file that is byte for byte a catalog payload (same SHA-256) gets that payload's name, version, category and GitHub link, marked "Recognised: ...".
-  * A details button on the card of an uploaded payload shows its size, upload time, source, SHA-256, the ELF header, and a version, text and links found in the file, read without starting it.
-  * Give it your own name, description, icon, port and link there.
-  * Running payloads: a process started from a file Payload Manager sent is shown as that payload, whatever the loader or the payload calls the process. Payloads that name themselves (`gta6-free-radio-fm`, names cut at 19 characters by the PS5) are matched to catalog and uploaded files by that name. A process nothing is known about shows its PID and since when it runs.
+* **One place for updates**: the update section on the dashboard. "Get Payloads › Show updates (N)" leads there.
+* **Update all**: lists every payload with old → new version, then updates them one by one and shows each result. One failure does not stop the rest.
+* **On USB**: a USB file with a newer catalog version gets "Install from repo"; the file on the stick stays. A USB file older than your installed copy is only shown as a note.
+* **Lists retry by themselves**: a list that failed to load (for example before nanoDNS was up) is tried again every minute and appears without a page reload. Startup and autoload never wait for a list.
+* **List date in the menu**: below the version, when the PS5 Payloads (NG) list last changed. The tooltip shows every list with its payload count and last fetch.
+
+### 📦 Dependencies and conflicts
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/this-also-needs.png" width="460" /></p>
+
+* **This also needs…**: installing a payload shows what it requires and recommends, with version, list and state. Required payloads install first; recommended ones are optional.
+* **Nothing replaced silently**: an older copy, or one from another list, is only replaced after you choose so.
+* **Remove**: offers the dependencies nothing else needs, unticked.
+* **Autoload groups**: adding a payload offers its installed dependencies, in the right order.
+* **Conflicts**: two payloads that must not run together (such as two ps5-mvfg builds) cannot share an autoload sequence; Payload Manager offers "Replace" and asks before starting one while the other runs.
+* **Starter pack "GTAVI - Free Radio FM"**: ps5-mvfg 0.10 with its auto-launcher, then Free Radio FM, in one autoload group.
+* **Versions** in autoload groups and starter packs, with "Installed: v1 → v2" when a newer one exists.
+
+### 🖥️ Running payloads and web interfaces
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/active-processes.png" width="800" /></p>
 
-* **Starter pack "GTAVI - Free Radio FM"**: installs ps5-mvfg 0.10 with its auto-launcher and PS5 GTA VI Free Radio FM, in this order, into an autoload group of that name. The auto-launcher waits for the game by itself.
+* **Web interfaces without a port scan**: Payload Manager finds open ports by briefly reserving each one, in about a second, instead of connecting to all 65535 every minute.
+* **Only reachable pages**: listed are ports a PC or phone can open. A port that is not HTTP is never offered as a page.
+* **Named ports**: a catalog can name further ports, for example "ps-export-bridge · screenshots and videos" instead of "Port 9162".
+* **Search again**: the list is kept for 5 minutes; opening Active Processes or the refresh button looks again.
+* **Payloads by process name**: a payload whose process is named differently from its file (`auto-ps5-mvfg.elf`, `gta6-free-radio-fm`, names the PS5 cuts at 19 characters) is still recognised, also after Payload Manager updated itself.
+* **Started files are remembered** until the PS5 restarts, so two processes named `payload.elf` keep their own names.
+* **Stop tells the truth**: a process that does not end shows "did not end: still there, state stop" and keeps its row. A stopped payload is marked "stopped".
+* **Uploaded payloads**: a file identical to a catalog payload (same SHA-256) gets its name, version and link. Its details show size, source, SHA-256 and what the file says about itself; you can give it your own name, icon, port and link.
+* **Running, not installed**: a starter pack payload sent to the loader directly says so instead of counting as missing.
 
-<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/free-radio-pack.png" width="800" /></p>
+### 🧩 Smaller changes
 
-* **Payloads that need other payloads**: A catalog entry can say what it requires (does not work without it) and what it recommends, each with a minimum version. Installing it opens "This also needs…": required payloads are part of the install, recommended ones have a checkbox, and every item shows its version, its list and its state. A copy that is too old, or that came from another list, was uploaded or moved from USB, gets a clear choice: replace it and switch to the entry's list, or keep it. Nothing is replaced silently. Dependencies install first; a required one that fails stops the install with a message, a recommended one does not. A dependency no enabled list offers is shown as "Not available in your lists", and firmware limits are shown before anything is downloaded. Free Radio FM recommends ps5-mvfg 0.10.
-  * The details of a payload list what it requires and recommends with their state, and a dependency lists what needs it.
-  * Removing a payload keeps its dependencies; the ones nothing else needs are offered for removal, unticked.
-  * An update asks again only when the new version needs more, for example a higher minimum version.
-  * Adding a payload to an autoload group, or a starter pack building its group, offers to add its installed dependencies, placed before or after it as the catalog says.
-  * Any catalog can use it: see [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#dependencies-requires-and-recommends). Other Payload Manager versions ignore the new fields.
-* **Versions in autoload groups and starter packs**: Each entry shows its version, or "Installed: v1 → v2" when the list has a newer one.
-* **Running, not installed**: A starter pack payload that runs, sent to the ELF loader directly, but has no copy in Payload Manager says so instead of only counting as missing.
-* **For developers**: `/processes_list` has `start` and `launched_path`, local entries in `/list_payloads` have `checksum` and the user's details, `/repository_payloads` entries carry `requires` and `recommends`, and there are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status` (see [PAYLOAD_API.md](PAYLOAD_API.md)). A candidate or DEV build shows a proper page title instead of a placeholder.
-* **Payloads that must not run together**: A catalog entry can name payloads it conflicts with (`conflicts`), for example two ps5-mvfg builds on one game; the conflict counts both ways.
-  * Adding one of them to the autoload list or a group while the other is in the same sequence asks first: "Replace <other>" puts it in the other's place, Cancel keeps everything. A pair saved before this version is marked on both rows with a button to remove one. Payload Manager also refuses to save a new pair that another client sends.
-  * A starter pack says before installing when an installed payload conflicts with one of its members; that payload stays installed but does not go into the pack's autoload group.
-  * Starting one while the other runs asks first, with Cancel selected.
-  * The details of a payload list what it conflicts with and whether that runs.
-* **Running payloads with other process names**: A catalog entry can list the names its processes run under (`process_names`), such as ps5-mvfg's auto-launcher `auto-ps5-mvfg.elf` and `ps5-mvfg.elf`. Such a process now counts as that payload on the dashboard and in starter packs, installed or not ("Running", "Running, not installed"). When several entries declare the same name, each says "A payload with this process name is running" instead of guessing. Both fields are described in [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#conflicts).
-* **Named further ports**: A catalog entry can name ports besides its main one (`ports`). On Active Processes a web port found on the PS5 without a page title that is such a port of a running payload shows as "<payload> · <port name>" with the payload's icon, for example "ps-export-bridge · screenshots and videos" instead of "Port 9162". A port with its own page title keeps it. See [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#further-ports).
-* **State of the payload list in the menu**: Under the version, the side menu shows when the app's own list (PS5 Payloads (NG)) last changed, for example "List 12/11, 03:10 PM"; its tooltip names the list, the number of payloads, when the PS5 fetched it, a failed fetch with its next attempt, and the other lists. A click opens the lists in Get Payloads. A list without that date shows when it was fetched. Any catalog can give the date as `updated`, see [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md).
-* **Build time for test builds**: A build that is not an official release shows "DEV" and when it was built next to its version, for example "v0.7.7 DEV 2026-12-11 11:52 UTC", in the menu, the page title and the start notification; its home-screen tile reads "v0.7.7 DEV". Releases show the plain version. Update checks compare the plain version in both cases.
+* **Apps** in Get Payloads open their details, also with the controller.
+* **Test builds** show "DEV" and their build time next to the version; releases show the plain version.
+* **Dashboard and Active Processes** give every process the same name, icon and version.
 * Translations for all new texts in the 20 languages (machine-translated).
 
+### 📝 For list authors and developers
+
+* New optional catalog keys: `requires`, `recommends`, `conflicts`, `process_names`, `ports`, `port_protocol`, `updated`. Older versions ignore them. See [CUSTOM_REPOSITORIES.md](https://github.com/corgan2222/ps5-payload-manager/blob/main/CUSTOM_REPOSITORIES.md).
+* API: `/processes_list` has `start` and `launched_path`; new are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status`; `/process_kill` answers 409 when the process stays. See [PAYLOAD_API.md](https://github.com/corgan2222/ps5-payload-manager/blob/main/PAYLOAD_API.md).
+
 ### 🛠️ Bug Fixes
-* **Web interfaces without a port scan**: Payload Manager no longer connects to every port on the PS5 to find web pages. It finds the ports a PC or phone can open by briefly reserving each port itself, which no program notices, and the page checks each port once more from your browser. A page that only the PS5 itself can reach no longer hides the page on the same port that the network gets. The list is kept for 5 minutes; opening Active Processes or its "Search again" button looks again. Where this cannot tell, the old search runs. A catalog port that is not HTTP (`port_protocol`, a further port's `protocol`) or that nobody holds is not shown, and a stopped payload names no port.
-* **Stop says whether the process ended**: Stopping a process reported success as soon as the signal was sent, even when the process stayed, for example a payload stopped right after its start. Payload Manager now waits until it is gone and otherwise says so ("did not end: still there, state stop"); the row stays. A stopped payload process is marked "stopped" on the dashboard and on Active Processes.
-* **Running payloads stay listed after Payload Manager updates itself**: Payloads whose process is not called "<name>.elf" (Free Radio FM, HomeScreenManager, and names the PS5 cuts at 19 characters such as `ps5-export-bridge.e`) disappeared from "Running" once the Payload Manager that started them was replaced. They now count by their name: a ".elf" name cut by the PS5, the file of an installed or USB payload, or a name a catalog declares. Apps and system processes stay out.
-* **Which file started a process survives a restart**: Payload Manager keeps the record of what it sent to the loader in `/data/pldmgr/launch_history.txt` and reads it back after a self-update or restart, for the current boot only. Two processes both named `payload.elf` keep their own cards with their own names.
-* **Active Processes names processes like the dashboard**: Both pages use the same attribution, so a process shows the same payload name, icon and version on both, or on both "May be: A or B".
-* **Apps open their details**: A tile in the Apps tab of Get Payloads opens the same details view as a payload (click or the controller's confirm button): description, version, author, repository, sizes, release notes, README and the install, update and remove buttons.
-* **Right card and port for a running payload**: A process that matches an installed payload and a USB file marks the installed one, and the copy in the autoload sequence before any other. Another process never gets Payload Manager's own port (8084) because its name resembles the page title "Payload Manager".
-* **Old page after a new build**: The PS5 browser keeps the page in its application cache and loads it again only when the cache manifest changes. A build made without the release script left the manifest unchanged, so the browser went on showing the old page and title. The manifest now carries a hash of the embedded page, its title and the icons on every build path, is never taken from the HTTP cache, and the page reloads itself once into the new version.
-* **Page title on a Windows checkout**: The version in the page title no longer ends in a line-break character.
+
+* The PS5 browser no longer shows the old page after an update: it reloads itself once into the new version.
+* A process whose name resembles "Payload Manager" no longer gets port 8084.
+* A process that matches an installed payload and a USB file is shown as the installed one.
+* The page title of a build made on Windows no longer ends in a line break.
 
 ## v0.7.5 (Payload Manager NG)
 
