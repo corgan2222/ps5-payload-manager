@@ -329,7 +329,7 @@ function App() {
   // A running payload with no known port takes the web port whose page title matches its name.
   const webPorts = useWebPorts(view === 'dashboard')
   // Catalog entries that declare their process names are matched by them too.
-  const declaredOwner = useMemo(() => declaredProcessOwner(catalog, items), [catalog, items])
+  const declaredOwner = useMemo(() => declaredProcessOwner(catalog), [catalog])
   const running = useMemo(() => {
     const map = runningPayloads(dashProcesses, processEntries, launchHistory, declaredOwner)
     for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)

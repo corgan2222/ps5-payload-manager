@@ -121,23 +121,21 @@ export function portByTitle(names = [], webPorts = []) {
 /**
  * Catalog entries can declare the names their processes run under (`process_names`), for
  * payloads whose processes are not named like their file (an auto-launcher and the payload it
- * starts). Returns a lookup: process name -> { entry } when one entry declares it, or when
- * several do and exactly one of them is installed; { ambiguous: [entries] } when several
- * declare it and none or more than one is installed; null when none declares it.
- * Installed: a repository slot with the entry's id, or any copy with the same base file name.
+ * starts). Returns a lookup: process name -> { entry } when one entry declares it;
+ * { ambiguous: [entries] } when several declare it; null when none declares it.
+ * Which copy is installed does not decide between several: a build sent to the loader from
+ * outside runs under the same names, so the installed one would be claimed running wrongly.
+ * A process Payload Manager started itself is matched by its file before this is asked.
  */
-export function declaredProcessOwner(catalog = [], items = []) {
+export function declaredProcessOwner(catalog = []) {
   const owners = catalog.filter((e) => e?.id && Array.isArray(e.process_names) && e.process_names.length);
-  const installed = (e) => items.some((it) => it?.slot && ((it.kind === 'repo' && it.id === e.id) || norm(it.filename) === norm(e.filename)));
   return (procName) => {
     const hits = [];
     for (const e of owners) {
       if (e.process_names.some((n) => typeof n === 'string' && processNameMatches(procName, n)) && !hits.some((h) => h.id === e.id)) hits.push(e);
     }
     if (!hits.length) return null;
-    if (hits.length === 1) return { entry: hits[0] };
-    const mine = hits.filter(installed);
-    return mine.length === 1 ? { entry: mine[0] } : { ambiguous: hits };
+    return hits.length === 1 ? { entry: hits[0] } : { ambiguous: hits };
   };
 }
 

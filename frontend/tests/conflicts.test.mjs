@@ -23,24 +23,19 @@ test('conflicts count both ways and by repo too', () => {
   assert.ok(conflictBetween(upstream, byRepo));
 });
 
-test('process names: one installed owner takes the process, none or both give a neutral hint', () => {
+test('process names: one declaring entry takes the process, several give a neutral hint on all', () => {
   const procs = [daemon('auto-ps5-mvfg.elf'), daemon('ps5-mvfg.elf'), daemon('gta6-free-radio-fm')];
-  const slot = (e) => ({ kind: 'repo', id: e.id, filename: e.filename, slot: `repo/${e.id}@x` });
-  // Only the custom build installed: both processes belong to it.
-  let run = runningPayloads(procs, catalog, [], declaredProcessOwner(catalog, [slot(custom)]));
-  assert.deepEqual(run.get(norm(custom.filename)).names, NAMES);
-  assert.ok(!run.has(norm(upstream.filename)));
+  // Two entries declare the names: nobody is claimed running, both get the hint, whichever
+  // is installed (a build sent from outside runs under the same names).
+  let run = runningPayloads(procs, catalog, [], declaredProcessOwner(catalog));
+  assert.ok(!run.has(norm(custom.filename)) && !run.has(norm(upstream.filename)));
+  const maybe = ambiguousFiles(run);
+  assert.ok(maybe.has(norm(custom.filename)) && maybe.has(norm(upstream.filename)));
+  assert.deepEqual(maybe.get(norm(custom.filename)).sort(), [...NAMES].sort());
   // The radio names itself like its file: matched without any declared names.
   assert.ok(run.has(norm(radio.filename)));
-  // Both installed, or neither: nobody is claimed running, both get the hint.
-  for (const items of [[slot(custom), slot(upstream)], []]) {
-    run = runningPayloads(procs, catalog, [], declaredProcessOwner(catalog, items));
-    assert.ok(!run.has(norm(custom.filename)) && !run.has(norm(upstream.filename)));
-    const maybe = ambiguousFiles(run);
-    assert.ok(maybe.has(norm(custom.filename)) && maybe.has(norm(upstream.filename)));
-  }
   // A single declaring entry needs no installed copy ("running, not installed").
-  run = runningPayloads([daemon('ps5-mvfg.elf')], [custom, radio], [], declaredProcessOwner([custom, radio], []));
+  run = runningPayloads([daemon('ps5-mvfg.elf')], [custom, radio], [], declaredProcessOwner([custom, radio]));
   assert.ok(run.has(norm(custom.filename)));
 });
 

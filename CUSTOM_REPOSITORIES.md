@@ -192,9 +192,9 @@ process name, and a name cut there matches too.
 
 A running process with a declared name counts as that payload, for an installed
 copy and for one that runs without being installed. When several entries
-declare the same name, the process belongs to the one of them that is
-installed; with none or more than one installed, each shows "A payload with this
-process name is running" instead of claiming one.
+declare the same name, each shows "A payload with this process name is running"
+instead of claiming one, unless Payload Manager started the process itself and
+knows its file.
 
 Put `conflicts` and `process_names` after `requires` and `recommends`, as the
 last keys of the entry, for the same reason as above. Payload Manager versions
