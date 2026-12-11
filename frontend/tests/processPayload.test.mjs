@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle, assignPorts } from '../src/utils/processPayload.js';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle, assignPorts, declaredProcessOwner } from '../src/utils/processPayload.js';
 
 const entries = [
   { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
@@ -96,6 +96,45 @@ test('kstuff.elf runs: the installed copy in the autoload sequence wins over a U
   // Only the file Payload Manager itself sent for this process beats the autoload sequence.
   const sent = new Map([[norm('kstuff.elf'), { pids: [9], launched: true, file: 'kstuff-1.15-dr-test3-stable.elf' }]]);
   assert.deepEqual([...runningCards(items, sent, history, ['repo/kstuff-ng@x']).keys()], ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf']);
+});
+
+test('PS5 state: kstuff.elf runs, kstuff-ng_v1.04.elf is installed and in the autoload list, two USB kstuff files', () => {
+  const ng = { id: 'kstuff-ng', name: 'kstuff-ng', filename: 'kstuff.elf', version: 'v1.04' };
+  const lite = { id: 'kstuff-lite', name: 'kstuff-lite', filename: 'kstuff.elf', version: 'v1.11' };
+  const catalog = [ng, lite];
+  const items = [
+    { key: 'repo/kstuff-ng@e8cce5d1', slot: 'repo/kstuff-ng@e8cce5d1', path: '/data/pldmgr/payloads/repo/kstuff-ng@e8cce5d1/kstuff-ng_v1.04.elf', filename: 'kstuff-ng_v1.04.elf', kind: 'repo', id: 'kstuff-ng' },
+    { key: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', path: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', filename: 'kstuff-1.15-dr-test3-stable.elf', isUsb: true },
+    { key: '/mnt/usb0/kstuff-ng_1.03.elf', path: '/mnt/usb0/kstuff-ng_1.03.elf', filename: 'kstuff-ng_1.03.elf', isUsb: true },
+  ];
+  const entryOf = (d) => (d.kind === 'repo' ? catalog.find((e) => e.id === d.id) : d.filename.startsWith('kstuff-1.15') ? lite : null);
+  // No launch record; the USB file was started once, long ago, so the name resolves to it first.
+  const history = ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf'];
+  const running = runningPayloads([{ pid: 9, name: 'kstuff.elf', is_daemon: true, ppid: 1 }], catalog, history);
+  const cards = runningCards(items, running, history, ['repo/kstuff-ng@e8cce5d1'], entryOf);
+  assert.deepEqual([...cards.keys()], ['repo/kstuff-ng@e8cce5d1']);
+  // Not in the autoload list: still the installed copy before the USB files.
+  assert.deepEqual([...runningCards(items, running, history, [], entryOf).keys()], ['repo/kstuff-ng@e8cce5d1']);
+});
+
+test('several entries declare a process name: the one in the autoload sequence started it, else neutral', () => {
+  const custom = { id: 'ps5-mvfg-custom', name: 'ps5-mvfg custom (for Free Radio FM)', filename: 'auto-mvfg120_custom_0.10.elf', process_names: ['auto-ps5-mvfg.elf', 'ps5-mvfg.elf'] };
+  const upstream = { id: 'ps5-mvfg-auto-mvfg120', name: 'ps5-mvfg (auto-mvfg120.elf)', filename: 'auto-mvfg120.elf', process_names: ['auto-ps5-mvfg.elf', 'ps5-mvfg.elf'] };
+  const procs = [{ pid: 1, name: 'auto-ps5-mvfg.elf', is_daemon: true }, { pid: 2, name: 'ps5-mvfg.elf', is_daemon: true }];
+  const items = [{ key: 'repo/ps5-mvfg-custom@x', filename: custom.filename, kind: 'repo', id: custom.id },
+    { key: 'repo/ps5-mvfg-auto-mvfg120@x', filename: upstream.filename, kind: 'repo', id: upstream.id }];
+  const entryOf = (d) => [custom, upstream].find((e) => e.id === d.id);
+  // Exactly one in the sequence: both processes belong to it.
+  let run = runningPayloads(procs, [custom, upstream], [], declaredProcessOwner([custom, upstream], (e) => e.id === custom.id));
+  assert.deepEqual(run.get(norm(custom.filename)).names, ['auto-ps5-mvfg.elf', 'ps5-mvfg.elf']);
+  assert.deepEqual([...runningCards(items, run, [], ['repo/ps5-mvfg-custom@x'], entryOf).keys()], ['repo/ps5-mvfg-custom@x']);
+  // None or both in it: neutral, the process cards name both, no installed card is marked.
+  for (const inSequence of [() => false, () => true]) {
+    run = runningPayloads(procs, [custom, upstream], [], declaredProcessOwner([custom, upstream], inSequence));
+    assert.ok(!run.has(norm(custom.filename)) && !run.has(norm(upstream.filename)));
+    assert.deepEqual(run.get(norm('ps5-mvfg.elf')).candidates, [custom.name, upstream.name]);
+    assert.equal(runningCards(items, run, [], [], entryOf).size, 0);
+  }
 });
 
 test('a foreign process never gets the own port of Payload Manager', () => {

@@ -526,5 +526,7 @@
   "conflicts.save_refused": "Nincs mentve: {{a}} és {{b}} nem futhat együtt.",
   "conflicts.details_title": "Ütközik ezzel",
   "conflicts.row_warning": "Nem futhat együtt ezzel: {{other}}",
-  "conflicts.remove_this": "Ennek eltávolítása"
+  "conflicts.remove_this": "Ennek eltávolítása",
+  "running.may_be": "Lehet: {{list}}",
+  "running.or": "vagy"
 }

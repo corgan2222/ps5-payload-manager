@@ -524,5 +524,7 @@
   "conflicts.save_refused": "저장되지 않음: {{a}}와 {{b}}는 함께 실행하면 안 됩니다.",
   "conflicts.details_title": "충돌 대상",
   "conflicts.row_warning": "{{other}}와 함께 실행하면 안 됨",
-  "conflicts.remove_this": "이 항목 제거"
+  "conflicts.remove_this": "이 항목 제거",
+  "running.may_be": "가능성: {{list}}",
+  "running.or": "또는"
 }

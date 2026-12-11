@@ -524,5 +524,7 @@
   "conflicts.save_refused": "未儲存：{{a}} 和 {{b}} 不能同時執行。",
   "conflicts.details_title": "衝突對象",
   "conflicts.row_warning": "不能與 {{other}} 同時執行",
-  "conflicts.remove_this": "移除此項"
+  "conflicts.remove_this": "移除此項",
+  "running.may_be": "可能是：{{list}}",
+  "running.or": "或"
 }

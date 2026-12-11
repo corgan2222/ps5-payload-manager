@@ -526,5 +526,7 @@
   "conflicts.save_refused": "Kaydedilmedi: {{a}} ve {{b}} birlikte çalışmamalı.",
   "conflicts.details_title": "Çakıştığı payload’lar",
   "conflicts.row_warning": "{{other}} ile birlikte çalışmamalı",
-  "conflicts.remove_this": "Bunu kaldır"
+  "conflicts.remove_this": "Bunu kaldır",
+  "running.may_be": "Olabilir: {{list}}",
+  "running.or": "veya"
 }

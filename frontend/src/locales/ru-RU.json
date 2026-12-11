@@ -530,5 +530,7 @@
   "conflicts.save_refused": "Не сохранено: {{a}} и {{b}} нельзя запускать вместе.",
   "conflicts.details_title": "Несовместим с",
   "conflicts.row_warning": "Нельзя запускать вместе с {{other}}",
-  "conflicts.remove_this": "Удалить этот"
+  "conflicts.remove_this": "Удалить этот",
+  "running.may_be": "Возможно: {{list}}",
+  "running.or": "или"
 }

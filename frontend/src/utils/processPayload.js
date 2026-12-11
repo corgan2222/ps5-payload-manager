@@ -128,8 +128,10 @@ export function portByTitle(names = [], webPorts = [], ownPort = 0) {
  * Which copy is installed does not decide between several: a build sent to the loader from
  * outside runs under the same names, so the installed one would be claimed running wrongly.
  * A process Payload Manager started itself is matched by its file before this is asked.
+ * The autoload sequence does decide: when exactly one of the entries is in it (inSequence),
+ * the sequence started that one. None or several in it: ambiguous.
  */
-export function declaredProcessOwner(catalog = []) {
+export function declaredProcessOwner(catalog = [], inSequence = () => false) {
   const owners = catalog.filter((e) => e?.id && Array.isArray(e.process_names) && e.process_names.length);
   return (procName) => {
     const hits = [];
@@ -137,7 +139,9 @@ export function declaredProcessOwner(catalog = []) {
       if (e.process_names.some((n) => typeof n === 'string' && processNameMatches(procName, n)) && !hits.some((h) => h.id === e.id)) hits.push(e);
     }
     if (!hits.length) return null;
-    return hits.length === 1 ? { entry: hits[0] } : { ambiguous: hits };
+    if (hits.length === 1) return { entry: hits[0] };
+    const started = hits.filter(inSequence);
+    return started.length === 1 ? { entry: started[0] } : { ambiguous: hits };
   };
 }
 
@@ -155,7 +159,10 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
     if (!match && !owner) match = resolveProcessPayload(proc.name, entries, history, proc.launched_path);
     const key = norm(match?.file || proc.name);
     const info = map.get(key) || { pids: [], names: [], starts: [], port: 0, launched: false, file: '' };
-    if (owner?.ambiguous) info.ambiguous = [...new Set([...(info.ambiguous || []), ...owner.ambiguous.map((e) => e.filename)])];
+    if (owner?.ambiguous) {
+      info.ambiguous = [...new Set([...(info.ambiguous || []), ...owner.ambiguous.map((e) => e.filename)])];
+      info.candidates = [...new Set([...(info.candidates || []), ...owner.ambiguous.map((e) => e.name || e.id)])];
+    }
     info.pids.push(proc.pid);
     info.names.push(proc.name);
     info.starts.push(proc.start || 0);
@@ -187,33 +194,49 @@ export function ambiguousFiles(running = new Map()) {
   return out;
 }
 
-// A process only has a name, so an installed copy and a USB copy of the same payload
-// both match it. Mark one card per running payload, in this order: the file Payload Manager
-// sent for that process (certain); a copy in the autoload sequence (`autoload`: keys of the
-// base list and the groups loaded at startup); an installed copy before a USB file; the one
-// launched last (history, most recent first). Key = item key.
-export function runningCards(items = [], running = new Map(), history = [], autoload = []) {
+// Whether a dashboard item can be the payload of a running one (`run` from runningPayloads,
+// `key` its map key): the same normalized file, a process name that is the item's file name
+// (with or without ".elf", or cut at 19), or the same for the item's catalog entry (its
+// `filename`, its `process_names`). An installed "kstuff-ng_v1.04.elf" runs as "kstuff.elf",
+// the filename of its catalog entry.
+function itemMatchesRun(d, run, key, entry) {
+  if (norm(d.filename) === key) return true;
+  const names = run.names || [];
+  if (names.some((n) => processNameMatches(n, d.filename))) return true;
+  // A process several entries declare is not claimed through a catalog entry (neutral hint).
+  if (!entry || run.ambiguous) return false;
+  if (entry.filename && (norm(entry.filename) === key || names.some((n) => processNameMatches(n, entry.filename)))) return true;
+  return Array.isArray(entry.process_names) && names.some((n) => entry.process_names.some((p) => typeof p === 'string' && processNameMatches(n, p)));
+}
+
+// A process only has a name, so several dashboard items can match it: an installed copy, a
+// USB file of the same payload, a USB file of a variant with the same base name. For each
+// running payload all matching items are candidates, and one card is marked, in this order:
+// the file Payload Manager sent for that process (certain); a copy in the autoload sequence
+// (`autoload`: keys of the base list and the groups loaded at startup); an installed copy
+// before a USB file; the one launched last (history, most recent first). Each item marks
+// at most one running payload. entryOf(item) gives its catalog entry. Key = item key.
+export function runningCards(items = [], running = new Map(), history = [], autoload = [], entryOf = () => null) {
   const recency = (d) => {
     const i = history.findIndex((h) => h === d.key || h === d.path);
     return i < 0 ? history.length : i;
   };
-  const sent = (d) => {
-    const run = running.get(norm(d.filename));
-    return run?.launched && run.file && run.file === String(d.filename || '').split('/').pop();
-  };
-  const rank = (d) => [sent(d) ? 0 : 1, autoload.includes(d.key) || autoload.includes(d.path) ? 0 : 1, d.isUsb ? 1 : 0, recency(d)];
-  const order = (a, b) => {
-    const x = rank(a), y = rank(b);
-    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
-    return 0;
-  };
+  const base = (file) => String(file || '').split('/').pop();
+  const rank = (d, run) => [run.launched && run.file && run.file === base(d.filename) ? 0 : 1,
+    autoload.includes(d.key) || autoload.includes(d.path) ? 0 : 1, d.isUsb ? 1 : 0, recency(d)];
+  const before = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  const entries = new Map(items.map((d) => [d.key, entryOf(d)]));
   const cards = new Map();
-  const taken = new Set();
-  for (const d of [...items].sort(order)) {
-    const key = norm(d.filename);
-    if (!running.has(key) || taken.has(key)) continue;
-    taken.add(key);
-    cards.set(d.key, running.get(key));
+  // A certain match (the file sent) is placed first, so a guess cannot take its item.
+  const runs = [...running.entries()].sort(([, a], [, b]) => (b.launched ? 1 : 0) - (a.launched ? 1 : 0));
+  for (const [key, run] of runs) {
+    let best = null, bestRank = null;
+    for (const d of items) {
+      if (cards.has(d.key) || !itemMatchesRun(d, run, key, entries.get(d.key))) continue;
+      const r = rank(d, run);
+      if (!best || before(r, bestRank)) { best = d; bestRank = r; }
+    }
+    if (best) cards.set(best.key, run);
   }
   return cards;
 }

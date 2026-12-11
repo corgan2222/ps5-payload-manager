@@ -528,5 +528,7 @@
   "conflicts.save_refused": "Nesalvat: {{a}} și {{b}} nu trebuie să ruleze împreună.",
   "conflicts.details_title": "Se exclude cu",
   "conflicts.row_warning": "Nu trebuie să ruleze împreună cu {{other}}",
-  "conflicts.remove_this": "Elimină-l pe acesta"
+  "conflicts.remove_this": "Elimină-l pe acesta",
+  "running.may_be": "Poate fi: {{list}}",
+  "running.or": "sau"
 }

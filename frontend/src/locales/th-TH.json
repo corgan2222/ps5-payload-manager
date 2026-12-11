@@ -524,5 +524,7 @@
   "conflicts.save_refused": "ไม่ได้บันทึก: {{a}} และ {{b}} ต้องไม่ทำงานพร้อมกัน",
   "conflicts.details_title": "ขัดแย้งกับ",
   "conflicts.row_warning": "ต้องไม่ทำงานพร้อมกับ {{other}}",
-  "conflicts.remove_this": "เอารายการนี้ออก"
+  "conflicts.remove_this": "เอารายการนี้ออก",
+  "running.may_be": "อาจเป็น: {{list}}",
+  "running.or": "หรือ"
 }

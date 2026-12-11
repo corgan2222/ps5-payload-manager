@@ -530,5 +530,7 @@
   "conflicts.save_refused": "Не збережено: {{a}} і {{b}} не можна запускати разом.",
   "conflicts.details_title": "Несумісний із",
   "conflicts.row_warning": "Не можна запускати разом із {{other}}",
-  "conflicts.remove_this": "Видалити цей"
+  "conflicts.remove_this": "Видалити цей",
+  "running.may_be": "Можливо: {{list}}",
+  "running.or": "або"
 }

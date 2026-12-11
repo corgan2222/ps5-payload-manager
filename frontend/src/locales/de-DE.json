@@ -526,5 +526,7 @@
   "conflicts.save_refused": "Nicht gespeichert: {{a}} und {{b}} dürfen nicht zusammen laufen.",
   "conflicts.details_title": "Schließt sich aus mit",
   "conflicts.row_warning": "Darf nicht zusammen laufen mit {{other}}",
-  "conflicts.remove_this": "Diesen entfernen"
+  "conflicts.remove_this": "Diesen entfernen",
+  "running.may_be": "Möglich: {{list}}",
+  "running.or": "oder"
 }

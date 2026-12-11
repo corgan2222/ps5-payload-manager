@@ -526,5 +526,7 @@
   "conflicts.save_refused": "ذخیره نشد: {{a}} و {{b}} نباید با هم اجرا شوند.",
   "conflicts.details_title": "ناسازگار با",
   "conflicts.row_warning": "نباید همراه {{other}} اجرا شود",
-  "conflicts.remove_this": "حذف این مورد"
+  "conflicts.remove_this": "حذف این مورد",
+  "running.may_be": "شاید: {{list}}",
+  "running.or": "یا"
 }

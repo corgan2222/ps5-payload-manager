@@ -329,7 +329,17 @@ function App() {
   // A running payload with no known port takes the web port whose page title matches its name.
   const webPorts = useWebPorts(view === 'dashboard')
   // Catalog entries that declare their process names are matched by them too.
-  const declaredOwner = useMemo(() => declaredProcessOwner(catalog), [catalog])
+  // What the autoload sequence starts: the base list and the groups loaded at startup.
+  const autoloadKeys = useMemo(() => [...String(config.AUTOLOAD_LIST || '').split(','),
+    ...parseGroups(config.AUTOLOAD_GROUPS).filter((g) => g.autostart).flatMap((g) => g.entries)]
+    .map((k) => k.trim()).filter(Boolean), [config.AUTOLOAD_LIST, config.AUTOLOAD_GROUPS])
+  // Catalog ids in it: a repository slot by its id, a USB file by its base name.
+  const autoloadIds = useMemo(() => new Set(autoloadKeys.map((key) => {
+    const it = items.find((i) => i.slot === key)
+    return it ? (it.kind === 'repo' ? it.id : null) : key.startsWith('/mnt/usb') ? findRepoEntryByBaseName(key.split('/').pop())?.id : null
+  }).filter(Boolean)), [autoloadKeys, items, findRepoEntryByBaseName])
+  // Of several entries declaring a process name, the one the autoload sequence holds started it.
+  const declaredOwner = useMemo(() => declaredProcessOwner(catalog, (e) => autoloadIds.has(e.id)), [catalog, autoloadIds])
   const running = useMemo(() => {
     const map = runningPayloads(dashProcesses, processEntries, launchHistory, declaredOwner)
     // Payload Manager's own port (its page title starts with "Payload Manager") never goes to another process.
@@ -1256,9 +1266,7 @@ function App() {
             const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
               (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null
             // A copy in the autoload sequence (base list and groups loaded at startup) is the one that runs.
-            const autoloadKeys = [...String(config.AUTOLOAD_LIST || '').split(','), ...parseGroups(config.AUTOLOAD_GROUPS).filter((g) => g.autostart).flatMap((g) => g.entries)]
-              .map((k) => k.trim()).filter(Boolean)
-            const runCards = runningCards(dashboardItems, running, launchHistory, autoloadKeys)
+            const runCards = runningCards(dashboardItems, running, launchHistory, autoloadKeys, entryOf)
             const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
             const all = [...activeFavoriteItems, ...unfavorited]
@@ -1290,6 +1298,8 @@ function App() {
                 <PayloadButton key={`run:${key}`} path={run.names[0]} displayName={name} icon={entry?.icon || null}
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false} isRunning port={run.port} note={entry ? '' : note}
                   version={entry?.version || null}
+                  hint={run.candidates?.length > 1 ? t("running.may_be", "May be: {{list}}",
+                    { list: `${run.candidates.slice(0, -1).join(', ')} ${t("running.or", "or")} ${run.candidates[run.candidates.length - 1]}` }) : undefined}
                   onStop={stoppable ? () => stopPayload(name, run) : null} />
               )
             }

@@ -528,5 +528,7 @@
   "conflicts.save_refused": "Não salvo: {{a}} e {{b}} não devem rodar juntos.",
   "conflicts.details_title": "Incompatível com",
   "conflicts.row_warning": "Não deve rodar junto com {{other}}",
-  "conflicts.remove_this": "Remover este"
+  "conflicts.remove_this": "Remover este",
+  "running.may_be": "Pode ser: {{list}}",
+  "running.or": "ou"
 }

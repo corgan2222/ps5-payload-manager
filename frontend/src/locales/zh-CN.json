@@ -524,5 +524,7 @@
   "conflicts.save_refused": "未保存：{{a}} 和 {{b}} 不能同时运行。",
   "conflicts.details_title": "冲突对象",
   "conflicts.row_warning": "不能与 {{other}} 同时运行",
-  "conflicts.remove_this": "移除此项"
+  "conflicts.remove_this": "移除此项",
+  "running.may_be": "可能是：{{list}}",
+  "running.or": "或"
 }

@@ -528,5 +528,7 @@
   "conflicts.save_refused": "Non enregistré : {{a}} et {{b}} ne doivent pas tourner ensemble.",
   "conflicts.details_title": "Incompatible avec",
   "conflicts.row_warning": "Ne doit pas tourner avec {{other}}",
-  "conflicts.remove_this": "Retirer celui-ci"
+  "conflicts.remove_this": "Retirer celui-ci",
+  "running.may_be": "Peut-être : {{list}}",
+  "running.or": "ou"
 }

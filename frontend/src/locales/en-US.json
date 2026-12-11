@@ -526,5 +526,7 @@
   "conflicts.save_refused": "Not saved: {{a}} and {{b}} must not run together.",
   "conflicts.details_title": "Conflicts with",
   "conflicts.row_warning": "Must not run together with {{other}}",
-  "conflicts.remove_this": "Remove this one"
+  "conflicts.remove_this": "Remove this one",
+  "running.may_be": "May be: {{list}}",
+  "running.or": "or"
 }

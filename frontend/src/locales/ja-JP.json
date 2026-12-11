@@ -524,5 +524,7 @@
   "conflicts.save_refused": "保存されませんでした: {{a}} と {{b}} は同時に実行できません。",
   "conflicts.details_title": "競合する相手",
   "conflicts.row_warning": "{{other}} と同時に実行できません",
-  "conflicts.remove_this": "これを削除"
+  "conflicts.remove_this": "これを削除",
+  "running.may_be": "候補: {{list}}",
+  "running.or": "または"
 }

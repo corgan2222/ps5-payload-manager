@@ -526,5 +526,7 @@
   "conflicts.save_refused": "Niet opgeslagen: {{a}} en {{b}} mogen niet samen draaien.",
   "conflicts.details_title": "Sluit uit",
   "conflicts.row_warning": "Mag niet samen draaien met {{other}}",
-  "conflicts.remove_this": "Deze verwijderen"
+  "conflicts.remove_this": "Deze verwijderen",
+  "running.may_be": "Mogelijk: {{list}}",
+  "running.or": "of"
 }

@@ -534,5 +534,7 @@
   "conflicts.save_refused": "لم يُحفظ: يجب ألا يعمل {{a}} و{{b}} معًا.",
   "conflicts.details_title": "يتعارض مع",
   "conflicts.row_warning": "يجب ألا يعمل مع {{other}}",
-  "conflicts.remove_this": "إزالة هذا"
+  "conflicts.remove_this": "إزالة هذا",
+  "running.may_be": "ربما: {{list}}",
+  "running.or": "أو"
 }
