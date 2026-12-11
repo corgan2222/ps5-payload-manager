@@ -23,7 +23,7 @@ jobs:
       - name: Extract Version
         id: version
         run: |
-          VERSION=$(grep '#define MENU_VERSION' include/pldmgr.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
+          VERSION=$(grep '^#define MENU_VERSION "' include/pldmgr.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
           if [ -z "$VERSION" ]; then
             echo "Error: Could not find MENU_VERSION in include/pldmgr.h"
             exit 1
