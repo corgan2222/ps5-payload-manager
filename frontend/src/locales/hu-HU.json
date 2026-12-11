@@ -537,5 +537,6 @@
   "footer.catalog_failed_retry": "Az utolsó letöltés sikertelen; következő próba {{time}}",
   "footer.catalog_failed": "Az utolsó letöltés sikertelen",
   "process.still_there": "{{name}} nem állt le: még fut, állapot: {{state}}",
-  "process.stopped": "megállítva"
+  "process.stopped": "megállítva",
+  "active_processes.web_rescan": "Keresés újra"
 }

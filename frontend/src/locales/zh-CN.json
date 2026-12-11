@@ -535,5 +535,6 @@
   "footer.catalog_failed_retry": "上次获取失败；下次尝试 {{time}}",
   "footer.catalog_failed": "上次获取失败",
   "process.still_there": "{{name}} 未结束：仍然存在，状态 {{state}}",
-  "process.stopped": "已停止"
+  "process.stopped": "已停止",
+  "active_processes.web_rescan": "重新搜索"
 }

@@ -539,5 +539,6 @@
   "footer.catalog_failed_retry": "Falló la última descarga; próximo intento {{time}}",
   "footer.catalog_failed": "Falló la última descarga",
   "process.still_there": "{{name}} no terminó: sigue ahí, estado {{state}}",
-  "process.stopped": "detenido"
+  "process.stopped": "detenido",
+  "active_processes.web_rescan": "Buscar de nuevo"
 }

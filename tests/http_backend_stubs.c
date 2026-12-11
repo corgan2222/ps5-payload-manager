@@ -126,6 +126,7 @@ int payload_meta_update(const char *data, size_t len, char *out, size_t size) {
 size_t process_list_json(char *out, size_t size) { return json(out, size, "{\"processes\":[]}"); }
 size_t process_list_json_ex(char *out, size_t size, int probe_ports) { (void)probe_ports; return process_list_json(out, size); }
 size_t web_ports_json(char *out, size_t size) { return json(out, size, "{\"ports\":[]}"); }
+size_t web_ports_json_ex(char *out, size_t size, int rescan) { (void)rescan; return web_ports_json(out, size); }
 int process_kill(int pid) { test_mutation_calls++; return pid == 123 ? 0 : -1; }
 int process_kill_ex(int pid, char *state, size_t size) {
     test_mutation_calls++;

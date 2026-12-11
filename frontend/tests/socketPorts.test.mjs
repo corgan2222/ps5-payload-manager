@@ -42,6 +42,16 @@ test('the owner names a port without title; a catalog port of another process do
   assert.deepEqual(list(webPortList({ ports: [{ port: 9161, title: 'Other Page' }] })).find((r) => r[0] === 9161), [9161, 'ps-export-bridge', true]);
 });
 
+test('connect scan: a port without a page is listed only as a catalog port of a running payload', () => {
+  // No pids: 9180 answered 403 JSON on loopback, 9120 a binary protocol.
+  const scan = webPortList({ source: 'scan', ports: [{ port: 9161, title: 'PS Export Bridge' }], other: [{ port: 9180 }, { port: 9120 }] });
+  const rows = list(scan);
+  assert.deepEqual(rows.filter((r) => r[0] === 9180), [[9180, 'Free Radio FM', true]]);
+  assert.equal(rows.some((r) => r[0] === 9120), false);
+  // Radio not running: 9180 is not listed.
+  assert.equal(list(scan, processes.slice(1)).some((r) => r[0] === 9180), false);
+});
+
 test('the old answer without "other" reads as before', () => {
   assert.deepEqual(webPortList({ ports: [{ port: 1, title: 'a' }] }), [{ port: 1, title: 'a' }]);
   assert.deepEqual(webPortList(null), []);

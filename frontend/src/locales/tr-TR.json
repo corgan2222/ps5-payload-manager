@@ -537,5 +537,6 @@
   "footer.catalog_failed_retry": "Son alma başarısız; sonraki deneme {{time}}",
   "footer.catalog_failed": "Son alma başarısız",
   "process.still_there": "{{name}} sonlanmadı: hâlâ var, durum {{state}}",
-  "process.stopped": "durduruldu"
+  "process.stopped": "durduruldu",
+  "active_processes.web_rescan": "Yeniden ara"
 }

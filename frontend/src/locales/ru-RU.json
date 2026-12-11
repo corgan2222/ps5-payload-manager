@@ -541,5 +541,6 @@
   "footer.catalog_failed_retry": "Последняя загрузка не удалась; следующая попытка {{time}}",
   "footer.catalog_failed": "Последняя загрузка не удалась",
   "process.still_there": "{{name}} не завершился: всё ещё есть, состояние {{state}}",
-  "process.stopped": "остановлен"
+  "process.stopped": "остановлен",
+  "active_processes.web_rescan": "Искать снова"
 }

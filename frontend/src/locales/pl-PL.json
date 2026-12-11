@@ -541,5 +541,6 @@
   "footer.catalog_failed_retry": "Ostatnie pobieranie nieudane; następna próba {{time}}",
   "footer.catalog_failed": "Ostatnie pobieranie nieudane",
   "process.still_there": "{{name}} nie zakończył się: nadal działa, stan {{state}}",
-  "process.stopped": "zatrzymany"
+  "process.stopped": "zatrzymany",
+  "active_processes.web_rescan": "Szukaj ponownie"
 }

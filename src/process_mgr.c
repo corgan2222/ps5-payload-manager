@@ -468,7 +468,7 @@ static int web_port_title(unsigned short port, char *title, size_t size) {
     return web;
 }
 
-#define WEB_PORTS_MAX 32
+#define WEB_PORTS_MAX 64
 /* web: answered "/" with a page. pid and name: the owner from the socket table, 0 and "" without. */
 typedef struct { unsigned short port; char title[96]; pid_t pid; char name[sizeof(((ProcessRecord *)0)->name)]; int web; } WebPort;
 static WebPort web_ports[WEB_PORTS_MAX];
@@ -527,7 +527,8 @@ static int open_ports_in(unsigned first, unsigned last, unsigned short *out, int
     return found;
 }
 
-/* Fallback when the socket table is unavailable: connect to every loopback port. Lists web pages only. */
+/* Fallback when the socket table is unavailable: connect to every loopback port. A port without a
+ * page on loopback is kept with web = 0 ("other"): its page may be one only the network gets. */
 static int web_ports_by_connect(WebPort *found) {
     unsigned short open[WEB_PORTS_MAX * 4];
     int open_count = 0;
@@ -538,10 +539,8 @@ static int web_ports_by_connect(WebPort *found) {
     int count = 0;
     for (int i = 0; i < open_count && count < WEB_PORTS_MAX; i++) {
         memset(&found[count], 0, sizeof(found[count]));
-        if (web_port_title(open[i], found[count].title, sizeof(found[count].title))) {
-            found[count].port = open[i];
-            found[count++].web = 1;
-        }
+        found[count].web = web_port_title(open[i], found[count].title, sizeof(found[count].title));
+        found[count++].port = open[i];
     }
     return count;
 }
@@ -671,11 +670,22 @@ size_t socket_table_diag_json(char *buf, size_t max_size) {
     return jb.error ? 0 : jb.pos;
 }
 
+/* A full scan costs every port a connect (the kernel rate-limits its RST answers), so a result is
+ * kept for 5 minutes. A rescan request (the user opened the list) renews one older than 10 s. */
+int web_ports_due(time_t now, time_t scanned, int rescan) {
+    if (!scanned || now < scanned) return 1;
+    return now - scanned >= 300 || (rescan && now - scanned >= 10);
+}
+
 size_t web_ports_json(char *buf, size_t max_size) {
+    return web_ports_json_ex(buf, max_size, 0);
+}
+
+size_t web_ports_json_ex(char *buf, size_t max_size, int rescan) {
     if (!buf || !max_size) return 0;
     pthread_mutex_lock(&web_ports_mutex);
     time_t now = time(NULL);
-    if (!web_ports_scanning && (!web_ports_scanned || now - web_ports_scanned >= 60 || now < web_ports_scanned)) {
+    if (!web_ports_scanning && web_ports_due(now, web_ports_scanned, rescan)) {
         pthread_t thread;
         pthread_attr_t attr;
         pthread_attr_init(&attr);

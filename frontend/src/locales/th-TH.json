@@ -535,5 +535,6 @@
   "footer.catalog_failed_retry": "ดึงข้อมูลครั้งล่าสุดล้มเหลว ลองใหม่ {{time}}",
   "footer.catalog_failed": "ดึงข้อมูลครั้งล่าสุดล้มเหลว",
   "process.still_there": "{{name}} ไม่สิ้นสุด: ยังอยู่ สถานะ {{state}}",
-  "process.stopped": "หยุดอยู่"
+  "process.stopped": "หยุดอยู่",
+  "active_processes.web_rescan": "ค้นหาอีกครั้ง"
 }

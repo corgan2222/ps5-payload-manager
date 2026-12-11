@@ -545,5 +545,6 @@
   "footer.catalog_failed_retry": "فشل آخر جلب؛ المحاولة التالية {{time}}",
   "footer.catalog_failed": "فشل آخر جلب",
   "process.still_there": "لم ينتهِ {{name}}: ما زال موجودًا، الحالة {{state}}",
-  "process.stopped": "متوقف"
+  "process.stopped": "متوقف",
+  "active_processes.web_rescan": "ابحث مرة أخرى"
 }

@@ -131,6 +131,10 @@ static void web_title_checks(void) {
     assert(web_page_title(page, 8, title, sizeof(title)) == 0);
     const char *open_tag = "HTTP/1.1 200 OK\r\n\r\n<title>cut off";
     assert(web_page_title(open_tag, strlen(open_tag), title, sizeof(title)) == 1 && !strcmp(title, "cut off"));
+    /* Cache: kept 5 minutes; a rescan renews one older than 10 s; never scanned or a clock set back: due. */
+    assert(web_ports_due(1000, 0, 0) && web_ports_due(1000, 2000, 0));
+    assert(!web_ports_due(1299, 1000, 0) && web_ports_due(1300, 1000, 0));
+    assert(!web_ports_due(1009, 1000, 1) && web_ports_due(1010, 1000, 1) && !web_ports_due(1010, 1000, 0));
 }
 
 /* One page on a loopback port; the background scan has to find it with its title. */
@@ -147,6 +151,19 @@ static void *serve_probe(void *argument) {
         close(client);
     }
 }
+static int denied_listener;
+static void *serve_denied(void *argument) {
+    (void)argument;
+    for (;;) {
+        int client = accept(denied_listener, NULL, NULL);
+        if (client < 0) return NULL;
+        char request[512];
+        (void)recv(client, request, sizeof(request), 0);
+        static const char page[] = "HTTP/1.1 403 Forbidden\r\nContent-Type: application/json\r\n\r\n{\"error\":\"forbidden\"}";
+        (void)send(client, page, sizeof(page) - 1, 0);
+        close(client);
+    }
+}
 static void web_scan_check(void) {
     struct sockaddr_in address = {0};
     socklen_t length = sizeof(address);
@@ -157,7 +174,15 @@ static void web_scan_check(void) {
     assert(!getsockname(probe_listener, (struct sockaddr *)&address, &length));
     pthread_t thread;
     assert(!pthread_create(&thread, NULL, serve_probe, NULL));
-    char output[8192], expected[64];
+    /* A second loopback listener answering 403 with JSON, as 127.0.0.1:9180 does on the PS5. */
+    struct sockaddr_in denied_address = address;
+    denied_address.sin_port = 0;
+    length = sizeof(denied_address);
+    denied_listener = socket(AF_INET, SOCK_STREAM, 0);
+    assert(denied_listener >= 0 && !bind(denied_listener, (struct sockaddr *)&denied_address, sizeof(denied_address)) &&
+           !listen(denied_listener, 16) && !getsockname(denied_listener, (struct sockaddr *)&denied_address, &length));
+    assert(!pthread_create(&thread, NULL, serve_denied, NULL));
+    char output[16384], expected[64];
     snprintf(expected, sizeof(expected), "{\"port\":%u,\"title\":\"Probe Page\"}", ntohs(address.sin_port));
     assert(web_ports_json(output, sizeof(output)) && strstr(output, "\"scanning\":true"));
     for (int i = 0; i < 600 && strstr(output, "\"scanning\":true"); i++) {
@@ -165,6 +190,9 @@ static void web_scan_check(void) {
         assert(web_ports_json(output, sizeof(output)));
     }
     assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
+    snprintf(expected, sizeof(expected), "{\"port\":%u}", ntohs(denied_address.sin_port));
+    char *other = strstr(output, "\"other\":[");
+    assert(other && strstr(other, expected) && strstr(output, "\"source\":\"scan\""));
 }
 
 /* The socket table instead of the scan: the probe port as a wildcard listener of pid 4242, a

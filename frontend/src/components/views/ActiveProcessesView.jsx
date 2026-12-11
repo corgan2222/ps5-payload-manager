@@ -88,7 +88,9 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
 
   // Web interfaces: every port that serves a page, with the page's title. A payload from the catalog
   // with that port lends its name and icon.
-  const webPorts = useWebPorts()
+  // Opening the page and its refresh ask the PS5 to look for web interfaces again.
+  const [rescanKey, setRescanKey] = useState(1)
+  const webPorts = useWebPorts(true, rescanKey)
   const webOpen = useMemo(() => webInterfaces(webPorts, webCandidates(processes, describe, window.location.hostname),
     window.location.hostname, processOwners(processes, describe)), [webPorts, processes, describe])
 
@@ -116,7 +118,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
       if (!controller.aborted) setLoading(false)
     }
   }, [showDetails])
-  const refresh = () => { setLoading(true); setError(false); void fetchProcesses() }
+  const refresh = () => { setLoading(true); setError(false); setRescanKey((k) => k + 1); void fetchProcesses() }
   useEffect(() => {
     aliveRef.current = true
     // StrictMode's setup/cleanup probe cancels this startup task before it can
@@ -193,7 +195,10 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
       </div>
 
       {webOpen.length > 0 && (
-        <Section id="proc-web" title={t("active_processes.web_title", "Web interfaces")} count={webOpen.length}>
+        <Section id="proc-web" title={t("active_processes.web_title", "Web interfaces")} count={webOpen.length}
+          actions={<button type="button" onClick={() => setRescanKey((k) => k + 1)} title={t("active_processes.web_rescan", "Search again")}
+            aria-label={t("active_processes.web_rescan", "Search again")} className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors">
+            <RefreshCw className="w-4 h-4" /></button>}>
           <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
             {webOpen.map((w) => (
               <a key={w.port} href={w.url} target="_blank" rel="noopener noreferrer"

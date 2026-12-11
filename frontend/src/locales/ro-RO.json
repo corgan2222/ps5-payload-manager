@@ -539,5 +539,6 @@
   "footer.catalog_failed_retry": "Ultima preluare a eșuat; următoarea încercare {{time}}",
   "footer.catalog_failed": "Ultima preluare a eșuat",
   "process.still_there": "{{name}} nu s-a încheiat: încă prezent, stare {{state}}",
-  "process.stopped": "oprit"
+  "process.stopped": "oprit",
+  "active_processes.web_rescan": "Caută din nou"
 }

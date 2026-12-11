@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
+#include <time.h>
 
 /* Build a JSON list of all running processes.
  * Returns complete bytes written, or 0 on query/record/serialization failure. */
@@ -13,12 +14,16 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports);
 
 /* JSON list of the local TCP ports that answer with a web page, each with its <title>:
  * {"scanning":false,"ports":[{"port":9797,"title":"Home Screen Manager"}]}. Answers at once from the
- * last scan; an older one than a minute starts a new scan in the background ("scanning":true). */
+ * last scan; an older one than 5 minutes starts a new scan in the background ("scanning":true). */
 size_t web_ports_json(char *buf, size_t max_size);
 /* Ports come from the kernel's socket table when it can be read ("source":"sockets"): only ports a PC
  * or phone can reach (a listener on the wildcard or a LAN address), with the owner's "pid" and "name".
  * Such a port without a page on loopback goes to "other" ({port, pid, name}). Without the table the
- * loopback connect scan runs ("source":"scan", "other" empty). */
+ * loopback connect scan runs ("source":"scan"); its "other" holds open ports without a page, port only. */
+
+/* rescan: start a new search when the last one is older than 10 s instead of 5 minutes. */
+size_t web_ports_json_ex(char *buf, size_t max_size, int rescan);
+int web_ports_due(time_t now, time_t scanned, int rescan);
 
 /* What the socket table sysctls answer, for diagnosis: no connect, no write. */
 size_t socket_table_diag_json(char *buf, size_t max_size);

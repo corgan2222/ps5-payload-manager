@@ -382,7 +382,10 @@ title: `{"scanning":false,"source":"sockets","ports":[{"port":9161,"title":"..."
 TCP socket with a local port and no peer counts as one, because `kinfo_file` in
 the SDK has no listen flag. That list is used only when it shows Payload
 Manager's own wildcard listener. When neither works, every loopback port is
-tried as before (`"source":"scan"`, `other` empty).
+tried as before (`"source":"scan"`); an open port without a page on loopback
+goes to `other` with its port only. A result is kept for 5 minutes;
+`?rescan=1` (sent when Active Processes opens or is refreshed) renews one older
+than 10 seconds.
 The DEV build has `GET /socket_table_diag`: what both sysctls answered, the
 record sizes found and expected, the path taken (`trusted`, `fallback`,
 `filedesc`, `unavailable`), the TCP sockets seen and those without a peer, the
