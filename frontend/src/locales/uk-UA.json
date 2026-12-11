@@ -486,8 +486,8 @@
   "deps.fw_unsupported": "Не вказано для прошивки {{fw}} (підтримує {{range}})",
   "deps.replace": "Замінити й перейти на {{source}}",
   "deps.keep": "Залишити мою",
-  "deps.from_upload": "завантажено вручну",
-  "deps.from_usb": "імпортовано з USB",
+  "deps.from_upload": "ручного завантаження",
+  "deps.from_usb": "імпорту з USB",
   "deps.version_unknown": "версія невідома",
   "deps.confirm": "Продовжити",
   "deps.required_failed": "{{name}} не встановлено: {{dep}} обов'язковий і не встановився.",
@@ -501,5 +501,6 @@
   "deps.group_skip": "Ні",
   "deps.pack_title": "Додати залежності до групи?",
   "deps.pack_offer": "Payload із набору працюють з {{deps}}. Додати їх теж до групи «{{group}}»?",
-  "starter.running_not_installed": "Запущено, не встановлено"
+  "starter.running_not_installed": "Запущено, не встановлено",
+  "deps.update_to": "Оновити до {{version}}"
 }

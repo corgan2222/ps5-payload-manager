@@ -481,7 +481,7 @@
   "deps.replace": "替换并切换到 {{source}}",
   "deps.keep": "保留我的",
   "deps.from_upload": "手动上传",
-  "deps.from_usb": "从 USB 导入",
+  "deps.from_usb": "USB 导入",
   "deps.version_unknown": "版本未知",
   "deps.confirm": "继续",
   "deps.required_failed": "{{name}} 未安装：{{dep}} 是必需的，但无法安装。",
@@ -495,5 +495,6 @@
   "deps.group_skip": "否",
   "deps.pack_title": "将依赖项添加到组中？",
   "deps.pack_offer": "该包的 Payload 需要配合 {{deps}} 使用。也添加到组“{{group}}”中吗？",
-  "starter.running_not_installed": "正在运行，未安装"
+  "starter.running_not_installed": "正在运行，未安装",
+  "deps.update_to": "更新到 {{version}}"
 }

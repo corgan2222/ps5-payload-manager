@@ -484,8 +484,8 @@
   "deps.fw_unsupported": "Nu este indicat pentru firmware-ul {{fw}} (suportă {{range}})",
   "deps.replace": "Înlocuiește și treci la {{source}}",
   "deps.keep": "Păstrează-l pe al meu",
-  "deps.from_upload": "încărcat manual",
-  "deps.from_usb": "importat de pe USB",
+  "deps.from_upload": "o încărcare manuală",
+  "deps.from_usb": "un import de pe USB",
   "deps.version_unknown": "versiune necunoscută",
   "deps.confirm": "Continuă",
   "deps.required_failed": "{{name}} nu a fost instalat: {{dep}} este necesar și nu a putut fi instalat.",
@@ -499,5 +499,6 @@
   "deps.group_skip": "Nu",
   "deps.pack_title": "Adaugi dependențele în grup?",
   "deps.pack_offer": "Payload-urile pachetului funcționează cu {{deps}}. Le adaugi și în grupul „{{group}}”?",
-  "starter.running_not_installed": "Rulează, neinstalat"
+  "starter.running_not_installed": "Rulează, neinstalat",
+  "deps.update_to": "Actualizează la {{version}}"
 }

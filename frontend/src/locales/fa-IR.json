@@ -482,8 +482,8 @@
   "deps.fw_unsupported": "برای فریم‌ور {{fw}} ذکر نشده (پشتیبانی: {{range}})",
   "deps.replace": "جایگزینی و تغییر به {{source}}",
   "deps.keep": "نسخهٔ خودم بماند",
-  "deps.from_upload": "دستی بارگذاری‌شده",
-  "deps.from_usb": "وارد شده از USB",
+  "deps.from_upload": "بارگذاری دستی",
+  "deps.from_usb": "وارد کردن از USB",
   "deps.version_unknown": "نسخهٔ نامعلوم",
   "deps.confirm": "ادامه",
   "deps.required_failed": "{{name}} نصب نشد: {{dep}} الزامی است و نصب نشد.",
@@ -497,5 +497,6 @@
   "deps.group_skip": "خیر",
   "deps.pack_title": "وابستگی‌ها به گروه اضافه شوند؟",
   "deps.pack_offer": "پیلودهای این بسته با {{deps}} کار می‌کنند. آن‌ها هم به گروه «{{group}}» اضافه شوند؟",
-  "starter.running_not_installed": "در حال اجرا، نصب‌نشده"
+  "starter.running_not_installed": "در حال اجرا، نصب‌نشده",
+  "deps.update_to": "به‌روزرسانی به {{version}}"
 }

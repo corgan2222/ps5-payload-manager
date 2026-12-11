@@ -480,8 +480,8 @@
   "deps.fw_unsupported": "펌웨어 {{fw}}용으로 표시되지 않음 (지원: {{range}})",
   "deps.replace": "교체하고 {{source}}(으)로 전환",
   "deps.keep": "내 것 유지",
-  "deps.from_upload": "직접 업로드함",
-  "deps.from_usb": "USB에서 가져옴",
+  "deps.from_upload": "직접 업로드",
+  "deps.from_usb": "USB 가져오기",
   "deps.version_unknown": "알 수 없는 버전",
   "deps.confirm": "계속",
   "deps.required_failed": "{{name}}이(가) 설치되지 않았습니다: {{dep}}이(가) 필요하지만 설치할 수 없었습니다.",
@@ -495,5 +495,6 @@
   "deps.group_skip": "아니요",
   "deps.pack_title": "종속 항목을 그룹에 추가할까요?",
   "deps.pack_offer": "팩의 페이로드는 {{deps}}와 함께 작동합니다. \"{{group}}\" 그룹에도 추가할까요?",
-  "starter.running_not_installed": "실행 중, 설치되지 않음"
+  "starter.running_not_installed": "실행 중, 설치되지 않음",
+  "deps.update_to": "{{version}}(으)로 업데이트"
 }

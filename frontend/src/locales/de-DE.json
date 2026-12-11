@@ -482,8 +482,8 @@
   "deps.fw_unsupported": "Für Firmware {{fw}} nicht angegeben (unterstützt {{range}})",
   "deps.replace": "Ersetzen und zu {{source}} wechseln",
   "deps.keep": "Meine behalten",
-  "deps.from_upload": "von Hand hochgeladen",
-  "deps.from_usb": "von USB übernommen",
+  "deps.from_upload": "einem Upload von Hand",
+  "deps.from_usb": "einem USB-Import",
   "deps.version_unknown": "Version unbekannt",
   "deps.confirm": "Weiter",
   "deps.required_failed": "{{name}} wurde nicht installiert: {{dep}} wird benötigt und ließ sich nicht installieren.",
@@ -497,5 +497,6 @@
   "deps.group_skip": "Nein",
   "deps.pack_title": "Abhängigkeiten zur Gruppe hinzufügen?",
   "deps.pack_offer": "Die Payloads des Pakets arbeiten mit {{deps}}. Auch zur Gruppe „{{group}}“ hinzufügen?",
-  "starter.running_not_installed": "Läuft, nicht installiert"
+  "starter.running_not_installed": "Läuft, nicht installiert",
+  "deps.update_to": "Auf {{version}} aktualisieren"
 }

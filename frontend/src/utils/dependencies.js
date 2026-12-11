@@ -215,7 +215,7 @@ export const vText = (v) => (v ? (/^v/i.test(v) ? v : `v${v}`) : '');
 // Where an installed copy came from, as the user knows it.
 export function copySource(copy, sourceName, t) {
   if (!copy) return '';
-  if (copy.kind === 'local') return copy.origin === 'usb' ? t("deps.from_usb", "imported from USB") : t("deps.from_upload", "uploaded by hand");
+  if (copy.kind === 'local') return copy.origin === 'usb' ? t("deps.from_usb", "a USB import") : t("deps.from_upload", "a manual upload");
   return sourceName(copy);
 }
 

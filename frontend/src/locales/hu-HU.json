@@ -482,8 +482,8 @@
   "deps.fw_unsupported": "Nincs megadva a(z) {{fw}} firmware-hez (támogatott: {{range}})",
   "deps.replace": "Csere és váltás erre: {{source}}",
   "deps.keep": "Megtartom az enyémet",
-  "deps.from_upload": "kézzel feltöltve",
-  "deps.from_usb": "USB-ről importálva",
+  "deps.from_upload": "kézi feltöltés",
+  "deps.from_usb": "USB-importálás",
   "deps.version_unknown": "ismeretlen verzió",
   "deps.confirm": "Tovább",
   "deps.required_failed": "A(z) {{name}} nem települt: a(z) {{dep}} szükséges, és nem sikerült telepíteni.",
@@ -497,5 +497,6 @@
   "deps.group_skip": "Nem",
   "deps.pack_title": "Hozzáadod a függőségeket a csoporthoz?",
   "deps.pack_offer": "A csomag payloadjai ezekkel működnek: {{deps}}. Hozzáadod őket is a(z) „{{group}}” csoporthoz?",
-  "starter.running_not_installed": "Fut, nincs telepítve"
+  "starter.running_not_installed": "Fut, nincs telepítve",
+  "deps.update_to": "Frissítés erre: {{version}}"
 }

@@ -480,8 +480,8 @@
   "deps.fw_unsupported": "ファームウェア {{fw}} 向けの記載なし（対応: {{range}}）",
   "deps.replace": "置き換えて {{source}} に切り替える",
   "deps.keep": "自分のものを残す",
-  "deps.from_upload": "手動でアップロード",
-  "deps.from_usb": "USB からインポート",
+  "deps.from_upload": "手動アップロード",
+  "deps.from_usb": "USB からのインポート",
   "deps.version_unknown": "バージョン不明",
   "deps.confirm": "続ける",
   "deps.required_failed": "{{name}} はインストールされませんでした: {{dep}} が必須ですがインストールできませんでした。",
@@ -495,5 +495,6 @@
   "deps.group_skip": "いいえ",
   "deps.pack_title": "依存関係をグループに追加しますか？",
   "deps.pack_offer": "パックのペイロードは {{deps}} と連携します。グループ「{{group}}」にも追加しますか？",
-  "starter.running_not_installed": "実行中、未インストール"
+  "starter.running_not_installed": "実行中、未インストール",
+  "deps.update_to": "{{version}} に更新"
 }

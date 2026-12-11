@@ -482,8 +482,8 @@
   "deps.fw_unsupported": "Niet vermeld voor firmware {{fw}} (ondersteunt {{range}})",
   "deps.replace": "Vervangen en overstappen naar {{source}}",
   "deps.keep": "De mijne houden",
-  "deps.from_upload": "met de hand geüpload",
-  "deps.from_usb": "geïmporteerd van USB",
+  "deps.from_upload": "een handmatige upload",
+  "deps.from_usb": "een USB-import",
   "deps.version_unknown": "onbekende versie",
   "deps.confirm": "Doorgaan",
   "deps.required_failed": "{{name}} is niet geïnstalleerd: {{dep}} is vereist en kon niet worden geïnstalleerd.",
@@ -497,5 +497,6 @@
   "deps.group_skip": "Nee",
   "deps.pack_title": "Afhankelijkheden aan de groep toevoegen?",
   "deps.pack_offer": "De payloads van het pakket werken met {{deps}}. Ook aan de groep \"{{group}}\" toevoegen?",
-  "starter.running_not_installed": "Actief, niet geïnstalleerd"
+  "starter.running_not_installed": "Actief, niet geïnstalleerd",
+  "deps.update_to": "Bijwerken naar {{version}}"
 }

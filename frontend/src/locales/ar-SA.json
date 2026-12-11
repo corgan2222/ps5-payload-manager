@@ -490,8 +490,8 @@
   "deps.fw_unsupported": "غير مدرج للبرنامج الثابت {{fw}} (يدعم {{range}})",
   "deps.replace": "استبدال والتبديل إلى {{source}}",
   "deps.keep": "الإبقاء على نسختي",
-  "deps.from_upload": "مرفوع يدويًا",
-  "deps.from_usb": "مستورد من USB",
+  "deps.from_upload": "رفع يدوي",
+  "deps.from_usb": "استيراد من USB",
   "deps.version_unknown": "إصدار غير معروف",
   "deps.confirm": "متابعة",
   "deps.required_failed": "لم يُثبَّت {{name}}: {{dep}} مطلوب وتعذّر تثبيته.",
@@ -505,5 +505,6 @@
   "deps.group_skip": "لا",
   "deps.pack_title": "إضافة الاعتماديات إلى المجموعة؟",
   "deps.pack_offer": "تعمل حمولات الحزمة مع {{deps}}. هل تضيفها إلى المجموعة \"{{group}}\" أيضًا؟",
-  "starter.running_not_installed": "قيد التشغيل، غير مثبت"
+  "starter.running_not_installed": "قيد التشغيل، غير مثبت",
+  "deps.update_to": "التحديث إلى {{version}}"
 }

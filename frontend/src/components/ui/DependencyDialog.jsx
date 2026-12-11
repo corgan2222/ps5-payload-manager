@@ -6,6 +6,7 @@ import PayloadIcon from './PayloadIcon';
 import { cn } from '../../utils/helpers';
 import { defaultChoice, stateText, vText } from '../../utils/dependencies';
 import { fwRange } from '../../utils/firmware';
+import { normalizeUrl } from '../../utils/payloadStatus';
 
 const levelBadge = (level, t) => (
   <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase tracking-wider shrink-0",
@@ -94,7 +95,9 @@ export default function DependencyDialog({ request, sourceName, firmware, onClos
                 {replaceable && (
                   <div className="flex flex-col sm:flex-row gap-2 mt-2">
                     <button type="button" className={pill(picked === 'replace')} onClick={() => set(it.key, 'replace')} aria-pressed={picked === 'replace'}>
-                      {t("deps.replace", "Replace and switch to {{source}}", { source: sourceName(it.target) })}
+                      {it.copy?.kind === 'repo' && normalizeUrl(it.copy.source_url) === normalizeUrl(it.target.source_url)
+                        ? t("deps.update_to", "Update to {{version}}", { version: vText(it.target.version) })
+                        : t("deps.replace", "Replace and switch to {{source}}", { source: sourceName(it.target) })}
                     </button>
                     <button type="button" className={pill(picked === 'keep')} onClick={() => set(it.key, 'keep')} aria-pressed={picked === 'keep'}>
                       {t("deps.keep", "Keep mine")}

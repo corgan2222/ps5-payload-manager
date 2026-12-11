@@ -480,8 +480,8 @@
   "deps.fw_unsupported": "ไม่ได้ระบุสำหรับเฟิร์มแวร์ {{fw}} (รองรับ {{range}})",
   "deps.replace": "แทนที่และเปลี่ยนไปใช้ {{source}}",
   "deps.keep": "เก็บของฉันไว้",
-  "deps.from_upload": "อัปโหลดเอง",
-  "deps.from_usb": "นำเข้าจาก USB",
+  "deps.from_upload": "การอัปโหลดเอง",
+  "deps.from_usb": "การนำเข้าจาก USB",
   "deps.version_unknown": "ไม่ทราบเวอร์ชัน",
   "deps.confirm": "ดำเนินการต่อ",
   "deps.required_failed": "{{name}} ไม่ได้ติดตั้ง: ต้องใช้ {{dep}} แต่ติดตั้งไม่ได้",
@@ -495,5 +495,6 @@
   "deps.group_skip": "ไม่",
   "deps.pack_title": "เพิ่มสิ่งที่ต้องใช้ลงในกลุ่มไหม?",
   "deps.pack_offer": "เพย์โหลดของชุดนี้ทำงานร่วมกับ {{deps}} เพิ่มลงในกลุ่ม \"{{group}}\" ด้วยไหม?",
-  "starter.running_not_installed": "กำลังทำงาน ยังไม่ได้ติดตั้ง"
+  "starter.running_not_installed": "กำลังทำงาน ยังไม่ได้ติดตั้ง",
+  "deps.update_to": "อัปเดตเป็น {{version}}"
 }

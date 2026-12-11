@@ -481,7 +481,7 @@
   "deps.replace": "取代並切換到 {{source}}",
   "deps.keep": "保留我的",
   "deps.from_upload": "手動上傳",
-  "deps.from_usb": "從 USB 匯入",
+  "deps.from_usb": "USB 匯入",
   "deps.version_unknown": "版本未知",
   "deps.confirm": "繼續",
   "deps.required_failed": "{{name}} 未安裝：{{dep}} 是必要的，但無法安裝。",
@@ -495,5 +495,6 @@
   "deps.group_skip": "否",
   "deps.pack_title": "將相依項目加入群組？",
   "deps.pack_offer": "此套件的 Payload 需要搭配 {{deps}} 使用。也加入群組「{{group}}」嗎？",
-  "starter.running_not_installed": "執行中，未安裝"
+  "starter.running_not_installed": "執行中，未安裝",
+  "deps.update_to": "更新到 {{version}}"
 }

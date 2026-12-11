@@ -484,8 +484,8 @@
   "deps.fw_unsupported": "Non indicato per il firmware {{fw}} (supporta {{range}})",
   "deps.replace": "Sostituisci e passa a {{source}}",
   "deps.keep": "Tieni il mio",
-  "deps.from_upload": "caricato a mano",
-  "deps.from_usb": "importato da USB",
+  "deps.from_upload": "un caricamento manuale",
+  "deps.from_usb": "un'importazione da USB",
   "deps.version_unknown": "versione sconosciuta",
   "deps.confirm": "Continua",
   "deps.required_failed": "{{name}} non è stato installato: {{dep}} è necessario e non è stato possibile installarlo.",
@@ -499,5 +499,6 @@
   "deps.group_skip": "No",
   "deps.pack_title": "Aggiungere le dipendenze al gruppo?",
   "deps.pack_offer": "I payload del pacchetto funzionano con {{deps}}. Aggiungerli anche al gruppo \"{{group}}\"?",
-  "starter.running_not_installed": "In esecuzione, non installato"
+  "starter.running_not_installed": "In esecuzione, non installato",
+  "deps.update_to": "Aggiorna a {{version}}"
 }
