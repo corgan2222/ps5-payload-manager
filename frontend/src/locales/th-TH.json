@@ -271,7 +271,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -496,5 +495,19 @@
   "deps.pack_title": "เพิ่มสิ่งที่ต้องใช้ลงในกลุ่มไหม?",
   "deps.pack_offer": "เพย์โหลดของชุดนี้ทำงานร่วมกับ {{deps}} เพิ่มลงในกลุ่ม \"{{group}}\" ด้วยไหม?",
   "starter.running_not_installed": "กำลังทำงาน ยังไม่ได้ติดตั้ง",
-  "deps.update_to": "อัปเดตเป็น {{version}}"
+  "deps.update_to": "อัปเดตเป็น {{version}}",
+  "app.dashboard.updates_on_usb": "บน USB ({{n}})",
+  "app.dashboard.usb_group": "บน USB",
+  "app.dashboard.usb_group_note": "ไฟล์บนไดรฟ์ USB การติดตั้งจะนำเวอร์ชันจาก repo ไปไว้บน PS5 ส่วนไฟล์ USB ยังคงเดิม \"อัปเดตทั้งหมด\" ไม่รวมไฟล์เหล่านี้",
+  "app.dashboard.usb_older_than_installed": "เก่ากว่าสำเนาที่ติดตั้งไว้ ({{version}})",
+  "app.dashboard.usb_installed_copy": "สำเนาที่ติดตั้ง: {{version}}",
+  "storage_hub.show_updates": "แสดงอัปเดต ({{count}})",
+  "update_all.waiting": "รอ",
+  "update_all.running": "กำลังอัปเดต…",
+  "update_all.ok": "อัปเดตแล้ว",
+  "update_all.failed": "ไม่ได้อัปเดต",
+  "update_all.start": "อัปเดต {{n}} รายการตอนนี้",
+  "update_all.intro": "เพย์โหลดที่ติดตั้งเหล่านี้จะอัปเดตทีละรายการ เพย์โหลดที่ต้องการสิ่งอื่นเพิ่มจะถามก่อน ไฟล์บน USB ยังคงเดิม",
+  "update_all.progress": "เสร็จ {{done}} จาก {{total}}",
+  "update_all.summary": "อัปเดตแล้ว: {{ok}} · ไม่ได้อัปเดต: {{failed}}"
 }

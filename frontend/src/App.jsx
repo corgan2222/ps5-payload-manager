@@ -38,8 +38,10 @@ import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
 import CleanupModal from './components/ui/CleanupModal'
 import UpdatesSection from './components/ui/UpdatesSection'
+import UpdateAllDialog from './components/ui/UpdateAllDialog'
 import Section from './components/ui/Section'
-import { listUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
+import { listUpdates, listUsbUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
+import { setCollapsed } from './utils/sections'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
@@ -166,6 +168,8 @@ function App() {
     return null
   })
   const [storageScrollTarget, setStorageScrollTarget] = useState(null)
+  const [dashScrollTarget, setDashScrollTarget] = useState(null)
+  const [updateRun, setUpdateRun] = useState(null)
   const [showLogs, setShowLogs] = useState(false)
   const payloadMeta = useMemo(() => ({}), [])
 
@@ -743,12 +747,48 @@ function App() {
       : items
     return listUpdates(sources, view, selfUpdate, ignoredUpdates)
   }, [sources, items, selfUpdate, ignoredUpdates, demoUpdates])
-  const updateAllListed = async () => {
-    // One after another: the daemon installs one payload at a time.
-    for (const { payload, src } of updates) await installWithDeps(payload, src.id, src.url)
+  // USB files with a newer catalog version; the USB cards' "Newer" hint comes from this list too.
+  const usbUpdates = useMemo(
+    () => listUsbUpdates(usbPayloads.filter((p) => !isBlockedUsb(p)), findRepoEntryByBaseName, items, catalogEntryOf),
+    [usbPayloads, isBlockedUsb, findRepoEntryByBaseName, items, catalogEntryOf])
+  const usbUpdateByPath = useMemo(() => new Map(usbUpdates.map((u) => [u.path, u])), [usbUpdates])
+
+  // "Update all": the dialog lists what changes, then runs the installed updates one after another
+  // (the daemon installs one payload at a time). A failure is noted and the rest goes on.
+  const updateAllListed = () => setUpdateRun({ list: updates, status: {}, phase: 'confirm' })
+  const startUpdateAll = async () => {
+    const list = updateRun?.list || []
+    const mark = (key, state) => setUpdateRun((run) => run && { ...run, status: { ...run.status, [key]: state } })
+    setUpdateRun((run) => run && { ...run, phase: 'running', status: Object.fromEntries(list.map((u) => [u.key, 'waiting'])) })
+    for (const { payload, src, key } of list) {
+      mark(key, 'running')
+      let ok = false
+      try { ok = Boolean(await installWithDeps(payload, src.id, src.url)) } catch { ok = false }
+      mark(key, ok ? 'ok' : 'failed')
+    }
+    setUpdateRun((run) => run && { ...run, phase: 'done' })
   }
-  // Every update notice leads to Get Payloads, filtered to the payloads with an update.
+  // Dashboard "Show in Get Payloads": the catalog entries with an update, for their details.
   const showUpdatesInStorage = () => { setStorageScrollTarget('updates'); navigate('storage') }
+  // Get Payloads "Show updates": the dashboard's updates section, opened, with focus on its first button.
+  const showUpdatesOnDashboard = () => { setCollapsed('dash-updates', false); setDashScrollTarget('dash-updates'); navigate('dashboard') }
+  useEffect(() => {
+    if (view !== 'dashboard' || !dashScrollTarget) return undefined
+    // The section appears once the payload list has loaded: look for it for a few seconds.
+    let tries = 0
+    const timer = setInterval(() => {
+      const section = document.getElementById(dashScrollTarget)
+      if (!section && ++tries < 20) return
+      clearInterval(timer)
+      setDashScrollTarget(null)
+      if (!section) return
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // The PS5 controller continues from here.
+      const first = section.querySelector('[data-focus-first]') || section.querySelector('button')
+      first?.focus?.({ preventScroll: true })
+    }, 250)
+    return () => clearInterval(timer)
+  }, [view, dashScrollTarget])
   // A USB file with a newer catalog version: open that catalog entry's details.
   const showCatalogEntry = (entry) => {
     navigate('storage')
@@ -936,8 +976,10 @@ function App() {
         ))}
       </div>
 
-      {/* Modals */}
-      <Modal show={downloadModal.show} title={t("app.modals.installing.title", "Installing Payload")} onClose={() => { }}>
+      {/* Modals. "Update all" comes first, so the install progress and the dependency dialog it opens lie on top. */}
+      <UpdateAllDialog run={updateRun} onStart={startUpdateAll} onClose={() => setUpdateRun(null)} />
+      {/* During "Update all" its own list shows the progress; this one would cover it. */}
+      <Modal show={downloadModal.show && updateRun?.phase !== 'running'} title={t("app.modals.installing.title", "Installing Payload")} onClose={() => { }}>
         <div className="space-y-6">
           <div className="flex justify-between items-end">
             <span className="text-ps-blue font-black uppercase italic tracking-tighter text-2xl">{downloadModal.name}</span>
@@ -1229,13 +1271,16 @@ function App() {
               if (isUsb) {
                 const parsed = parsePayloadName(itemObj.filename)
                 // Known payload? Use the catalog's name, icon and author; flag a newer catalog version.
-                const match = findRepoEntryByBaseName(itemObj.filename)
+                // The updates section's USB group knows which entry is meant when several share the file name.
+                const offer = usbUpdateByPath.get(itemObj.path)
+                const match = offer?.entry || findRepoEntryByBaseName(itemObj.filename)
                 updateEntry = match
                 displayName = match?.name || parsed.displayName
                 version = parsed.version
                 icon = match?.icon || null
                 author = match?.author || null
-                if (match?.version && version && compareVersions(match.version, version) > 0) updateHint = match.version
+                // Same rule as the updates section's USB group: an installed copy makes it information only.
+                if (offer && !offer.installed) updateHint = offer.entry.version
               } else if (itemObj.kind === 'local') {
                 // Uploaded by hand: the user's name and icon, else the catalog entry with the same checksum.
                 const recognised = recognisedEntry(itemObj, byChecksum)
@@ -1265,7 +1310,8 @@ function App() {
               const run = runOf(itemObj)
               const entry = entryOf(itemObj)
               // A USB file whose payload is also installed from a repository: show that version.
-              const installedCopy = isUsb ? items.find((it) => it.kind === 'repo' && norm(it.filename) === norm(itemObj.filename)) : null
+              const installedCopy = isUsb ? (usbUpdateByPath.get(itemObj.path)?.installed ||
+                items.find((it) => it.kind === 'repo' && norm(it.filename) === norm(itemObj.filename))) : null
               const start = () => loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || itemObj.key || itemObj.path || ''), {
                 name: displayName, path: itemObj.path || itemObj.filename || '', version, icon, sourceName,
               })
@@ -1434,10 +1480,12 @@ function App() {
                     {!isFavoriteEditMode && !isManageMode && (
                       <UpdatesSection
                         updates={updates}
+                        usbUpdates={usbUpdates}
                         installingId={installingPayloadId}
                         ignoredCount={Object.keys(ignoredUpdates).length}
                         onUpdate={(p, src) => handleInstall(p, src.id, src.url)}
                         onUpdateAll={updateAllListed}
+                        onInstallUsb={(entry) => handleInstall(entry, entry.source_id, entry.source_url)}
                         onIgnore={(src, p) => saveIgnored({ ...ignoredUpdates, [updateKey(src, p)]: p.version })}
                         onResetIgnored={() => saveIgnored({})}
                         onOpenRepo={setExternalLinkUrl}
@@ -1449,7 +1497,7 @@ function App() {
                       .filter(([, , cards]) => cards.length > 0)
                       .map(([id, title, cards], index) => (
                         <Section key={id} id={id} title={title} count={cards.length}
-                          className={(index > 0 || updates.length > 0) && "border-t border-white/10 pt-8 md:pt-12"}>
+                          className={(index > 0 || updates.length > 0 || usbUpdates.length > 0) && "border-t border-white/10 pt-8 md:pt-12"}>
                           <div className={gridCols}>
                             {cards}
                           </div>
@@ -1472,7 +1520,8 @@ function App() {
               dependencyInfo={dependencyInfo}
               sourceName={sourceName}
               isRunning={(entry) => running.has(norm(entry.filename))}
-              ignoredUpdates={ignoredUpdates}
+              pendingUpdates={updates.length}
+              onShowUpdates={showUpdatesOnDashboard}
               onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}
@@ -1531,10 +1580,12 @@ function App() {
               config={config}
               onSaveConfig={handleSaveConfig}
               options={dashboardItems.map((d) => {
-                const entry = catalogEntryOf(d)
+                // A USB file follows the updates section's USB group, so both name the same newer version.
+                const offer = d.isUsb ? usbUpdateByPath.get(d.path) : null
+                const entry = offer?.entry || catalogEntryOf(d)
                 const installed = d.isUsb ? parsePayloadName(d.filename).version : d.version
                 return { key: d.isUsb ? d.path : d.slot, label: d.name || d.filename, version: installed || '', catalogVersion: entry?.version || '',
-                  newer: Boolean(installed && entry?.version && compareVersions(entry.version, installed) > 0) }
+                  newer: d.isUsb ? Boolean(offer && !offer.installed) : Boolean(installed && entry?.version && compareVersions(entry.version, installed) > 0) }
               })}
               dependenciesOf={(slot) => {
                 const it = items.find((i) => i.slot === slot)

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect, useRef, useCallback } from 'react'
-import { CloudDownload, CheckCircle2, ArrowUpCircle, Plus, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X } from 'lucide-react'
+import { CloudDownload, CheckCircle2, ArrowUpCircle, Plus, Upload, Package, Database, RefreshCw, Loader2, AlertTriangle, HardDrive, Usb, ChevronDown, Globe, Search, ArrowUpDown, X, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
 import { cn, isPS5, isIOS, parsePayloadName, getBaseName } from '../../utils/helpers'
@@ -12,7 +12,6 @@ import { useRepository } from '../../contexts/RepositoryContext'
 import { parseGroups } from '../../utils/autoloadGroups'
 import StarterPacks from '../ui/StarterPacks'
 import { formatHash } from '../../hooks/useHistoryNavigation'
-import { isIgnored } from '../../utils/updates'
 import PayloadCard from '../ui/PayloadCard'
 import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
@@ -54,7 +53,8 @@ const StorageHub = ({
   dependencyInfo,
   sourceName,
   isRunning,
-  ignoredUpdates = {},
+  pendingUpdates = 0,
+  onShowUpdates,
   onDelete,
   onUpload,
   onImportFromUsb,
@@ -90,7 +90,6 @@ const StorageHub = ({
   const [packages, setPackages] = useState({ list: [], loading: true, error: false })
   const [installedApps, setInstalledApps] = useState(null)
   const [processes, setProcesses] = useState(null) // null until the first answer
-  const [updatingAll, setUpdatingAll] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const searchInputRef = useRef(null)
   const [sortMode, setSortMode] = useState(() => {
@@ -260,25 +259,7 @@ const StorageHub = ({
     setGroupFilter(group)
   }
 
-  // Repository payloads with a newer version than the installed one (conflicts need a user decision).
-  const updatable = useMemo(
-    () => enrichedSources.flatMap((src) =>
-      // ZIP packages install through their own dialog, one at a time.
-      src.payloads.filter((p) => p.isUpdate && !p.package && !p.statusInfo?.hasConflict && !isIgnored(ignoredUpdates, src, p)).map((p) => ({ p, src }))),
-    [enrichedSources, ignoredUpdates]
-  )
-
   const updateCount = useMemo(() => allPayloads.filter((p) => p.isUpdate).length, [allPayloads])
-
-  const handleUpdateAll = async () => {
-    setUpdatingAll(true)
-    try {
-      // Sequential: the daemon installs one payload at a time.
-      for (const { p, src } of updatable) await onInstall(p, src.id, src.url)
-    } finally {
-      setUpdatingAll(false)
-    }
-  }
 
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const resolvedPayloadData = useMemo(() => {
@@ -728,7 +709,7 @@ const StorageHub = ({
 
       {tab === 'payloads' && (<>
 
-      {(allCategories.length > 1 || updatable.length > 0 || updateCount > 0 || updatesOnly) && (
+      {(allCategories.length > 1 || pendingUpdates > 0 || updateCount > 0 || updatesOnly) && (
         <div className="space-y-3 -mt-6">
           <div className="flex flex-wrap items-center gap-2">
             {(updateCount > 0 || updatesOnly) && (
@@ -750,15 +731,15 @@ const StorageHub = ({
                 <span className="font-semibold opacity-80">{updateCount}</span>
               </button>
             )}
-            {updatable.length > 0 && (
+            {/* Leads to the dashboard's updates section, where "Update all" lists and runs them. Same count as the menu badge. */}
+            {pendingUpdates > 0 && onShowUpdates && (
               <button
                 type="button"
-                onClick={handleUpdateAll}
-                disabled={updatingAll}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all disabled:opacity-50 mr-2"
+                onClick={onShowUpdates}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ps-blue hover:bg-ps-blue/80 text-white font-bold text-xs sm:text-sm transition-all focus:outline-none focus:ring-2 focus:ring-white mr-2"
               >
-                {updatingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowUpCircle className="w-4 h-4" />}
-                <span>{t("storage_hub.update_all", "Update all ({{count}})", { count: updatable.length })}</span>
+                <ArrowRight className="w-4 h-4" />
+                <span>{t("storage_hub.show_updates", "Show updates ({{count}})", { count: pendingUpdates })}</span>
               </button>
             )}
             {allCategories.length > 1 && ['', ...allCategories].map((cat) => (

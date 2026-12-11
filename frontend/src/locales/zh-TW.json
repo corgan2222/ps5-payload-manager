@@ -271,7 +271,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -496,5 +495,19 @@
   "deps.pack_title": "將相依項目加入群組？",
   "deps.pack_offer": "此套件的 Payload 需要搭配 {{deps}} 使用。也加入群組「{{group}}」嗎？",
   "starter.running_not_installed": "執行中，未安裝",
-  "deps.update_to": "更新到 {{version}}"
+  "deps.update_to": "更新到 {{version}}",
+  "app.dashboard.updates_on_usb": "USB 上 ({{n}})",
+  "app.dashboard.usb_group": "USB 上",
+  "app.dashboard.usb_group_note": "USB 隨身碟上的檔案。安裝會把儲存庫版本放到 PS5 上；USB 檔案保持不變。「全部更新」不包含它們。",
+  "app.dashboard.usb_older_than_installed": "比已安裝的副本舊 ({{version}})",
+  "app.dashboard.usb_installed_copy": "已安裝的副本：{{version}}",
+  "storage_hub.show_updates": "顯示更新 ({{count}})",
+  "update_all.waiting": "等待中",
+  "update_all.running": "正在更新…",
+  "update_all.ok": "已更新",
+  "update_all.failed": "未更新",
+  "update_all.start": "立即更新 {{n}} 個",
+  "update_all.intro": "這些已安裝的載荷將依序更新。需要其他內容的載荷會先詢問。USB 上的檔案保持不變。",
+  "update_all.progress": "已完成 {{done}}/{{total}}",
+  "update_all.summary": "已更新：{{ok}} · 未更新：{{failed}}"
 }

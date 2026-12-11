@@ -271,7 +271,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -496,5 +495,19 @@
   "deps.pack_title": "依存関係をグループに追加しますか？",
   "deps.pack_offer": "パックのペイロードは {{deps}} と連携します。グループ「{{group}}」にも追加しますか？",
   "starter.running_not_installed": "実行中、未インストール",
-  "deps.update_to": "{{version}} に更新"
+  "deps.update_to": "{{version}} に更新",
+  "app.dashboard.updates_on_usb": "USB 上 ({{n}})",
+  "app.dashboard.usb_group": "USB 上",
+  "app.dashboard.usb_group_note": "USB ドライブ上のファイルです。インストールするとリポジトリ版が PS5 に入り、USB のファイルはそのまま残ります。「すべて更新」には含まれません。",
+  "app.dashboard.usb_older_than_installed": "インストール済みのコピーより古い ({{version}})",
+  "app.dashboard.usb_installed_copy": "インストール済みのコピー: {{version}}",
+  "storage_hub.show_updates": "更新を表示 ({{count}})",
+  "update_all.waiting": "待機中",
+  "update_all.running": "更新中…",
+  "update_all.ok": "更新済み",
+  "update_all.failed": "未更新",
+  "update_all.start": "{{n}} 件を今すぐ更新",
+  "update_all.intro": "これらのインストール済みペイロードを順番に更新します。追加が必要なペイロードは先に確認します。USB 上のファイルはそのままです。",
+  "update_all.progress": "{{total}} 件中 {{done}} 件完了",
+  "update_all.summary": "更新済み: {{ok}} · 未更新: {{failed}}"
 }

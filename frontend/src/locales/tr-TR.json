@@ -273,7 +273,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -498,5 +497,19 @@
   "deps.pack_title": "Bağımlılıklar gruba eklensin mi?",
   "deps.pack_offer": "Paketin payload'ları {{deps}} ile çalışır. Onlar da \"{{group}}\" grubuna eklensin mi?",
   "starter.running_not_installed": "Çalışıyor, kurulu değil",
-  "deps.update_to": "{{version}} sürümüne güncelle"
+  "deps.update_to": "{{version}} sürümüne güncelle",
+  "app.dashboard.updates_on_usb": "USB’de ({{n}})",
+  "app.dashboard.usb_group": "USB’de",
+  "app.dashboard.usb_group_note": "USB bellekteki dosyalar. Yükleme, depodaki sürümü PS5’e koyar; USB dosyası olduğu gibi kalır. “Tümünü güncelle” bunları kapsamaz.",
+  "app.dashboard.usb_older_than_installed": "Yüklü kopyanızdan eski ({{version}})",
+  "app.dashboard.usb_installed_copy": "Yüklü kopya: {{version}}",
+  "storage_hub.show_updates": "Güncellemeleri göster ({{count}})",
+  "update_all.waiting": "Bekliyor",
+  "update_all.running": "Güncelleniyor…",
+  "update_all.ok": "Güncellendi",
+  "update_all.failed": "Güncellenmedi",
+  "update_all.start": "{{n}} öğeyi şimdi güncelle",
+  "update_all.intro": "Bu yüklü payload’lar sırayla güncellenir. Daha fazlasına ihtiyaç duyan bir payload önce sorar. USB’deki dosyalar olduğu gibi kalır.",
+  "update_all.progress": "{{done}} / {{total}} tamamlandı",
+  "update_all.summary": "Güncellenen: {{ok}} · Güncellenmeyen: {{failed}}"
 }

@@ -273,7 +273,6 @@
   "active_processes.system.mini-syscore.elf": "Minimale systeemkern",
   "active_processes.system.eboot.bin": "Actief spel of app",
   "storage_hub.category_all": "Alle",
-  "storage_hub.update_all": "Alles bijwerken ({{count}})",
   "payload_detail.stars": "Sterren",
   "payload_detail.forks": "Forks (kopieën)",
   "payload_detail.open_issues": "Open meldingen",
@@ -498,5 +497,19 @@
   "deps.pack_title": "Afhankelijkheden aan de groep toevoegen?",
   "deps.pack_offer": "De payloads van het pakket werken met {{deps}}. Ook aan de groep \"{{group}}\" toevoegen?",
   "starter.running_not_installed": "Actief, niet geïnstalleerd",
-  "deps.update_to": "Bijwerken naar {{version}}"
+  "deps.update_to": "Bijwerken naar {{version}}",
+  "app.dashboard.updates_on_usb": "op USB ({{n}})",
+  "app.dashboard.usb_group": "Op USB",
+  "app.dashboard.usb_group_note": "Bestanden op een USB-stick. Installeren zet de versie uit de repo op de PS5; het USB-bestand blijft zoals het is. \"Alles bijwerken\" slaat ze over.",
+  "app.dashboard.usb_older_than_installed": "Ouder dan je geïnstalleerde kopie ({{version}})",
+  "app.dashboard.usb_installed_copy": "Geïnstalleerde kopie: {{version}}",
+  "storage_hub.show_updates": "Updates tonen ({{count}})",
+  "update_all.waiting": "Wacht",
+  "update_all.running": "Bijwerken…",
+  "update_all.ok": "Bijgewerkt",
+  "update_all.failed": "Niet bijgewerkt",
+  "update_all.start": "Nu {{n}} bijwerken",
+  "update_all.intro": "Deze geïnstalleerde payloads worden na elkaar bijgewerkt. Een payload die meer nodig heeft, vraagt het eerst. Bestanden op USB blijven zoals ze zijn.",
+  "update_all.progress": "{{done}} van {{total}} klaar",
+  "update_all.summary": "Bijgewerkt: {{ok}} · Niet bijgewerkt: {{failed}}"
 }

@@ -273,7 +273,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -498,5 +497,19 @@
   "deps.pack_title": "وابستگی‌ها به گروه اضافه شوند؟",
   "deps.pack_offer": "پیلودهای این بسته با {{deps}} کار می‌کنند. آن‌ها هم به گروه «{{group}}» اضافه شوند؟",
   "starter.running_not_installed": "در حال اجرا، نصب‌نشده",
-  "deps.update_to": "به‌روزرسانی به {{version}}"
+  "deps.update_to": "به‌روزرسانی به {{version}}",
+  "app.dashboard.updates_on_usb": "روی USB ({{n}})",
+  "app.dashboard.usb_group": "روی USB",
+  "app.dashboard.usb_group_note": "فایل‌های روی حافظه USB. نصب، نسخه مخزن را روی PS5 قرار می‌دهد؛ فایل USB همان‌طور می‌ماند. «به‌روزرسانی همه» آن‌ها را شامل نمی‌شود.",
+  "app.dashboard.usb_older_than_installed": "قدیمی‌تر از نسخه نصب‌شده شما ({{version}})",
+  "app.dashboard.usb_installed_copy": "نسخه نصب‌شده: {{version}}",
+  "storage_hub.show_updates": "نمایش به‌روزرسانی‌ها ({{count}})",
+  "update_all.waiting": "در انتظار",
+  "update_all.running": "در حال به‌روزرسانی…",
+  "update_all.ok": "به‌روز شد",
+  "update_all.failed": "به‌روز نشد",
+  "update_all.start": "به‌روزرسانی {{n}} مورد اکنون",
+  "update_all.intro": "این پی‌لودهای نصب‌شده یکی پس از دیگری به‌روز می‌شوند. پی‌لودی که به چیز دیگری نیاز دارد، اول می‌پرسد. فایل‌های روی USB همان‌طور می‌مانند.",
+  "update_all.progress": "{{done}} از {{total}} انجام شد",
+  "update_all.summary": "به‌روز شد: {{ok}} · به‌روز نشد: {{failed}}"
 }

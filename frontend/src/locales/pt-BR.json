@@ -275,7 +275,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -500,5 +499,19 @@
   "deps.pack_title": "Adicionar dependências ao grupo?",
   "deps.pack_offer": "Os payloads do pacote funcionam com {{deps}}. Adicioná-los também ao grupo \"{{group}}\"?",
   "starter.running_not_installed": "Em execução, não instalado",
-  "deps.update_to": "Atualizar para {{version}}"
+  "deps.update_to": "Atualizar para {{version}}",
+  "app.dashboard.updates_on_usb": "no USB ({{n}})",
+  "app.dashboard.usb_group": "No USB",
+  "app.dashboard.usb_group_note": "Arquivos em um pendrive. Instalar coloca a versão do repositório no PS5; o arquivo USB fica como está. \"Atualizar tudo\" não os inclui.",
+  "app.dashboard.usb_older_than_installed": "Mais antigo que sua cópia instalada ({{version}})",
+  "app.dashboard.usb_installed_copy": "Cópia instalada: {{version}}",
+  "storage_hub.show_updates": "Mostrar atualizações ({{count}})",
+  "update_all.waiting": "Aguardando",
+  "update_all.running": "Atualizando…",
+  "update_all.ok": "Atualizado",
+  "update_all.failed": "Não atualizado",
+  "update_all.start": "Atualizar {{n}} agora",
+  "update_all.intro": "Estes payloads instalados são atualizados um após o outro. Um payload que precisa de mais pergunta antes. Arquivos no USB ficam como estão.",
+  "update_all.progress": "{{done}} de {{total}} concluídos",
+  "update_all.summary": "Atualizados: {{ok}} · Não atualizados: {{failed}}"
 }

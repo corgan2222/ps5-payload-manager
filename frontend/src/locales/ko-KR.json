@@ -271,7 +271,6 @@
   "active_processes.system.mini-syscore.elf": "Minimal system core",
   "active_processes.system.eboot.bin": "Running game or app",
   "storage_hub.category_all": "All",
-  "storage_hub.update_all": "Update all ({{count}})",
   "payload_detail.stars": "Stars",
   "payload_detail.forks": "Forks",
   "payload_detail.open_issues": "Open issues",
@@ -496,5 +495,19 @@
   "deps.pack_title": "종속 항목을 그룹에 추가할까요?",
   "deps.pack_offer": "팩의 페이로드는 {{deps}}와 함께 작동합니다. \"{{group}}\" 그룹에도 추가할까요?",
   "starter.running_not_installed": "실행 중, 설치되지 않음",
-  "deps.update_to": "{{version}}(으)로 업데이트"
+  "deps.update_to": "{{version}}(으)로 업데이트",
+  "app.dashboard.updates_on_usb": "USB에 있음 ({{n}})",
+  "app.dashboard.usb_group": "USB에 있음",
+  "app.dashboard.usb_group_note": "USB 드라이브의 파일입니다. 설치하면 저장소 버전이 PS5에 들어가고 USB 파일은 그대로 남습니다. \"모두 업데이트\"에는 포함되지 않습니다.",
+  "app.dashboard.usb_older_than_installed": "설치된 사본보다 오래됨 ({{version}})",
+  "app.dashboard.usb_installed_copy": "설치된 사본: {{version}}",
+  "storage_hub.show_updates": "업데이트 보기 ({{count}})",
+  "update_all.waiting": "대기 중",
+  "update_all.running": "업데이트 중…",
+  "update_all.ok": "업데이트됨",
+  "update_all.failed": "업데이트 안 됨",
+  "update_all.start": "지금 {{n}}개 업데이트",
+  "update_all.intro": "설치된 이 페이로드들을 하나씩 업데이트합니다. 추가 항목이 필요한 페이로드는 먼저 묻습니다. USB의 파일은 그대로 남습니다.",
+  "update_all.progress": "{{total}}개 중 {{done}}개 완료",
+  "update_all.summary": "업데이트됨: {{ok}} · 업데이트 안 됨: {{failed}}"
 }
