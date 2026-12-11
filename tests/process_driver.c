@@ -17,15 +17,13 @@
 #include "process_mgr.h"
 #include "history_mgr.h"
 #include "process_records.h"
-#include "socket_fixture.h"
+#include "utils.h"
+#include <fcntl.h>
 
 static unsigned char bytes[4096];
 static size_t length;
 static const char *scenario;
 static int queries, fetches, app_calls, kills;
-/* Socket table answers; empty: the sysctls do not exist (ENOENT), as for the connect scan. */
-static Fixture pcb_answer, file_answer;
-static pid_t file_owner;
 
 void pldmgr_log(const char *format, ...) { (void)format; }
 /* One payload sent a second before pid 41 started (normal scenario), one long before. */
@@ -83,13 +81,6 @@ int sceKernelGetAppInfo(pid_t pid, void *info) {
 }
 int sysctl(const int *mib, unsigned int count, void *out, size_t *size, const void *input, size_t input_size) {
     (void)input; (void)input_size;
-    if (count == 4 && (mib[0] == 4 || (mib[0] == 1 && mib[2] == 33))) {
-        const Fixture *f = mib[0] == 4 ? &pcb_answer : mib[3] == file_owner ? &file_answer : NULL;
-        if (!f || !f->length) { errno = ENOENT; return -1; }
-        if (out) { assert(*size >= f->length); memcpy(out, f->bytes, f->length); }
-        *size = f->length;
-        return 0;
-    }
     assert(count == 4 && mib[0] == 1 && mib[1] == 14 && mib[2] == 8 && mib[3] == 0);
     if (!out) {
         queries++;
@@ -195,72 +186,113 @@ static void web_scan_check(void) {
     assert(other && strstr(other, expected) && strstr(output, "\"source\":\"scan\""));
 }
 
-/* The socket table instead of the scan: the probe port as a wildcard listener of pid 4242, a
- * loopback-only listener (left out), a reachable port without a page ("other"), the loader port. */
-static void web_sockets_check(void) {
-    struct sockaddr_in address = {0};
-    socklen_t length_ = sizeof(address);
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    probe_listener = socket(AF_INET, SOCK_STREAM, 0);
-    assert(probe_listener >= 0 && !bind(probe_listener, (struct sockaddr *)&address, sizeof(address)) && !listen(probe_listener, 16));
-    assert(!getsockname(probe_listener, (struct sockaddr *)&address, &length_));
-    unsigned short probe = ntohs(address.sin_port);
-    pthread_t thread;
-    assert(!pthread_create(&thread, NULL, serve_probe, NULL));
-    add_record(467, 4242, "probe.elf", 0);
-    fx_gen(&pcb_answer);
-    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_LOOP, probe, 1, 0xB0);
-    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_ANY, probe, 1, 0xA0);
-    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_LOOP, 2, 1, 0xC0);
-    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_ANY, 1, 1, 0xD0);
-    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_ANY, 9021, 1, 0xE0);
-    fx_gen(&pcb_answer);
-    file_owner = 4242;
-    fx_file(&file_answer, 2, FX_ANY, probe, 0xA0, 0);
-    fx_file(&file_answer, 2, FX_ANY, 1, 0xD0, 0);
-    char output[8192], expected[160];
-    assert(web_ports_json(output, sizeof(output)) && strstr(output, "\"scanning\":true"));
-    for (int i = 0; i < 100 && strstr(output, "\"scanning\":true"); i++) {
-        usleep(100000);
-        assert(web_ports_json(output, sizeof(output)));
+/* A listener on address:port (port 0: any); returns the socket, the port in *port. */
+static int listen_on(in_addr_t address, unsigned short *port) {
+    struct sockaddr_in a = {0};
+    socklen_t length = sizeof(a);
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = address;
+    a.sin_port = htons(*port);
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0 || bind(fd, (struct sockaddr *)&a, sizeof(a)) || listen(fd, 16) || getsockname(fd, (struct sockaddr *)&a, &length)) {
+        if (fd >= 0) close(fd);
+        return -1;
     }
-    snprintf(expected, sizeof(expected), "\"source\":\"sockets\",\"ports\":[{\"port\":%u,\"title\":\"Probe Page\",\"pid\":4242,\"name\":\"probe.elf\"}],"
-             "\"other\":[{\"port\":1,\"pid\":4242,\"name\":\"probe.elf\"}]}", probe);
-    assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
-    /* The diagnosis reads the same table, nothing else. */
-    assert(socket_table_diag_json(output, sizeof(output)) && strstr(output, "\"path\":\"trusted\"") &&
-           strstr(output, "\"address\":\"127.0.0.1\",\"scope\":\"loopback\",\"port\":2") && strstr(output, "\"joined\":{\"pcb\":2,"));
+    *port = ntohs(a.sin_port);
+    return fd;
 }
 
-/* No pcblist (as on the PS5 with 12.20): the descriptor tables alone, Payload Manager's own wildcard
- * listener among them, give the probe port with its owner. */
-static void web_filedesc_check(void) {
-    struct sockaddr_in address = {0};
-    socklen_t length_ = sizeof(address);
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    probe_listener = socket(AF_INET, SOCK_STREAM, 0);
-    assert(probe_listener >= 0 && !bind(probe_listener, (struct sockaddr *)&address, sizeof(address)) && !listen(probe_listener, 16));
-    assert(!getsockname(probe_listener, (struct sockaddr *)&address, &length_));
-    unsigned short probe = ntohs(address.sin_port);
+static in_addr_t lan_address(void) {
+    char ip[64];
+    struct in_addr lan;
+    assert(!pldmgr_get_local_ip(ip, sizeof(ip)) && inet_pton(AF_INET, ip, &lan) == 1);
+    return lan.s_addr;
+}
+
+/* Three listeners next to each other in a high range: wildcard, loopback only, LAN address only. */
+static unsigned short three_listeners(in_addr_t lan, int fds[3]) {
+    for (unsigned base = 40000 + (unsigned)(getpid() % 2000) * 10; base < 60000; base += 10) {
+        unsigned short p[3] = { (unsigned short)(base + 1), (unsigned short)(base + 3), (unsigned short)(base + 5) };
+        fds[0] = listen_on(htonl(INADDR_ANY), &p[0]);
+        fds[1] = fds[0] < 0 ? -1 : listen_on(htonl(INADDR_LOOPBACK), &p[1]);
+        fds[2] = fds[1] < 0 ? -1 : listen_on(lan, &p[2]);
+        if (fds[2] >= 0) return (unsigned short)base;
+        for (int i = 0; i < 3; i++) if (fds[i] >= 0) close(fds[i]);
+    }
+    assert(!"no free port range");
+    return 0;
+}
+
+static void bind_scope_checks(void) {
+    /* The classification table. */
+    assert(port_scope_classify(0, 0) == PORT_SCOPE_FREE);
+    assert(port_scope_classify(EADDRINUSE, EADDRINUSE) == PORT_SCOPE_NETWORK);
+    assert(port_scope_classify(EADDRINUSE, 0) == PORT_SCOPE_LOOPBACK);
+    assert(port_scope_classify(0, EADDRINUSE) == PORT_SCOPE_LAN);
+    assert(port_scope_classify(EACCES, EACCES) == PORT_SCOPE_UNKNOWN && port_scope_classify(EADDRINUSE, EACCES) == PORT_SCOPE_UNKNOWN);
+    assert(!strcmp(port_scope_name(PORT_SCOPE_NETWORK), "all") && !strcmp(port_scope_name(PORT_SCOPE_LOOPBACK), "console"));
+    /* A socket whose bind failed is still unbound and binds to the next port: probe sockets are reused. */
+    in_addr_t lan = lan_address();
+    int fds[3];
+    unsigned short base = three_listeners(lan, fds);
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    struct sockaddr_in a = {0};
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    a.sin_port = htons((unsigned short)(base + 1));
+    assert(bind(fd, (struct sockaddr *)&a, sizeof(a)) != 0 && errno == EADDRINUSE);
+    a.sin_port = htons((unsigned short)(base + 2));
+    assert(bind(fd, (struct sockaddr *)&a, sizeof(a)) == 0);
+    close(fd);
+    /* Scopes in the range, and nobody saw a connection (no accept is pending). */
+    PortScope held[16];
+    long long elapsed = -1;
+    int n = port_scopes(lan, base, base + 9, held, 16, &elapsed);
+    assert(n == 3 && elapsed >= 0);
+    assert(held[0].port == base + 1 && held[0].scope == PORT_SCOPE_NETWORK);
+    assert(held[1].port == base + 3 && held[1].scope == PORT_SCOPE_LOOPBACK);
+    assert(held[2].port == base + 5 && held[2].scope == PORT_SCOPE_LAN);
+    for (int i = 0; i < 3; i++) {
+        int flags = fcntl(fds[i], F_GETFL, 0);
+        assert(fcntl(fds[i], F_SETFL, flags | O_NONBLOCK) == 0 && accept(fds[i], NULL, NULL) < 0 && errno == EAGAIN);
+        close(fds[i]);
+    }
+    /* The full range, timed as the PS5 runs it. */
+    assert(port_scopes(lan, 1, 65535, held, 16, &elapsed) >= 0);
+    fprintf(stderr, "bind probe of 65535 ports: %lld ms\n", elapsed);
+}
+
+/* The bind probe in the background search: the probe page on the wildcard (it stands for Payload
+ * Manager's own port), a 403 on the wildcard ("other"), a loopback-only page (in neither list). */
+static void web_bind_check(void) {
+    in_addr_t lan = lan_address();
+    (void)lan;
+    unsigned short probe = 0, denied = 0, inside = 0;
+    probe_listener = listen_on(htonl(INADDR_ANY), &probe);
+    denied_listener = listen_on(htonl(INADDR_ANY), &denied);
+    int inside_fd = listen_on(htonl(INADDR_LOOPBACK), &inside);
+    assert(probe_listener >= 0 && denied_listener >= 0 && inside_fd >= 0);
     pthread_t thread;
-    assert(!pthread_create(&thread, NULL, serve_probe, NULL));
-    add_record(467, getpid(), "pldmgr.elf", 0);
-    file_owner = getpid();
-    fx_file(&file_answer, 2, FX_ANY, probe, 0, 0);
-    fx_file(&file_answer, 2, FX_LAN, probe, 0, 40000);
-    char output[8192], expected[160];
+    assert(!pthread_create(&thread, NULL, serve_probe, NULL) && !pthread_create(&thread, NULL, serve_denied, NULL));
+    unsigned short low = probe < denied ? probe : denied, high = probe > denied ? probe : denied;
+    if (inside < low) low = inside;
+    if (inside > high) high = inside;
+    web_ports_set_bind_range(low, high, probe);
+    char output[16384], expected[160];
     assert(web_ports_json(output, sizeof(output)) && strstr(output, "\"scanning\":true"));
     for (int i = 0; i < 100 && strstr(output, "\"scanning\":true"); i++) {
         usleep(100000);
         assert(web_ports_json(output, sizeof(output)));
     }
-    snprintf(expected, sizeof(expected), "\"source\":\"sockets\",\"ports\":[{\"port\":%u,\"title\":\"Probe Page\",\"pid\":%d,\"name\":\"pldmgr.elf\"}]",
-             probe, (int)getpid());
+    snprintf(expected, sizeof(expected), "\"source\":\"bind\",\"ports\":[{\"port\":%u,\"title\":\"Probe Page\"}],\"other\":[{\"port\":%u}]}",
+             probe, denied);
     assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
-    assert(socket_table_diag_json(output, sizeof(output)) && strstr(output, "\"path\":\"filedesc\"") &&
-           strstr(output, "\"tcp_sockets\":2,\"zero_peer\":1,\"errors\":[]"));
+    snprintf(expected, sizeof(expected), "\"port\":%u", inside);
+    assert(!strstr(output, expected));
+    /* The diagnosis lists the loopback-only port as "console". */
+    snprintf(expected, sizeof(expected), "{\"port\":%u,\"scope\":\"console\"}", inside);
+    assert(port_scope_diag_json(output, sizeof(output)) && strstr(output, expected) && strstr(output, "\"own_scope\":\"all\""));
+    close(inside_fd);
 }
 
 /* Installed gta6-free-radio-fm.elf and HomeScreenManager.elf, a catalog that declares ps5-mvfg.elf. */
@@ -308,8 +340,8 @@ int main(int argc, char **argv) {
     if (!strcmp(scenario, "classify")) { classify_checks(); puts("{\"classify\":true}"); return 0; }
     if (!strcmp(scenario, "web-title")) { web_title_checks(); puts("{\"web_title\":true}"); return 0; }
     if (!strcmp(scenario, "web-scan")) { web_scan_check(); puts("{\"web_scan\":true}"); return 0; }
-    if (!strcmp(scenario, "web-filedesc")) { web_filedesc_check(); puts("{\"web_filedesc\":true}"); return 0; }
-    if (!strcmp(scenario, "web-sockets")) { web_sockets_check(); puts("{\"web_sockets\":true}"); return 0; }
+    if (!strcmp(scenario, "bind-scopes")) { bind_scope_checks(); puts("{\"bind_scopes\":true}"); return 0; }
+    if (!strcmp(scenario, "web-bind")) { web_bind_check(); puts("{\"web_bind\":true}"); return 0; }
     if (!strcmp(scenario, "empty")) length = 0;
     else if (!strcmp(scenario, "short-header")) length = 3;
     else if (!strcmp(scenario, "zero")) {

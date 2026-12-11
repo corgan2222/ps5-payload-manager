@@ -50,7 +50,7 @@
 
 #define ROUTE_PROCESSES_LIST "/processes_list"
 #define ROUTE_WEB_PORTS "/web_ports"
-#define ROUTE_SOCKET_TABLE_DIAG "/socket_table_diag" /* DEV build only */
+#define ROUTE_PORT_SCOPE_DIAG "/port_scope_diag" /* DEV build only */
 #define ROUTE_PROCESS_KILL "/process_kill"
 #define ROUTE_HISTORY_LIST "/history_list"
 #define ROUTE_PACKAGE_INSTALL "/package_install"

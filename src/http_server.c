@@ -476,7 +476,7 @@ static int is_noisy_route(const char *url) {
     if (strcmp(url, ROUTE_PROCESSES_LIST) == 0) return 1;
     if (strcmp(url, ROUTE_WEB_PORTS) == 0) return 1;
 #ifdef PLDMGR_DEV
-    if (strcmp(url, ROUTE_SOCKET_TABLE_DIAG) == 0) return 1;
+    if (strcmp(url, ROUTE_PORT_SCOPE_DIAG) == 0) return 1;
 #endif
     if (strcmp(url, ROUTE_HISTORY_LIST) == 0) return 1;
     if (strcmp(url, ROUTE_UPDATE_CHECK) == 0) return 1;
@@ -843,12 +843,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
 #ifdef PLDMGR_DEV
-    } else if (strcmp(url, ROUTE_SOCKET_TABLE_DIAG) == 0) {
-        /* Read-only: the two sysctls behind /web_ports, as the PS5 answers them. */
+    } else if (strcmp(url, ROUTE_PORT_SCOPE_DIAG) == 0) {
+        /* Read-only: the bind probe behind /web_ports, its scopes and its time. */
         char *resp_buf;
         if (!alloc_response_buffer_small(&resp_buf))
             return send_out_of_memory(conn);
-        size_t len = socket_table_diag_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
+        size_t len = port_scope_diag_json(resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
         if (!len || len >= SMALL_RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");

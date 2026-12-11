@@ -372,29 +372,25 @@ older same-origin browser window can still make a valid POST without the marker.
 The frontend helper supplies the marker for normal actions; same-origin exit
 beacons can use the Origin/Referer path.
 
-`GET /web_ports` reads `net.inet.tcp.pcblist` for the listening sockets and each
-process's `kern.proc.filedesc` for their owners (`src/socket_table.c`). It lists
-ports with a listener on the wildcard or a LAN address, never one that listens
-on loopback only, and asks each listed port for `/` once on loopback for its
-title: `{"scanning":false,"source":"sockets","ports":[{"port":9161,"title":"...","pid":31,"name":"ps5-export-bridge.e"}],"other":[{"port":9180,"pid":30,"name":"..."}]}`.
-`other` holds reachable ports without a page on loopback. Without `pcblist`
-(missing on firmware 12.20) the descriptor tables alone give the listeners: a
-TCP socket with a local port and no peer counts as one, because `kinfo_file` in
-the SDK has no listen flag. That list is used only when it shows Payload
-Manager's own wildcard listener. When neither works, every loopback port is
-tried as before (`"source":"scan"`); an open port without a page on loopback
-goes to `other` with its port only. A result is kept for 5 minutes;
-`?rescan=1` (sent when Active Processes opens or is refreshed) renews one older
-than 10 seconds.
+`GET /web_ports` finds the ports held for the network by binding: for every TCP
+port a fresh socket is bound to 127.0.0.1 and to the LAN address and closed at
+once (no listen, no `SO_REUSEADDR`), so no program sees a connection.
+`EADDRINUSE` on both addresses means a listener on the wildcard (`all`), on
+loopback only `console`, on the LAN address only `lan`; other errors leave the
+port out. Only `all` ports are listed. Each is asked for `/` once on loopback
+for its title: `{"scanning":false,"source":"bind","ports":[{"port":9161,"title":"..."}],"other":[{"port":9180}]}`;
+`other` holds ports without a page on loopback. Payload Manager's own port has
+to show as `all`; otherwise, or without a LAN address, every loopback port is
+connected to as before (`"source":"scan"`). The kernel sysctls for a socket
+list (`net.inet.tcp.pcblist`, `kern.proc.filedesc`) answer ENOENT on firmware
+12.20. A result is kept for 5 minutes; `?rescan=1` (sent when Active Processes
+opens or is refreshed) renews one older than 10 seconds.
 Active Processes then asks each of these ports and each catalog port of a
-running payload for `/` from the browser over the network (`frontend/src/utils/webReach.js`)
-and lists only the ones that answer over HTTP; ports browsers refuse to fetch
-are listed unchecked.
-The DEV build has `GET /socket_table_diag`: what both sysctls answered, the
-record sizes found and expected, the path taken (`trusted`, `fallback`,
-`filedesc`, `unavailable`), the TCP sockets seen and those without a peer, the
-descriptor-table failures by errno, and every listening socket. It only reads
-the two sysctls.
+running payload for `/` from the browser over the network (`frontend/src/utils/webReach.js`).
+That check only narrows the list, and only when a port other than the page's
+own answered; ports browsers refuse to fetch are listed unchecked.
+The DEV build has `GET /port_scope_diag`: every port that is not free with its
+scope, the LAN address, the scope of the own port and the time the probe took.
 
 `POST /process_kill?pid=<pid>` sends SIGTERM, waits up to 1.5 s, then SIGKILL and
 up to 1.5 s more. It answers 200 `{"ok":true,"message":"Killed"}` only when the

@@ -49,7 +49,7 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         subprocess.run(flags + ['-include', 'tests/process_hooks.h', '-c', source, '-o', str(obj)], cwd=ROOT, check=True)
         objects.append(str(obj))
     binary = build / 'process_tests'
-    subprocess.run(flags + objects + ['src/json_helpers.c', 'src/utils.c', 'src/socket_table.c', 'tests/process_driver.c', '-o', str(binary)], cwd=ROOT, check=True)
+    subprocess.run(flags + objects + ['src/json_helpers.c', 'src/utils.c', 'tests/process_driver.c', '-o', str(binary)], cwd=ROOT, check=True)
     if args.baseline:
         result = subprocess.run([str(binary), 'short'], capture_output=True, text=True, timeout=5)
         assert result.returncode != 0 and ('AddressSanitizer' in result.stderr or 'runtime error' in result.stderr), result.stderr
@@ -125,7 +125,7 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         print('Process kill: a stopped process that outlives SIGKILL is reported with its state; a zombie counts as gone')
         # Real children and real signals: the same process_mgr.c without the test hooks.
         real = build / 'process_kill_tests'
-        subprocess.run(flags + ['src/process_mgr.c', 'src/json_helpers.c', 'src/utils.c', 'src/socket_table.c', 'tests/process_kill_driver.c', '-o', str(real)], cwd=ROOT, check=True)
+        subprocess.run(flags + ['src/process_mgr.c', 'src/json_helpers.c', 'src/utils.c', 'tests/process_kill_driver.c', '-o', str(real)], cwd=ROOT, check=True)
         result = subprocess.run([str(real)], capture_output=True, text=True, timeout=20)
         assert result.returncode == 0 and json.loads(result.stdout) == {'kill_real': True}, result.stderr
         print('Process kill: a child ending on SIGTERM and one ignoring it until SIGKILL are reported gone')
@@ -134,10 +134,10 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         print('Web ports: status and title parsing passed')
         result = subprocess.run([str(binary), 'web-scan'], capture_output=True, text=True, timeout=90)
         assert result.returncode == 0 and json.loads(result.stdout) == {'web_scan': True}, result.stderr
-        print('Web ports: background scan finds a local page passed')
-        result = subprocess.run([str(binary), 'web-sockets'], capture_output=True, text=True, timeout=30)
-        assert result.returncode == 0 and json.loads(result.stdout) == {'web_sockets': True}, result.stderr
-        print('Web ports: the socket table lists reachable listeners with their owner, loopback-only ones are left out')
-        result = subprocess.run([str(binary), 'web-filedesc'], capture_output=True, text=True, timeout=30)
-        assert result.returncode == 0 and json.loads(result.stdout) == {'web_filedesc': True}, result.stderr
-        print('Web ports: without pcblist the descriptor tables alone list the listeners when they show Payload Manager')
+        print('Web ports: own port not held for the network, so the connect scan runs and finds a local page passed')
+        result = subprocess.run([str(binary), 'bind-scopes'], capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'bind_scopes': True}, result.stderr
+        print('Port scopes: bind probing tells wildcard, loopback-only and LAN-only listeners apart; ' + result.stderr.strip())
+        result = subprocess.run([str(binary), 'web-bind'], capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'web_bind': True}, result.stderr
+        print('Web ports: bind probing lists ports held for the network, a loopback-only port in neither list')
