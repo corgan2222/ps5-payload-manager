@@ -1,6 +1,6 @@
-## v0.7.6 (Payload Manager NG)
+## v0.7.7 (Payload Manager NG)
 
-**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.6.elf` to your ELF loader once.
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.7.elf` to your ELF loader once.
 
 ### 🚀 Features & UX Improvements
 * **Lists load again by themselves**: A payload list that could not be loaded, for example because nanoDNS was not running yet when Payload Manager started, is tried again about once a minute in the background until it loads, also while no browser is open. Get Payloads says so ("Could not be loaded. Next attempt at 14:05") and shows the list as soon as it arrived, without reloading the page. A list that loaded before and now fails keeps its saved copy, marked as not updated. Opening the page no longer waits for a list that just failed, and startup and autoload never wait for the lists.

@@ -222,7 +222,7 @@ below).
 
 ## Web UI endpoints with payload facts
 
-> Added in Payload Manager 0.7.6. These belong to the web UI, not to `/api/v1/`:
+> Added in Payload Manager 0.7.7. These belong to the web UI, not to `/api/v1/`:
 > they answer in plain JSON without the envelope above, and the same mutation
 > rules apply as for every UI action (`POST`, same origin or `X-PLDMGR-Request: 1`).
 > New fields may be added; existing ones keep their meaning.

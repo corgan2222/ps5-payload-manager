@@ -59,7 +59,7 @@
 #define ROUTE_PAYLOAD_INFO "/payload_info"
 #define ROUTE_PAYLOAD_META "/payload_meta"
 
-#define MENU_VERSION "0.7.6"
+#define MENU_VERSION "0.7.7"
 /* Set by the Makefile: empty for the release build, " DEV <build time>" for every other
  * one (PLDMGR_TILE_LABEL: " DEV" without the time, so the home-screen tile is not
  * reinstalled on every local build). For display only: update checks compare the bare
