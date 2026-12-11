@@ -186,6 +186,8 @@ app.get('/version', (req, res) => {
 
 app.get('/list_payloads', (req, res) => {
   res.json({
+    // MOCK_PENDING_UPDATE=0.7.9 shows "Restart now to apply v0.7.9" (a download the running version has not applied yet).
+    ...(process.env.MOCK_PENDING_UPDATE ? { self: { id: 'pldmgr', running_version: '0.7.8', pending_version: process.env.MOCK_PENDING_UPDATE, firmware: '10.01', restart: '' } } : {}),
     payloads: [
       "/data/pldmgr/goldhen_v2.4b17.elf",
       "/data/pldmgr/etaHEN_1.8.elf",
@@ -418,6 +420,8 @@ app.get('/processes_list', (req, res) => res.json({ processes: [
 ] }));
 app.get('/history_list', (req, res) => res.json([]));
 app.post('/process_kill', (req, res) => res.json({ ok: true }));
+// The mock has no downloaded update to restart into.
+app.post('/self_update_restart', (req, res) => res.status(409).json({ ok: false, message: 'No newer Payload Manager is waiting' }));
 app.get('/usb_move_check', (req, res) => res.json({
   status: 'ready', path: req.query.path, filename: path.basename(req.query.path || 'test.elf'),
   folder_exists: false, existing: null,

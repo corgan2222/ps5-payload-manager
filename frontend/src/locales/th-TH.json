@@ -537,5 +537,16 @@
   "process.still_there": "{{name}} ไม่สิ้นสุด: ยังอยู่ สถานะ {{state}}",
   "process.stopped": "หยุดอยู่",
   "active_processes.web_rescan": "ค้นหาอีกครั้ง",
-  "active_processes.web_unchecked": "ไม่ได้ตรวจสอบผ่านเครือข่าย"
+  "active_processes.web_unchecked": "ไม่ได้ตรวจสอบผ่านเครือข่าย",
+  "self_restart.title": "อัปเดต Payload Manager",
+  "self_restart.restarting": "กำลังรีสตาร์ทเป็น v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager ส่งเวอร์ชันใหม่ให้ตัวโหลด ELF และเริ่มทำงาน เพย์โหลดที่ทำงานอยู่จะทำงานต่อ หน้านี้จะโหลดใหม่เอง",
+  "self_restart.done": "v{{version}} กำลังทำงาน กำลังโหลดใหม่…",
+  "self_restart.failed": "ไม่ได้ใช้การอัปเดตเป็น v{{version}}",
+  "self_restart.failed_hint": "เวอร์ชันนี้ยังคงทำงานต่อ ตรวจสอบการแจ้งเตือนของ PS5",
+  "self_restart.timeout": "v{{version}} ไม่ตอบสนองภายใน 60 วินาที",
+  "self_restart.timeout_hint": "โหลดหน้านี้ใหม่อีกสักครู่ หาก Payload Manager ไม่กลับมา ให้เริ่มใหม่จากตัวโหลด ELF",
+  "self_restart.retry": "ลองอีกครั้ง",
+  "self_restart.pending": "ดาวน์โหลด Payload Manager NG v{{version}} แล้ว แต่ยังไม่ทำงาน",
+  "self_restart.restart_now": "รีสตาร์ทตอนนี้เพื่อใช้ v{{version}}"
 }

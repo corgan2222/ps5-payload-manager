@@ -539,5 +539,16 @@
   "process.still_there": "{{name}} is niet beëindigd: nog aanwezig, status {{state}}",
   "process.stopped": "gestopt",
   "active_processes.web_rescan": "Opnieuw zoeken",
-  "active_processes.web_unchecked": "niet via het netwerk gecontroleerd"
+  "active_processes.web_unchecked": "niet via het netwerk gecontroleerd",
+  "self_restart.title": "Payload Manager-update",
+  "self_restart.restarting": "Opnieuw starten naar v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager geeft de nieuwe versie aan de ELF-loader en start hem. Lopende payloads blijven draaien. Deze pagina laadt zichzelf opnieuw.",
+  "self_restart.done": "v{{version}} draait. Opnieuw laden…",
+  "self_restart.failed": "De update naar v{{version}} is niet toegepast",
+  "self_restart.failed_hint": "Deze versie blijft draaien. Bekijk de meldingen van de PS5.",
+  "self_restart.timeout": "v{{version}} antwoordde niet binnen 60 seconden",
+  "self_restart.timeout_hint": "Laad deze pagina zo opnieuw. Blijft Payload Manager weg, start hem dan opnieuw via je ELF-loader.",
+  "self_restart.retry": "Opnieuw proberen",
+  "self_restart.pending": "Payload Manager NG v{{version}} is gedownload maar draait nog niet.",
+  "self_restart.restart_now": "Nu opnieuw starten om v{{version}} toe te passen"
 }

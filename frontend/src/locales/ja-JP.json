@@ -537,5 +537,16 @@
   "process.still_there": "{{name}} は終了しませんでした: まだ存在します、状態 {{state}}",
   "process.stopped": "停止中",
   "active_processes.web_rescan": "再検索",
-  "active_processes.web_unchecked": "ネットワークから未確認"
+  "active_processes.web_unchecked": "ネットワークから未確認",
+  "self_restart.title": "Payload Manager のアップデート",
+  "self_restart.restarting": "v{{version}} で再起動しています…",
+  "self_restart.restarting_hint": "Payload Manager は新しいバージョンを ELF ローダーに渡して起動します。実行中のペイロードはそのまま動作します。このページは自動で再読み込みされます。",
+  "self_restart.done": "v{{version}} が動作しています。再読み込み中…",
+  "self_restart.failed": "v{{version}} へのアップデートは適用されませんでした",
+  "self_restart.failed_hint": "このバージョンは動作を続けます。PS5 の通知を確認してください。",
+  "self_restart.timeout": "v{{version}} が 60 秒以内に応答しませんでした",
+  "self_restart.timeout_hint": "少し待ってからこのページを再読み込みしてください。Payload Manager が戻らない場合は、ELF ローダーから再度起動してください。",
+  "self_restart.retry": "再試行",
+  "self_restart.pending": "Payload Manager NG v{{version}} はダウンロード済みですが、まだ動作していません。",
+  "self_restart.restart_now": "今すぐ再起動して v{{version}} を適用"
 }

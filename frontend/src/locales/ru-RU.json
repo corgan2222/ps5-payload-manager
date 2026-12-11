@@ -543,5 +543,16 @@
   "process.still_there": "{{name}} не завершился: всё ещё есть, состояние {{state}}",
   "process.stopped": "остановлен",
   "active_processes.web_rescan": "Искать снова",
-  "active_processes.web_unchecked": "не проверено по сети"
+  "active_processes.web_unchecked": "не проверено по сети",
+  "self_restart.title": "Обновление Payload Manager",
+  "self_restart.restarting": "Перезапуск в v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager передаёт новую версию загрузчику ELF и запускает её. Запущенные payload'ы продолжают работать. Страница перезагрузится сама.",
+  "self_restart.done": "v{{version}} работает. Перезагрузка…",
+  "self_restart.failed": "Обновление до v{{version}} не применено",
+  "self_restart.failed_hint": "Эта версия продолжает работать. Проверьте уведомления PS5.",
+  "self_restart.timeout": "v{{version}} не ответила за 60 секунд",
+  "self_restart.timeout_hint": "Перезагрузите страницу чуть позже. Если Payload Manager не вернётся, запустите его снова через загрузчик ELF.",
+  "self_restart.retry": "Повторить",
+  "self_restart.pending": "Payload Manager NG v{{version}} загружен, но ещё не запущен.",
+  "self_restart.restart_now": "Перезапустить сейчас, чтобы применить v{{version}}"
 }

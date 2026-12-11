@@ -537,5 +537,16 @@
   "process.still_there": "{{name}} 未结束：仍然存在，状态 {{state}}",
   "process.stopped": "已停止",
   "active_processes.web_rescan": "重新搜索",
-  "active_processes.web_unchecked": "未从网络检查"
+  "active_processes.web_unchecked": "未从网络检查",
+  "self_restart.title": "Payload Manager 更新",
+  "self_restart.restarting": "正在重启到 v{{version}}…",
+  "self_restart.restarting_hint": "Payload Manager 将新版本交给 ELF 加载器并启动。正在运行的载荷会继续运行。此页面会自动重新加载。",
+  "self_restart.done": "v{{version}} 正在运行。正在重新加载…",
+  "self_restart.failed": "未应用到 v{{version}} 的更新",
+  "self_restart.failed_hint": "此版本继续运行。请查看 PS5 的通知。",
+  "self_restart.timeout": "v{{version}} 在 60 秒内没有响应",
+  "self_restart.timeout_hint": "请稍后重新加载此页面。如果 Payload Manager 没有恢复，请从 ELF 加载器重新启动它。",
+  "self_restart.retry": "重试",
+  "self_restart.pending": "Payload Manager NG v{{version}} 已下载，但尚未运行。",
+  "self_restart.restart_now": "立即重启以应用 v{{version}}"
 }
