@@ -4,11 +4,13 @@
 #include <string.h>
 #include <stdio.h>
 #include <pthread.h>
+#include <time.h>
 
 #define MAX_HISTORY_ITEMS 20
 #define MAX_PATH_LEN 512
 
 static char history[MAX_HISTORY_ITEMS][MAX_PATH_LEN];
+static long history_at[MAX_HISTORY_ITEMS]; /* when each path was last sent to the loader */
 static int history_count = 0;
 static pthread_mutex_t history_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -34,6 +36,7 @@ void history_mgr_add(const char *path) {
         for (int i = existing_idx; i > 0; i--) {
             strncpy(history[i], history[i-1], MAX_PATH_LEN - 1);
             history[i][MAX_PATH_LEN - 1] = '\0';
+            history_at[i] = history_at[i-1];
         }
         strncpy(history[0], temp, MAX_PATH_LEN - 1);
         history[0][MAX_PATH_LEN - 1] = '\0';
@@ -43,6 +46,7 @@ void history_mgr_add(const char *path) {
         for (int i = shift_end; i > 0; i--) {
             strncpy(history[i], history[i-1], MAX_PATH_LEN - 1);
             history[i][MAX_PATH_LEN - 1] = '\0';
+            history_at[i] = history_at[i-1];
         }
         /* Insert at front */
         strncpy(history[0], path, MAX_PATH_LEN - 1);
@@ -51,7 +55,20 @@ void history_mgr_add(const char *path) {
             history_count++;
         }
     }
+    history_at[0] = (long)time(NULL);
     pthread_mutex_unlock(&history_mutex);
+}
+
+int history_mgr_launches(LaunchRecord *out, int max) {
+    if (!out || max <= 0) return 0;
+    pthread_mutex_lock(&history_mutex);
+    int count = history_count < max ? history_count : max;
+    for (int i = 0; i < count; i++) {
+        memcpy(out[i].path, history[i], sizeof(out[i].path));
+        out[i].at = history_at[i];
+    }
+    pthread_mutex_unlock(&history_mutex);
+    return count;
 }
 
 size_t history_mgr_to_json(char *buf, size_t max_size) {

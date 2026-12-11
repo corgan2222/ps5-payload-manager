@@ -97,6 +97,9 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
                             assert e['ppid'] == 7 and e['threads'] == 3 and e['cpu_ms'] == 2500, actual
                             assert e['state'] == 'sleep' and e['wchan'] == 'accept' and 99 <= e['uptime'] <= 105, actual
                             assert e['port'] == (8084 if e['name'] == 'pldmgr.elf' else 0) and e['listening'] is None, actual
+                            # Started a second after Payload Manager sent tool.elf: mapped to that file.
+                            assert e['launched_path'] == '/data/pldmgr/payloads/local/tool/tool.elf' and e['start'] > 0, actual
+                        assert all('launched_path' not in x for x in entries[2:] + entries[:1]), actual
                         assert entries[2]['threads'] == 0 and entries[2]['port'] == 0, actual
                         assert entries[4]['name'] == 'a"\\\n.elf' and entries[4]['is_daemon'] is True, actual
             attempts = 3 if scenario == 'grow-always' else 2 if scenario == 'grow' else 1

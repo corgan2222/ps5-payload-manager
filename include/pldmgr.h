@@ -56,6 +56,8 @@
 #define ROUTE_PACKAGE_STATUS "/package_status"
 #define ROUTE_PACKAGE_INSTALLED "/package_installed"
 #define ROUTE_PACKAGE_REMOVE "/package_remove"
+#define ROUTE_PAYLOAD_INFO "/payload_info"
+#define ROUTE_PAYLOAD_META "/payload_meta"
 
 #define MENU_VERSION "0.7.5"
 #define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"

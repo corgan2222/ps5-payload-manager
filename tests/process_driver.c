@@ -15,6 +15,7 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #include "process_mgr.h"
+#include "history_mgr.h"
 #include "process_records.h"
 
 static unsigned char bytes[4096];
@@ -23,6 +24,16 @@ static const char *scenario;
 static int queries, fetches, app_calls, kills;
 
 void pldmgr_log(const char *format, ...) { (void)format; }
+/* One payload sent a second before pid 41 started (normal scenario), one long before. */
+int history_mgr_launches(LaunchRecord *out, int max) {
+    if (max < 2) return 0;
+    memset(out, 0, 2 * sizeof(*out));
+    snprintf(out[0].path, sizeof(out[0].path), "/data/pldmgr/payloads/local/tool/tool.elf");
+    out[0].at = (long)time(NULL) - 101;
+    snprintf(out[1].path, sizeof(out[1].path), "/data/pldmgr/payloads/local/old/old.elf");
+    out[1].at = (long)time(NULL) - 5000;
+    return 2;
+}
 void *test_malloc(size_t size) { return !strcmp(scenario, "alloc-fail") ? NULL : malloc(size); }
 int test_usleep(useconds_t usec) { (void)usec; return 0; }
 static int dead_pid;

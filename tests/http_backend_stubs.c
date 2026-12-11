@@ -108,6 +108,14 @@ int payload_mgr_usb_move(const char *path, const char *mode, int keep, char *out
     test_mutation_calls++; (void)path; (void)mode; (void)keep; json(out, size, "{\"ok\":true}"); return 0;
 }
 size_t payload_mgr_list_json(char *out, size_t size) { return json(out, size, "{\"items\":[]}"); }
+void payload_info_backfill(int max) { (void)max; }
+int payload_info_json(const char *slot, char *out, size_t size) {
+    if (!slot) { json(out, size, "{\"ok\":false}"); return 404; }
+    json(out, size, "{\"ok\":true}"); return 200;
+}
+int payload_meta_update(const char *data, size_t len, char *out, size_t size) {
+    test_mutation_calls++; test_post_size = len; (void)data; json(out, size, "{\"ok\":true}"); return 200;
+}
 size_t process_list_json(char *out, size_t size) { return json(out, size, "{\"processes\":[]}"); }
 size_t process_list_json_ex(char *out, size_t size, int probe_ports) { (void)probe_ports; return process_list_json(out, size); }
 size_t web_ports_json(char *out, size_t size) { return json(out, size, "{\"ports\":[]}"); }

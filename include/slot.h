@@ -35,7 +35,28 @@ typedef struct SlotMeta {
     /* kind == "local" */
     char origin[64];              /* "web_upload" or "usb" */
     char origin_detail[1024];
+    /* kind == "local", set by the user: name, description and details_url
+     * above hold the display name, description and link; checksum is the
+     * file's SHA-256, recorded on import or on the first info request. */
+    char icon[64];                /* icon key from the UI's icon set, "" = default */
+    int port;                     /* 1..65535, 0 = unknown */
 } SlotMeta;
+
+/* User-given facts about a local slot (all fields replace the stored ones). */
+typedef struct {
+    char name[128];
+    char description[512];
+    char icon[64];
+    char url[512];
+    int port;
+} SlotLocalInfo;
+
+/* Read-modify-write of a local slot's meta.json under the storage lock.
+ * info may be NULL (only fill the checksum). fill_checksum hashes the
+ * payload file when no checksum is stored yet. Returns 0, or -1 when the
+ * slot is not a local slot with a payload file or the write fails.
+ * out_checksum (65 bytes) receives the stored checksum when not NULL. */
+int slot_update_local(const char *slot_key, const SlotLocalInfo *info, int fill_checksum, char *out_checksum);
 
 /* Serialized payload + metadata publication; source remains caller-owned.
  * new rejects existing keys, replace preserves old on failure, keep_both

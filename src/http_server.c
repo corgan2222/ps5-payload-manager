@@ -30,6 +30,7 @@
 #include "json_helpers.h"
 #include "payload_api.h"
 #include "package.h"
+#include "payload_info.h"
 
 #include "assets_index_html.h"
 #include "assets_cache_appcache.h"
@@ -82,7 +83,7 @@ static int is_mutation_route(const char *url) {
         ROUTE_SET_CONFIG, ROUTE_ABORT, ROUTE_AUTOLOAD_CLEAR, ROUTE_REPO_REFRESH,
         ROUTE_REPO_INSTALL, ROUTE_SOURCES_SET, ROUTE_SOURCES_ADD,
         ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL,
-        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE };
+        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE, ROUTE_PAYLOAD_META };
     for (size_t i = 0; i < sizeof(routes)/sizeof(routes[0]); i++)
         if (!strcmp(url, routes[i])) return 1;
     return !strncmp(url, ROUTE_LOAD_PAYLOAD, strlen(ROUTE_LOAD_PAYLOAD));
@@ -536,7 +537,9 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         int upload = strcmp(url, ROUTE_UPLOAD) == 0;
         int config = strcmp(url, ROUTE_SET_CONFIG) == 0 && strcmp(method, "POST") == 0;
         int sources = strcmp(url, ROUTE_SOURCES_SET) == 0 && strcmp(method, "POST") == 0;
-        int package = !strcmp(url, ROUTE_PACKAGE_INSTALL) || !strcmp(url, ROUTE_PACKAGE_REMOVE);
+        /* JSON body in, JSON status and body out: package installs and local payload facts. */
+        int package = !strcmp(url, ROUTE_PACKAGE_INSTALL) || !strcmp(url, ROUTE_PACKAGE_REMOVE) ||
+                      !strcmp(url, ROUTE_PAYLOAD_META);
         if (upload || config || sources || mutation) {
             struct RequestContext *request = malloc(sizeof(*request));
             if (!request) {
@@ -600,6 +603,8 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                     return send_out_of_memory(conn);
                 int status = !strcmp(url, ROUTE_PACKAGE_INSTALL)
                     ? package_install_start(post->data, post->size, body, SMALL_RESPONSE_BUFFER_SIZE)
+                    : !strcmp(url, ROUTE_PAYLOAD_META)
+                    ? payload_meta_update(post->data, post->size, body, SMALL_RESPONSE_BUFFER_SIZE)
                     : package_remove(post->data, post->size, body, SMALL_RESPONSE_BUFFER_SIZE);
                 return send_api_body(conn, (unsigned int)status, body, NULL);
             }
@@ -785,10 +790,19 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         add_response_header(resp, "Content-Type", "application/json");
 
         return send_response(conn, MHD_HTTP_OK, resp);
+    } else if (strcmp(url, ROUTE_PAYLOAD_INFO) == 0) {
+        const char *slot = MHD_lookup_connection_value(conn, MHD_GET_ARGUMENT_KIND, "slot");
+        char *resp_buf;
+        if (!alloc_response_buffer_small(&resp_buf))
+            return send_out_of_memory(conn);
+        int status = payload_info_json(slot, resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
+        return send_api_body(conn, (unsigned int)status, resp_buf, NULL);
     } else if (strcmp(url, ROUTE_LIST_PAYLOADS) == 0) {
         char *resp_buf;
         if (!alloc_response_buffer(&resp_buf))
             return send_out_of_memory(conn);
+        /* Local payloads added before checksums were recorded get one, a few per listing. */
+        payload_info_backfill(4);
         size_t len = payload_mgr_list_json(resp_buf, RESPONSE_BUFFER_SIZE);
         if (!len || len >= RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
