@@ -13,6 +13,12 @@
 * **Still on 0.7.5 to 0.7.7?** Your version applies this update on the next start of Payload Manager, for example after the next PS5 restart. From 0.7.8 on it restarts by itself.
 * Translations for the new texts in the 20 languages (machine-translated).
 
+### 🧩 Dashboard cards
+
+* **Author and category** next to the version, for example "@corgan2222" and "Utilities", in the style of Get Payloads.
+* **List name** only when the same payload is installed from two lists; the green "launched" check is gone, the dot in the action row says it.
+* **PS5 browser**: the repository button shows only the GitHub icon; the name was cut off there anyway.
+
 ### 🛠️ Bug Fixes
 
 * **Wrong names on Active Processes after autoload** (since 0.7.7): a payload started one or two seconds before the next one could be shown as the next one, for example ps5-mvfg as Free Radio FM. A process now belongs to the send closest to its start.

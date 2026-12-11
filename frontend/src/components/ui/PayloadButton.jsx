@@ -1,10 +1,13 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, CheckCircle2, Trash2, ArrowUpCircle, Info } from 'lucide-react'
+import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, Trash2, ArrowUpCircle, Info } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import GithubIcon from './GithubIcon'
-import { cn, formatSourceTag, cleanDisplayName, parsePayloadName, middleClick } from '../../utils/helpers'
+import { cn, formatSourceTag, cleanDisplayName, parsePayloadName, middleClick, isPS5 } from '../../utils/helpers'
 import { portHref } from '../../utils/processPayload'
+
+// A one-word author reads as a handle ("@corgan2222"); a name with spaces stays as it is.
+const authorTag = (author) => (/^[\w.-]+$/.test(author) ? `@${author}` : author)
 
 const PayloadButton = ({
   path = '',
@@ -17,6 +20,7 @@ const PayloadButton = ({
   icon,
   showIcon = true,
   author,
+  category,
   isRunning,
   port,
   installedVersion,
@@ -34,7 +38,6 @@ const PayloadButton = ({
   onMenu,
   displayName,
   isFavorite,
-  isLaunched,
   isEditMode,
   isManageMode,
   onMoveFavorite,
@@ -101,10 +104,9 @@ const PayloadButton = ({
             </div>
             <div className="flex flex-wrap items-center gap-1.5 mt-2">
               {version && <span className={cn(chip, "text-zinc-300 bg-white/10 uppercase break-all")}>{version}</span>}
-              {isLaunched && !isEditMode && !isManageMode && !isLoading && (
-                <span className="text-green-400 shrink-0" title={t("app.dashboard.launched_tooltip", "Launched recently")}>
-                  <CheckCircle2 className="w-4 h-4" />
-                </span>
+              {author && <span className="text-[11px] text-zinc-400 font-medium truncate max-w-full" title={author}>{authorTag(author)}</span>}
+              {category && (
+                <span className="text-[10px] sm:text-[11px] font-bold px-2 rounded-full border border-ps-blue/35 text-ps-blue truncate max-w-full">{category}</span>
               )}
               {installedVersion && (
                 <span className={cn(chip, "text-emerald-300 bg-emerald-500/10")}>
@@ -125,7 +127,6 @@ const PayloadButton = ({
                   <span className="truncate">{formatSourceTag(sourceName)}</span>
                 </span>
               )}
-              {author && !repoUrl && <span className="text-[11px] text-zinc-500 font-medium truncate">{author}</span>}
             </div>
           </div>
           {(isEditMode || (isManageMode && !isUsb) || isLoading) && (
@@ -190,7 +191,8 @@ const PayloadButton = ({
           {repoUrl && onOpenRepo && (
             <button type="button" onClick={() => onOpenRepo(repoUrl)} {...middleClick(repoUrl)} title={repoUrl} className={cn(action, "text-zinc-300 border-l border-white/5 rounded-br-ps-xl hover:text-white")}>
               <GithubIcon className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\//i, '')}</span>
+              {/* The PS5 browser's narrow cards cut the name anyway: the icon alone there. */}
+              {!isPS5 && <span className="truncate">{repoUrl.replace(/^https?:\/\/(www\.)?github\.com\/[^/]+\//i, '')}</span>}
             </button>
           )}
         </div>
