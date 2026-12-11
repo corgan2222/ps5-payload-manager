@@ -95,12 +95,18 @@ export function webCandidates(processes = [], describe, host) {
 // use the port gives its name and icon, else the page title, else the port number names it.
 export function webInterfaces(ports = [], candidates = [], host) {
   const byPort = new Map(candidates.map((c) => [c.port, c]));
-  return ports
+  const found = ports
     .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
     .map((p) => {
       const known = byPort.get(p.port);
       return { port: p.port, url: `http://${host}:${p.port}`, name: known?.name || p.title || `Port ${p.port}`, title: p.title || '', payload: known?.payload || null };
     });
+  // A running payload with a known web port that the console's port search did not report is
+  // listed too: the search asks each port once on loopback and can miss a page.
+  const seen = new Set(found.map((w) => w.port));
+  const known = candidates.filter((c) => c.port > 0 && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:'))
+    .map((c) => ({ port: c.port, url: `http://${host}:${c.port}`, name: c.name || `Port ${c.port}`, title: '', payload: c.payload || null }));
+  return [...found, ...known];
 }
 
 // The console does not say which process owns a port, so a running payload without a known port takes

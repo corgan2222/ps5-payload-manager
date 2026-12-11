@@ -155,11 +155,14 @@ test('a foreign process never gets the own port of Payload Manager', () => {
 test('web interfaces: scanned ports named by a known payload, else by the page title, else by the port', () => {
   const ports = [{ port: 9797, title: 'Home Screen Manager' }, { port: 10101, title: '' }, { port: 7000, title: '' },
     { port: 2121, title: 'ftp?' }, { port: 'x' }];
-  const candidates = [{ port: 10101, name: 'ShadowMountPlus', payload: { icon: 'i' } }];
+  // 9180: a running payload with a known web port the port search did not report. 9021: never a link.
+  const candidates = [{ port: 10101, name: 'ShadowMountPlus', payload: { icon: 'i' } },
+    { port: 9180, name: 'Free Radio FM', payload: { icon: 'r' } }, { port: 9021, name: 'elfldr', payload: null }];
   assert.deepEqual(webInterfaces(ports, candidates, 'ps5').map((w) => [w.port, w.name, w.url, Boolean(w.payload)]), [
     [9797, 'Home Screen Manager', 'http://ps5:9797', false],
     [10101, 'ShadowMountPlus', 'http://ps5:10101', true],
     [7000, 'Port 7000', 'http://ps5:7000', false],
+    [9180, 'Free Radio FM', 'http://ps5:9180', true],
   ]);
 });
 
