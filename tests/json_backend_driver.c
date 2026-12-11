@@ -8,6 +8,8 @@
 #include "json_helpers.h"
 #include "utils.h"
 
+void pldmgr_log(const char *fmt, ...) { (void)fmt; }
+
 static void string(const char *value) {
     size_t size = 6 * strlen(value) + 1;
     char *escaped = malloc(size);
@@ -35,6 +37,8 @@ int main(int argc, char **argv) {
             printf(",\"description\":"); string(items[i].description);
             printf(",\"release_notes\":"); string(items[i].release_notes);
             printf(",\"checksum\":"); string(items[i].checksum);
+            printf(",\"id\":"); string(items[i].id);
+            printf(",\"deps\":"); string(items[i].deps);
             putchar('}');
         }
         puts("]}");

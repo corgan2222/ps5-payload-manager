@@ -70,6 +70,35 @@ def main():
                                ("url", "a" * 1024), ("checksum", "a" * 65), ("checksum", None)]:
             assert run("R", [dict(item, **{field: content})])["count"] == 0
         assert run("R", [dict(item, checksum="")])["count"] == 1
+        # Dependencies: valid items kept in a canonical form, malformed ones
+        # dropped without losing the entry, required items counted first.
+        def deps(entry):
+            result = run("R", [entry])
+            assert result["count"] == 1, result
+            text = result["items"][0]["deps"]
+            return json.loads("{" + text[1:] + "}") if text else {}
+        good = {"id": "ps5-mvfg-custom", "min_version": "0.10", "order": "before",
+                "note": 'for the "menu" \\ 日本', "unknown": [1, {"x": 2}]}
+        actual = deps(dict(item, recommends=[good], requires=[{"repo": "Owner_1/name.x", "file": "auto-*.elf"}]))
+        assert actual == {"requires": [{"order": "before", "repo": "Owner_1/name.x", "file": "auto-*.elf"}],
+                          "recommends": [{"order": "before", "id": "ps5-mvfg-custom", "min_version": "0.10",
+                                          "note": good["note"]}]}, actual
+        # The entry's own id comes from its own member even when a dependency id comes first.
+        first = {"requires": [{"id": "other"}], **item}
+        assert run("R", [first])["items"][0]["id"] == "test"
+        bad = [{"note": "no target"}, {"id": "Upper"}, {"id": "a b"}, {"id": "x" * 128},
+               {"repo": "noslash"}, {"repo": "a/b/c"}, {"repo": "o" * 40 + "/n"}, {"file": "*.elf"},
+               {"repo": "o/n", "file": "dir/x.elf"}, {"id": "x", "min_version": "1 0"},
+               {"id": "x", "order": "later"}, {"id": "x", "note": "line\nbreak"}, {"id": 5},
+               {"id": "test"}, "string", 7, None]
+        assert deps(dict(item, requires=bad)) == {}
+        assert deps(dict(item, requires={"id": "x"}, recommends="x")) == {}
+        many = [{"id": f"dep-{i}"} for i in range(6)]
+        actual = deps(dict(item, recommends=many, requires=many[:5]))
+        assert len(actual["requires"]) == 5 and len(actual["recommends"]) == 3, actual
+        long_note = deps(dict(item, requires=[{"id": "x", "note": "日" * 300}]))["requires"][0]["note"]
+        assert long_note == "日" * 160, len(long_note)
+        assert deps(dict(item, requires=[{"id": "x", "order": "after"}]))["requires"] == [{"order": "after", "id": "x"}]
         nested = {"nested": item, "filename": "safe.elf", "url": item["url"]}
         assert run("R", [nested])["count"] == 0
         source = {"id": "custom", "name": value, "url": "https://example.invalid/source.json", "removable": True}

@@ -25,7 +25,13 @@ typedef struct RepoPayload {
     int port; /* optional "port": main TCP/UDP port the payload listens on, 0 = unknown */
     int stars; /* optional "stars": GitHub stars of the payload's repository, -1 = unknown */
     int fw_min, fw_max; /* optional supported firmware range as major*100+minor (10.40 -> 1040), 0 = no limit known */
+    /* Optional "requires"/"recommends": the valid dependencies, re-serialized
+     * as JSON members with a leading comma (",\"requires\":[...]"), "" when none. */
+    char deps[3072];
 } RepoPayload;
+
+#define REPOSITORY_MAX_DEPENDENCIES 8
+#define REPOSITORY_DEP_NOTE_MAX 480 /* bytes; catalogs keep notes to 160 characters */
 
 #define PLDMGR_PAYLOAD_DOWNLOAD_LIMIT ((size_t)512 * 1024 * 1024)
 #define PLDMGR_MANIFEST_DOWNLOAD_LIMIT ((size_t)16 * 1024 * 1024)
