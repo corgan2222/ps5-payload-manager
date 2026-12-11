@@ -7,6 +7,8 @@ export const STARTER_PACKS = [
   { key: 'basis', ids: ['shadowmountplus', 'kstuff-ng', 'elfldr', ['nanodns', 'nanodns-nanodns'], 'onionhen', 'noupdate'] },
   { key: 'files', ids: ['ps5upload', ['pkg-manager', 'ps5-pkg-manager'], ['ps5-web-file-manager', 'ps5-web-file-manager-web-file-mgr-v1-15']] },
   { key: 'gta', ids: ['vi-patch', 'lpz-framegen', 'ps-patch-system', 'ps5-mvfg-auto-baseps5', 'ps-export-bridge'] },
+  // In this order: ps5-mvfg's auto-launcher waits for the game by itself, so no pause follows it.
+  { key: 'gta_radio', ids: ['ps5-mvfg-custom', 'gta6-free-radio-fm'] },
   { key: 'saves', ids: ['garlic-savemgr', 'ps5-app-dumper', 'ps5-patchdl'] },
   { key: 'comfort', ids: ['ps5-cooling-system-center-pro', 'ps5-cleanup'] },
   { key: 'developer', ids: [['klogsrv', 'klogsrv-klogsrv-ps5'], 'shsrv', ['gdbsrv', 'gdbsrv-gdbsrv-ps5'], 'ps5debug-ng'] },

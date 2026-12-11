@@ -518,6 +518,11 @@ static int slot_read_meta_unlocked(const char *slot_dir, SlotMeta *out_meta) {
         /* Local fields */
         json_extract_string(json, end, "origin", out_meta->origin, sizeof(out_meta->origin));
         json_extract_string(json, end, "origin_detail", out_meta->origin_detail, sizeof(out_meta->origin_detail));
+        json_extract_string(json, end, "icon", out_meta->icon, sizeof(out_meta->icon));
+        char port[8] = "";
+        json_extract_string(json, end, "port", port, sizeof(port));
+        int port_value = atoi(port);
+        out_meta->port = port_value > 0 && port_value <= 65535 ? port_value : 0;
 
         free(json);
     } else {
@@ -639,6 +644,16 @@ static int slot_write_meta_unlocked(const char *slot_dir, const SlotMeta *meta) 
                          "  \"origin\": \"%s\",\n"
                          "  \"origin_detail\": \"%s\"",
                     org_e, od_e);
+        /* Optional local facts; absent keys keep older readers and files unchanged. */
+        const char *keys[] = {"checksum", "name", "description", "details_url", "icon"};
+        const char *values[] = {meta->checksum, meta->name, meta->description, meta->details_url, meta->icon};
+        for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+            if (!values[i][0]) continue;
+            char value_e[6 * 1024];
+            json_escape_checked(&jb, values[i], value_e, sizeof(value_e));
+            json_append(&jb, ",\n  \"%s\": \"%s\"", keys[i], value_e);
+        }
+        if (meta->port > 0 && meta->port <= 65535) json_append(&jb, ",\n  \"port\": \"%d\"", meta->port);
     }
 
     json_append(&jb, "\n}\n");
@@ -1275,6 +1290,35 @@ int slot_write_meta(const char *slot_dir, const SlotMeta *meta) {
 int slot_list_all(SlotMeta **out_slots, size_t *out_count) {
     if (storage_lock()) return -1;
     int rc = slot_list_all_unlocked(out_slots, out_count);
+    storage_unlock();
+    return rc;
+}
+
+int slot_update_local(const char *slot_key, const SlotLocalInfo *info, int fill_checksum, char *out_checksum) {
+    if (out_checksum) out_checksum[0] = '\0';
+    if (!slot_key || strncmp(slot_key, "local/", 6) || !storage_key_valid(slot_key)) return -1;
+    char slot_dir[512];
+    if (snprintf(slot_dir, sizeof(slot_dir), "%s/%s", PAYLOADS_STORAGE_DIR, slot_key) >= (int)sizeof(slot_dir)) return -1;
+    if (storage_lock()) return -1;
+    SlotMeta *meta = malloc(sizeof(*meta));
+    int rc = -1;
+    struct stat st;
+    if (meta && !slot_read_meta_unlocked(slot_dir, meta) && !strcmp(meta->kind, SLOT_KIND_LOCAL) &&
+        !lstat(meta->payload_path, &st) && S_ISREG(st.st_mode)) {
+        int changed = 0;
+        if (info) {
+            snprintf(meta->name, sizeof(meta->name), "%s", info->name);
+            snprintf(meta->description, sizeof(meta->description), "%s", info->description);
+            snprintf(meta->icon, sizeof(meta->icon), "%s", info->icon);
+            snprintf(meta->details_url, sizeof(meta->details_url), "%s", info->url);
+            meta->port = info->port > 0 && info->port <= 65535 ? info->port : 0;
+            changed = 1;
+        }
+        if (fill_checksum && !meta->checksum[0] && !compute_sha256_file(meta->payload_path, meta->checksum)) changed = 1;
+        rc = changed ? slot_write_meta_unlocked(slot_dir, meta) : 0;
+        if (!rc && out_checksum) snprintf(out_checksum, 65, "%s", meta->checksum);
+    }
+    free(meta);
     storage_unlock();
     return rc;
 }

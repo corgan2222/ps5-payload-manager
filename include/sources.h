@@ -23,6 +23,15 @@ int sources_ensure_fresh(const char *url, int force_refresh);
  * Returns complete bytes written, or 0 on serialization failure. */
 size_t sources_multi_repository_list_json(char *buf, size_t size, int force_refresh);
 
+/* Small status of the shown lists for polling: id, last_update, error and
+ * retry_at (time of the next automatic download, 0 = none) per list.
+ * Never downloads. Returns 0, or -1 on failure. */
+int sources_status_json(char *buf, size_t size);
+
+/* Starts the background worker that downloads the shown lists once shortly
+ * after startup and then retries failed ones about once a minute. */
+int sources_retry_start(void);
+
 /* Cached icon catalog for a configured source ID; no remote URL accepted. */
 size_t sources_icons_json(const char *source_id, char *buf, size_t size);
 int sources_clear_cache(void);

@@ -5,3 +5,10 @@ export function formatSyncTime(unixSeconds, locale, useLocalFields = false) {
   const pad = value => String(value).padStart(2, '0')
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
+
+// Time of day only ("14:05"), from local fields, the same on every browser.
+export function formatClockTime(unixSeconds) {
+  const date = new Date(unixSeconds * 1000)
+  const pad = value => String(value).padStart(2, '0')
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}

@@ -18,6 +18,7 @@
 #include "process_records.h"
 
 #include "process_mgr.h"
+#include "history_mgr.h"
 #include "json_helpers.h"
 #include "pldmgr.h"
 
@@ -228,6 +229,9 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
         if (record.pid > 0 && is_user_daemon(record.name, 0)) parents[parent_count++] = record.pid;
     cursor = data;
     int count = 0;
+    /* Payloads this manager sent to the loader, matched to processes by start time. */
+    LaunchRecord launches[20];
+    int launch_count = history_mgr_launches(launches, (int)(sizeof(launches) / sizeof(launches[0])));
     while (process_record_next(&cursor, &remaining, &record) > 0) {
         app_info_t appinfo = {0};
         if (sceKernelGetAppInfo(record.pid, &appinfo)) memset(&appinfo, 0, sizeof(appinfo));
@@ -249,15 +253,23 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
         long long uptime = record.start_sec > 0 && now > record.start_sec ? (long long)(now - record.start_sec) : 0;
         int probe = 0, port = known_port(record.name, &probe);
         int listening = port && probe && probe_ports ? port_listening((unsigned short)port) : -1;
+        int launched = is_daemon ? launch_match(launches, launch_count, (long)record.start_sec) : -1;
+        /* Only present when matched: the list must stay within its 64 KiB response. */
+        char launched_e[6 * sizeof(launches[0].path)] = "", launched_member[sizeof(launched_e) + 24] = "";
+        if (launched >= 0) {
+            json_escape_checked(&jb, launches[launched].path, launched_e, sizeof(launched_e));
+            snprintf(launched_member, sizeof(launched_member), ",\"launched_path\":\"%s\"", launched_e);
+        }
         if (json_append(&jb, "%s  {\"pid\":%d,\"name\":\"%s\",\"memory\":%.1f,\"is_daemon\":%s,"
                         "\"title_id\":\"%s\",\"title_name\":\"%s\",\"ppid\":%d,\"threads\":%d,"
-                        "\"uptime\":%lld,\"cpu_ms\":%llu,\"state\":\"%s\",\"wchan\":\"%s\","
-                        "\"port\":%d,\"listening\":%s}",
+                        "\"uptime\":%lld,\"start\":%lld,\"cpu_ms\":%llu,\"state\":\"%s\",\"wchan\":\"%s\","
+                        "\"port\":%d,\"listening\":%s%s}",
                         count ? ",\n" : "", (int)record.pid, name_e, mem_mib,
                         is_daemon ? "true" : "false", title_id, title_e, (int)record.ppid,
-                        record.threads, uptime, (unsigned long long)(record.runtime_us / 1000),
+                        record.threads, uptime, (long long)(record.start_sec > 0 ? record.start_sec : 0),
+                        (unsigned long long)(record.runtime_us / 1000),
                         state_name(record.stat), wmesg_e, port,
-                        listening < 0 ? "null" : listening ? "true" : "false") != 0) break;
+                        listening < 0 ? "null" : listening ? "true" : "false", launched_member) != 0) break;
         count++;
     }
     free(data);

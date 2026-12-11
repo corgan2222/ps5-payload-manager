@@ -1,3 +1,19 @@
+## v0.7.6 (Payload Manager NG)
+
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.6.elf` to your ELF loader once.
+
+### 🚀 Features & UX Improvements
+* **Lists load again by themselves**: A payload list that could not be loaded, for example because nanoDNS was not running yet when Payload Manager started, is tried again about once a minute in the background until it loads, also while no browser is open. Get Payloads says so ("Could not be loaded. Next attempt at 14:05") and shows the list as soon as it arrived, without reloading the page. A list that loaded before and now fails keeps its saved copy, marked as not updated. Opening the page no longer waits for a list that just failed, and startup and autoload never wait for the lists.
+* **Updates lead to the details**: "Show in Get Payloads" in the dashboard's update section, a counter on *Get Payloads* in the menu and the newer-version hint of a USB card open Get Payloads with only the payloads that have an update ("Updates" filter), reachable with the controller.
+* **Uploaded payloads say more than "payload.elf"**:
+  * An uploaded file that is byte for byte a catalog payload (same SHA-256) gets that payload's name, version, category and GitHub link, marked "Recognised: ...".
+  * A details button on the card of an uploaded payload shows its size, upload time, source, SHA-256, the ELF header, and a version, text and links found in the file, read without starting it.
+  * Give it your own name, description, icon, port and link there.
+  * Running payloads: a process started from a file Payload Manager sent is shown as that payload, whatever the loader or the payload calls the process. Payloads that name themselves (`gta6-free-radio-fm`, names cut at 19 characters by the PS5) are matched to catalog and uploaded files by that name. A process nothing is known about shows its PID and since when it runs.
+* **Starter pack "GTAVI - Free Radio FM"**: installs ps5-mvfg 0.10 with its auto-launcher and PS5 GTA VI Free Radio FM, in this order, into an autoload group of that name. The auto-launcher waits for the game by itself.
+* **For developers**: `/processes_list` has `start` and `launched_path`, local entries in `/list_payloads` have `checksum` and the user's details, and there are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status` (see [PAYLOAD_API.md](PAYLOAD_API.md)).
+* Translations for all new texts in the 20 languages (machine-translated).
+
 ## v0.7.5 (Payload Manager NG)
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.5.elf` to your ELF loader once.

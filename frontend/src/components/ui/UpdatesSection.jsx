@@ -10,7 +10,7 @@ import WhatsNewDialog from './WhatsNewDialog';
 
 // Dashboard: the payloads with an update, each with its versions, a link to its repository and
 // buttons to read what is new, update it or skip this version.
-export default function UpdatesSection({ updates, installingId, ignoredCount, onUpdate, onUpdateAll, onIgnore, onResetIgnored, onOpenRepo }) {
+export default function UpdatesSection({ updates, installingId, ignoredCount, onUpdate, onUpdateAll, onIgnore, onResetIgnored, onOpenRepo, onShowDetails }) {
   const { t } = useTranslation();
   const [notesFor, setNotesFor] = useState(null);
   if (!updates.length && !ignoredCount) return null;
@@ -21,6 +21,12 @@ export default function UpdatesSection({ updates, installingId, ignoredCount, on
         {updates.length > 1 && (
           <button type="button" onClick={onUpdateAll} disabled={busy} className={cn(button, "bg-ps-blue text-white hover:bg-ps-blue/80")}>
             <ArrowUpCircle className="w-4 h-4" />{t("app.dashboard.update_all", "Update all")}
+          </button>
+        )}
+        {updates.length > 0 && onShowDetails && (
+          <button type="button" onClick={onShowDetails}
+            className={cn(button, "bg-white/5 text-zinc-200 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-ps-blue")}>
+            <ArrowRight className="w-4 h-4" />{t("app.dashboard.updates_details", "Show in Get Payloads")}
           </button>
         )}
         {ignoredCount > 0 && (

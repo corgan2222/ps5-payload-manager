@@ -22,6 +22,7 @@
 #include "config.h"
 #include "http_server.h"
 #include "repository.h"
+#include "sources.h"
 #include "slot.h"
 #include "ps5_launcher.h"
 #include "app_installer.h"
@@ -148,8 +149,10 @@ int main(int argc, char *argv[]) {
 
     pldmgr_log("[PLDMGR] Server is running. Visit /shutdown to exit.\n");
 
-    /* Try cache refresh */
-    repository_ensure_fresh(0);
+    /* Repository lists load in the background and failed ones are retried
+     * about once a minute; startup and autoload never wait for the network. */
+    if (sources_retry_start() != 0)
+        pldmgr_log("[PLDMGR] Repository retry worker could not start.\n");
 
     /* Startup Notification - Only show if browser autostart is off */
     char current_ip[64] = "unknown";

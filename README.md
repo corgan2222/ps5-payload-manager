@@ -29,13 +29,14 @@ Everything for GTA VI in one place. The category, "GTA VI" in the filter, comes 
 <p align="center"><img src="./screenshots/gta6.png" width="800" /></p>
 
 ### Starter packs
-Not sure what to install? Get Payloads suggests six curated sets:
+Not sure what to install? Get Payloads suggests seven curated sets:
 
 | Set | Payloads |
 |---|---|
 | Basics | ShadowMountPlus, kstuff-ng, elfldr, nanoDNS, onionHEN, NoUpdate |
 | Files | ps5upload, PKG-Manager, ps5-web-file-manager |
 | GTA VI | VI-Patch, LPZ-Framegen, ps-patch-system, ps5-mvfg, PS Export Bridge |
+| GTAVI - Free Radio FM | ps5-mvfg custom (V0.10 with auto-launcher), PS5 GTA VI Free Radio FM |
 | Backup & saves | garlic-savemgr, ps5-app-dumper, ps5-patchdl |
 | Comfort & maintenance | ps5-cooling-system-center-pro, PS5-Cleanup |
 | Developer | klogsrv, shsrv, gdbsrv, ps5debug-NG |
@@ -55,7 +56,7 @@ Payloads you once copied from USB or uploaded by hand never update. The dashboar
 <p align="center"><img src="./screenshots/cleanup.png" width="800" /></p>
 
 ### Updates at a glance
-Above "Installed", the dashboard lists every payload with an update: installed and new version, the source and a link to the repository. Update one, update all, or skip a version until the next one comes out. "What's new" shows the GitHub release notes of every version since yours.
+Above "Installed", the dashboard lists every payload with an update: installed and new version, the source and a link to the repository. Update one, update all, or skip a version until the next one comes out. "What's new" shows the GitHub release notes of every version since yours. "Show in Get Payloads", the counter on Get Payloads in the menu and the newer-version hint on a USB card open Get Payloads with only the payloads that have an update.
 
 <p align="center"><img src="./screenshots/updates.png" width="800" /></p>
 
@@ -64,10 +65,16 @@ Above "Installed", the dashboard lists every payload with an update: installed a
 ### Dashboard
 Every card shows whether the payload is running (green border and dot) and has its own row of actions: start or stop, open the payload's port, open its GitHub repository. Installed and USB payloads have their own sections; favorites carry a star. Filter by category or put running payloads first.
 
+### Uploaded payloads
+A file you uploaded or copied from USB is more than "payload.elf": when its SHA-256 matches a catalog payload, the card takes that payload's name, version and link ("Recognised: ..."). The details button shows size, upload time, source, SHA-256, the ELF header and a version, text and links found in the file, read without starting it, and lets you give the payload a name, description, icon, port and link. A process started from a file Payload Manager sent shows as that payload, whatever it calls itself; one nothing is known about shows its PID and start time.
+
 ### Active Processes
 Shows which payload, game or system service a process belongs to. "More Details" adds uptime, CPU time, threads, parent process, state and the payload's port.
 
 <p align="center"><img src="./screenshots/processes.png" width="800" /></p>
+
+### Lists that load again by themselves
+A payload list that cannot be loaded, for example while nanoDNS is not up yet, is tried again about once a minute in the background. Get Payloads shows when the next attempt is due and the list as soon as it arrives.
 
 ### GitHub repositories as sources
 Paste `https://github.com/<owner>/<repo>` and get the `.elf` files of its latest release, with updates. Port and category are suggested from the repository's README.
@@ -107,7 +114,7 @@ It is highly recommended to use **Payload Manager NG** together with an **Autolo
 
 The Autoloaders start the original Payload Manager. Switching to Payload Manager NG takes one file, and it works the same whether the original comes from Y2JB, BD-JB, Lua or a WebKit host:
 1. Download `pldmgr-ng_v<version>.elf` from the [Releases](https://github.com/corgan2222/ps5-payload-manager/releases) page.
-2. Copy it over FTP to `/data/pldmgr/payloads/pldmgr/` on the PS5 (create the `pldmgr` folder if it is missing) and name it `pldmgr_v<version>.elf`, e.g. `pldmgr_v0.7.5.elf`.
+2. Copy it over FTP to `/data/pldmgr/payloads/pldmgr/` on the PS5 (create the `pldmgr` folder if it is missing) and name it `pldmgr_v<version>.elf`, e.g. `pldmgr_v0.7.6.elf`.
 3. Restart the PS5 and run your jailbreak as usual.
 
 The original Payload Manager (v0.6.0 or newer) checks that folder at every start and hands over to the newest version it finds. From then on, Payload Manager NG updates itself.

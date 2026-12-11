@@ -62,6 +62,38 @@ export const RepositoryProvider = ({ children }) => {
     fetchRemote();
   }, [fetchRemote]);
 
+  // A list that could not be loaded is retried by Payload Manager about once a minute.
+  // While one fails, ask the small /repository_status every 30 s and reload the lists
+  // once a retry succeeded; the full list is not fetched again until then.
+  const failing = useMemo(
+    () => (repoData?.sources || []).filter((src) => src.error).map((src) => `${src.id}:${src.last_update || 0}`).join(','),
+    [repoData]
+  );
+  const [retryTimes, setRetryTimes] = useState({});
+  useEffect(() => {
+    if (!failing) return undefined;
+    let stopped = false;
+    const timer = setInterval(async () => {
+      try {
+        const res = await apiFetch('/repository_status');
+        const data = res.ok ? await res.json() : null;
+        if (stopped || !Array.isArray(data?.sources)) return;
+        const known = new Map((repoData?.sources || []).map((src) => [src.id, src]));
+        const recovered = data.sources.some((st) => {
+          const src = known.get(st.id);
+          return src && src.error && (!st.error || (st.last_update || 0) !== (src.last_update || 0));
+        });
+        if (recovered) fetchRemote();
+        else {
+          const next = Object.fromEntries(data.sources.map((st) => [st.id, st.retry_at || 0]));
+          // Same times: keep the object, so the lists are not rebuilt for nothing.
+          setRetryTimes((previous) => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
+        }
+      } catch { /* keep the shown state; the next tick asks again */ }
+    }, 30000);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [failing, repoData, fetchRemote]);
+
   // Normalized sources list
   const sources = useMemo(() => {
     if (!repoData) return [];
@@ -100,6 +132,9 @@ export const RepositoryProvider = ({ children }) => {
         url: src.url || '',
         last_update: src.last_update || 0,
         error: src.error || null,
+        // Cached list shown while its download fails, and when Payload Manager tries again.
+        stale: Boolean(src.error && src.stale),
+        retry_at: src.error ? (retryTimes[src.id || src.url] || src.retry_at || 0) : 0,
         payloads: Array.isArray(src.payloads)
           ? src.payloads.map((p) => ({
               ...p,
@@ -135,7 +170,7 @@ export const RepositoryProvider = ({ children }) => {
         })),
       },
     ];
-  }, [repoData]);
+  }, [repoData, retryTimes]);
 
   // Index by source_url -> id -> entry
   const repoIndex = useMemo(() => {

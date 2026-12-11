@@ -220,6 +220,82 @@ below).
 
 ---
 
+## Web UI endpoints with payload facts
+
+> Added in Payload Manager 0.7.6. These belong to the web UI, not to `/api/v1/`:
+> they answer in plain JSON without the envelope above, and the same mutation
+> rules apply as for every UI action (`POST`, same origin or `X-PLDMGR-Request: 1`).
+> New fields may be added; existing ones keep their meaning.
+
+### `GET /processes_list`
+
+Each process now also has `start` (Unix time it started, `0` when unknown). A
+payload process that started up to 10 seconds after Payload Manager sent a file
+to the ELF loader carries `launched_path`, the path of that file. The loader
+names every process `payload.elf` and payloads may rename themselves, so the
+start time is the only link between a process and its file. When two different
+files were sent in the same second, neither is named. Processes started another
+way have no `launched_path`.
+
+### `GET /list_payloads`
+
+Entries with `"kind": "local"` (uploaded or copied from USB) also have
+`checksum` (SHA-256, recorded on import; older uploads get it on one of the next
+listings), `size`, `installed_at`, and what the user set: `display_name`,
+`description`, `icon` (an icon key of the UI), `port` (`0` = none) and `url`.
+
+### `GET /payload_info?slot=local/<key>`
+
+Facts about one local payload, read from the file without running it:
+
+```json
+{"ok":true,"slot":"local/zftpd","filename":"zftpd_v1.5.0.elf","size":412312,"modified":1765400000,
+ "sha256":"6cf6...","installed_at":"2026-12-10T21:14:03+0100","origin":"web_upload","origin_detail":"",
+ "name":"","description":"","icon":"","port":0,"url":"",
+ "elf":{"valid":true,"class":64,"type":2,"machine":62},
+ "found_version":"1.5.0","found_in":"zftpd v1.5.0 - zero-copy FTP server",
+ "scanned":412312,"truncated":false,"strings":["..."],"urls":["https://github.com/..."]}
+```
+
+- `elf` comes from the ELF header only (`type` 2 executable, 3 position independent; `machine` 62 is x86-64).
+- `found_version` is a guess: the first printable string that contains the file
+  name's stem and a version number like `1.2` or `v1.2.3`, else a short string
+  such as `Name v1.2` or `... version 1.2`. Strings naming a compiler or library
+  (clang, gcc, mbed TLS, zlib and the like) never count. `found_in` is that string.
+- `strings` lists up to six strings that contain the stem, `urls` up to three links.
+- The first 16 MiB are read; `truncated` says whether the file is longer.
+
+Answers `404` with `{"ok":false,"message":...}` for a slot that is not a local payload.
+
+### `POST /payload_meta`
+
+Sets what the user knows about a local payload. The body is JSON:
+
+```json
+{"slot":"local/my-tool","name":"Radio Helper","description":"Streams the station list",
+ "icon":"radio","port":9180,"url":"https://example.org/radio-helper"}
+```
+
+Every field replaces the stored one; an empty string or `0` clears it. Limits:
+`name` 127 bytes, `description` 511 bytes, `url` 511 bytes and only `http://`
+or `https://`, `icon` lowercase letters, digits, `-` and `_`, `port` 0 to 65535
+(a number or a string of digits). Invalid input answers `400`, an unknown slot `404`.
+
+### `GET /repository_status`
+
+The state of the shown repository lists without downloading anything, for polling:
+
+```json
+{"now":1765400000,"sources":[{"id":"default","last_update":1765399000,"error":false,"retry_at":0}]}
+```
+
+A list whose download failed has `"error": true` and `retry_at`, the time
+Payload Manager tries again by itself (about once a minute, every five minutes
+after 30 failures in a row). `/repository_payloads` reports the same per list,
+plus `stale: true` when it shows the last saved copy instead.
+
+---
+
 ## Updating your own payload
 
 1. `GET status?id=<your id>`. If `update_available` is `true`, show

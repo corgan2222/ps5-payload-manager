@@ -205,14 +205,32 @@ size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
                         id_e, surl_e, sname_e, name_e, ver_e,
                         csum_e, lup_e, auth_e, det_e, src_e, desc_e);
         } else {
-            char org_e[6 * 64], od_e[6 * 1024];
+            char org_e[6 * 64], od_e[6 * 1024], csum_e[6 * 65], name_e[6 * 256], desc_e[6 * 1024];
+            char icon_e[6 * 64], url_e[6 * 1024], at_e[6 * 64];
             json_escape_checked(&jb, slots[i].origin, org_e, sizeof(org_e));
             json_escape_checked(&jb, slots[i].origin_detail, od_e, sizeof(od_e));
+            json_escape_checked(&jb, slots[i].checksum, csum_e, sizeof(csum_e));
+            json_escape_checked(&jb, slots[i].name, name_e, sizeof(name_e));
+            json_escape_checked(&jb, slots[i].description, desc_e, sizeof(desc_e));
+            json_escape_checked(&jb, slots[i].icon, icon_e, sizeof(icon_e));
+            json_escape_checked(&jb, slots[i].details_url, url_e, sizeof(url_e));
+            json_escape_checked(&jb, slots[i].installed_at, at_e, sizeof(at_e));
+            struct stat st;
+            long long size = stat(slots[i].payload_path, &st) ? -1 : (long long)st.st_size;
 
+            /* display_name and the rest are what the user gave the file (POST /payload_meta). */
             json_append(&jb, ",\n"
                              "      \"origin\": \"%s\",\n"
-                             "      \"origin_detail\": \"%s\"",
-                        org_e, od_e);
+                             "      \"origin_detail\": \"%s\",\n"
+                             "      \"checksum\": \"%s\",\n"
+                             "      \"size\": %lld,\n"
+                             "      \"installed_at\": \"%s\",\n"
+                             "      \"display_name\": \"%s\",\n"
+                             "      \"description\": \"%s\",\n"
+                             "      \"icon\": \"%s\",\n"
+                             "      \"port\": %d,\n"
+                             "      \"url\": \"%s\"",
+                        org_e, od_e, csum_e, size, at_e, name_e, desc_e, icon_e, slots[i].port, url_e);
         }
 
         json_append(&jb, "\n    }%s\n", (i + 1 < slot_count) ? "," : "");
@@ -382,6 +400,8 @@ int payload_mgr_import_to_storage_mode(const char *filename, const char *temp_pa
     if (install_source_detail) {
         strncpy(meta.origin_detail, install_source_detail, sizeof(meta.origin_detail) - 1);
     }
+    /* Recorded so the UI can recognise the file by a catalog's checksum. */
+    if (compute_sha256_file(temp_path, meta.checksum)) meta.checksum[0] = '\0';
 
     if (slot_commit_file(base_slot, temp_path, mode, &meta, 0, target_slot, sizeof(target_slot))) {
         snprintf(msg_buf, msg_buf_size, "Storage commit failed (conflict, invalid mode, or I/O error)");
@@ -498,6 +518,7 @@ int payload_mgr_usb_move(const char *usb_path, const char *mode, int keep_origin
 
     strcpy(meta.origin, "usb");
     strncpy(meta.origin_detail, usb_path, sizeof(meta.origin_detail) - 1);
+    if (compute_sha256_file(usb_path, meta.checksum)) meta.checksum[0] = '\0';
 
     if (slot_commit_file(base_slot, usb_path, mode, &meta, 0, target_slot, sizeof(target_slot))) {
         json_append(&jb, "{\"ok\":false,\"message\":\"Storage commit failed (conflict, invalid mode, or I/O error)\"}");

@@ -341,8 +341,8 @@ normally uses **5173** with its same-origin proxy.
 
 | Request class | Method and behavior |
 | --- | --- |
-| Read APIs | GET: `/list_payloads`, `/get_config`, `/processes_list`, `/history_list`, `/repository_payloads`, `/repository_icons?source=<source-id>`, `/sources_list`, `/autoload_status`, `/log`, `/events`, `/version`, `/getip`, `/manage:check`, `/usb_move_check`. Ordinary repository reads may refresh their cache. Anonymous/foreign autoload status reads do not signal frontend readiness. |
-| Explicit mutations | POST: `/manage:upload`, `/manage:delete`, `/loadpayload:<slot-or-path>`, `/set_config`, `/abort`, `/autoload_clear`, `/repository_refresh`, `/repository_cache_clear`, `/repository_install`, `/sources_set`, `/sources_add`, `/sources_remove`, `/usb_move_perform`, `/process_kill`, `/shutdown`. GET does not perform these actions. |
+| Read APIs | GET: `/list_payloads`, `/get_config`, `/processes_list`, `/history_list`, `/repository_payloads`, `/repository_icons?source=<source-id>`, `/repository_status`, `/payload_info?slot=<local-slot>`, `/sources_list`, `/autoload_status`, `/log`, `/events`, `/version`, `/getip`, `/manage:check`, `/usb_move_check`. Ordinary repository reads may refresh their cache. Anonymous/foreign autoload status reads do not signal frontend readiness. |
+| Explicit mutations | POST: `/manage:upload`, `/manage:delete`, `/loadpayload:<slot-or-path>`, `/set_config`, `/abort`, `/autoload_clear`, `/repository_refresh`, `/repository_cache_clear`, `/repository_install`, `/sources_set`, `/sources_add`, `/sources_remove`, `/payload_meta`, `/usb_move_perform`, `/process_kill`, `/shutdown`. GET does not perform these actions. |
 | Preflight | OPTIONS is validated against the requesting origin, route/method and supported headers. Foreign origins do not gain mutation access. |
 | Removed updater compatibility | GET `/update_check` returns `{"status":"none"}`. It does not check, download or apply updates. |
 
@@ -384,6 +384,18 @@ The daemon stores `repo_icons_<source-url-sha256>.json` and `.meta` alongside
 `repo_cache_*.json`. Catalog/icon refresh, icon snapshots and cache clearing share
 a mutex. Icon downloads are bounded and validated before atomic publication;
 failed updates preserve good data and use a one-hour retry delay.
+
+A failed catalog download is retried by one background worker started at
+startup (`sources_retry_start`), about once a minute and every five minutes
+after 30 failures in a row, until it succeeds. Until its retry time a failing
+list is not downloaded again by page loads, so `/repository_payloads` answers
+from the cache instead of waiting for another timeout; `/repository_refresh`
+forces a download. The worker also does the first refresh of every shown list
+ten seconds after startup, so neither startup nor autoload waits for the
+network. Removed or hidden lists are dropped from the retry table (64 entries,
+fixed size). `/repository_status` reports `error` and `retry_at` per list
+without downloading. `python3 tests/run_fetch_retry_tests.py` checks the state
+machine in `include/fetch_retry.h`.
 
 `GET /repository_icons?source=<configured-id>` serves the local icon catalog.
 It cannot fetch an arbitrary requested URL. `POST /repository_cache_clear` uses

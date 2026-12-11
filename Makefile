@@ -27,7 +27,8 @@ SRCS := src/main.c src/http_server.c src/config.c src/log_server.c \
         src/app_installer.c src/history_mgr.c src/slot.c \
         src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c \
         src/github_source.c src/dns_fallback.c src/dns_fallback_ps5.c \
-        src/package.c src/zip_reader.c third_party/miniz/miniz_tinfl.c
+        src/package.c src/zip_reader.c src/elf_info.c src/payload_info.c \
+        third_party/miniz/miniz_tinfl.c
 OBJS := $(SRCS:.c=.o)
 ELF  := pldmgr.elf
 
@@ -77,6 +78,8 @@ test-host:
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_log_stream_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_config_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_update_rules_tests.py
+	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_fetch_retry_tests.py
+	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_local_info_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_dns_fallback_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_payload_api_tests.py
 	HOST_CC="$(HOST_CC)" $(PYTHON) tests/run_http_tests.py --autoload-only

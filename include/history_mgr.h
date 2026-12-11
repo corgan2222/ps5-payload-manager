@@ -2,9 +2,13 @@
 #define PLDMGR_HISTORY_MGR_H
 
 #include <stddef.h>
+#include "launch_match.h"
 
 /* Adds a payload path to the history, moving it to the most recent spot if it already exists. */
 void history_mgr_add(const char *path);
+
+/* Copies up to max recent launches (path and send time, most recent first). */
+int history_mgr_launches(LaunchRecord *out, int max);
 
 /* Returns complete history JSON length, or 0 on serialization failure. */
 size_t history_mgr_to_json(char *buf, size_t max_size);

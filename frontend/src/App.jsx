@@ -42,6 +42,9 @@ import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
 import { runningPayloads, runningCards, norm, portByTitle } from './utils/processPayload'
+import { catalogByChecksum, recognisedEntry, localCardFacts } from './utils/localPayload'
+import { formatClockTime } from './utils/syncTime'
+import LocalPayloadDialog from './components/ui/LocalPayloadDialog'
 import useWebPorts from './hooks/useWebPorts'
 import { getRepoUrl } from './utils/payloadStatus'
 import { categoryLabel } from './utils/packages'
@@ -309,13 +312,19 @@ function App() {
     return () => { clearTimeout(first); clearInterval(interval) }
   }, [view, refreshProcesses])
   const catalog = useMemo(() => sources.flatMap((src) => src.payloads), [sources])
+  // Uploaded files a running process can be matched to by name, besides the catalog.
+  const processEntries = useMemo(() => [...catalog, ...items.filter((it) => it?.kind === 'local' && it.filename).map((it) => ({
+    filename: it.filename, name: it.display_name || parsePayloadName(it.filename).displayName, port: it.port || 0,
+  }))], [catalog, items])
+  const byChecksum = useMemo(() => catalogByChecksum(catalog), [catalog])
+  const [localInfo, setLocalInfo] = useState(null)
   // A running payload with no known port takes the web port whose page title matches its name.
   const webPorts = useWebPorts(view === 'dashboard')
   const running = useMemo(() => {
-    const map = runningPayloads(dashProcesses, catalog, launchHistory)
+    const map = runningPayloads(dashProcesses, processEntries, launchHistory)
     for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)
     return map
-  }, [dashProcesses, catalog, launchHistory, webPorts])
+  }, [dashProcesses, processEntries, launchHistory, webPorts])
   const catalogByNorm = useMemo(() => {
     const map = new Map()
     for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
@@ -361,6 +370,15 @@ function App() {
         name: it.name,
         version: it.version,
         isUsb: false,
+        // Local slots: checksum, what the user gave the file and where it came from.
+        checksum: it.checksum,
+        display_name: it.display_name,
+        description: it.description,
+        icon: it.icon,
+        port: it.port,
+        url: it.url,
+        origin: it.origin,
+        origin_detail: it.origin_detail,
       }))
 
     const idCounts = {}
@@ -657,6 +675,13 @@ function App() {
     // One after another: the daemon installs one payload at a time.
     for (const { payload, src } of updates) await performInstall(payload, src.id, src.url)
   }
+  // Every update notice leads to Get Payloads, filtered to the payloads with an update.
+  const showUpdatesInStorage = () => { setStorageScrollTarget('updates'); navigate('storage') }
+  // A USB file with a newer catalog version: open that catalog entry's details.
+  const showCatalogEntry = (entry) => {
+    navigate('storage')
+    setTimeout(() => handleSelectPayload({ payload: entry, srcId: entry.source_id, srcUrl: entry.source_url }), 0)
+  }
 
   // Local copies a repository offers too (dashboard "Clean up").
   const cleanups = useMemo(() => cleanupCandidates(items, findRepoEntryByBaseName, getRepoEntry), [items, findRepoEntryByBaseName, getRepoEntry])
@@ -947,7 +972,7 @@ function App() {
 
           <nav className="flex-1 space-y-2">
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'dashboard'} onClick={() => navigate('dashboard')} href="#/" icon={LayoutDashboard} label={t("app.nav.dashboard", "Dashboard")} />
-            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} href="#/storage" icon={Database} label={t("app.nav.storage", "Get Payloads")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} href="#/storage" icon={Database} label={t("app.nav.storage", "Get Payloads")} badge={updates.length} badgeLabel={t("app.nav.updates_badge", "Updates: {{n}}", { n: updates.length })} />
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'autoload'} onClick={() => navigate('autoload')} href="#/autoload" icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} />
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'processes'} onClick={() => navigate('processes')} href="#/processes" icon={Cpu} label={t("app.nav.processes", "Active Processes")} />
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} href="#/settings" icon={Settings} label={t("app.nav.settings", "Settings")} />
@@ -991,7 +1016,7 @@ function App() {
         isPS5 ? "hidden" : "md:hidden"
       )}>
         <NavButton active={view === 'dashboard'} onClick={() => navigate('dashboard')} href="#/" icon={LayoutDashboard} label={t("app.nav.dashboard", "Dashboard")} mobileLabel={t("app.nav.home_mobile", "Home")} />
-        <NavButton showSeparator active={view === 'storage'} onClick={() => navigate('storage')} href="#/storage" icon={Database} label={t("app.nav.storage", "Get Payloads")} mobileLabel={t("app.nav.manage_mobile", "Get")} />
+        <NavButton showSeparator active={view === 'storage'} onClick={() => navigate('storage')} href="#/storage" icon={Database} label={t("app.nav.storage", "Get Payloads")} badge={updates.length} badgeLabel={t("app.nav.updates_badge", "Updates: {{n}}", { n: updates.length })} mobileLabel={t("app.nav.manage_mobile", "Get")} />
         <NavButton showSeparator active={view === 'autoload'} onClick={() => navigate('autoload')} href="#/autoload" icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} mobileLabel={t("app.nav.auto_mobile", "Auto")} />
         <NavButton showSeparator active={view === 'processes'} onClick={() => navigate('processes')} href="#/processes" icon={Cpu} label={t("app.nav.processes", "Active Processes")} mobileLabel={t("app.nav.processes_mobile", "Processes")} />
         <NavButton showSeparator active={view === 'settings'} onClick={() => navigate('settings')} href="#/settings" icon={Settings} label={t("app.nav.settings", "Settings")} mobileLabel={t("app.nav.settings", "Settings")} />
@@ -1036,7 +1061,7 @@ function App() {
 
             // Catalog entry and running processes of a dashboard item (repo, local or USB).
             const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
-              catalogByNorm.get(norm(d.filename)) || null
+              (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null
             const runCards = runningCards(dashboardItems, running, launchHistory)
             const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
@@ -1058,12 +1083,17 @@ function App() {
             const otherRunning = dashCategory ? [] : [...running.entries()]
               .filter(([, run]) => !cardRuns.has(run) && !run.names.some((n) => /^pldmgr/.test(n)))
             const makeOtherCard = ([key, run]) => {
-              const entry = catalogByNorm.get(key) || null
+              const entry = catalogByNorm.get(key) || processEntries.find((e) => norm(e.filename) === key) || null
               const name = entry?.name || parsePayloadName(run.names[0]).displayName || run.names[0]
               const stoppable = !run.names.some((n) => /^elfldr/.test(n))
+              // Unknown to the catalog and to the uploaded files: say what the PS5 does know.
+              const start = run.starts.find((s) => s > 0)
+              const note = [`PID ${run.pids.join(', ')}`, start ? t("app.dashboard.running_since", "since {{time}}", { time: formatClockTime(start) }) : '']
+                .filter(Boolean).join(' · ')
               return (
                 <PayloadButton key={`run:${key}`} path={run.names[0]} displayName={name} icon={entry?.icon || null}
-                  showIcon={config.SHOW_DASHBOARD_ICONS !== false} isRunning port={run.port}
+                  showIcon={config.SHOW_DASHBOARD_ICONS !== false} isRunning port={run.port} note={entry ? '' : note}
+                  version={entry?.version || null}
                   onStop={stoppable ? () => stopPayload(name, run) : null} />
               )
             }
@@ -1103,21 +1133,33 @@ function App() {
               let sourceName = null
               let repositoryName = null
               let updateHint = null
+              let updateEntry = null
+              let localPort = 0
+              let showInfo = null
 
               if (isUsb) {
                 const parsed = parsePayloadName(itemObj.filename)
                 // Known payload? Use the catalog's name, icon and author; flag a newer catalog version.
                 const match = findRepoEntryByBaseName(itemObj.filename)
+                updateEntry = match
                 displayName = match?.name || parsed.displayName
                 version = parsed.version
                 icon = match?.icon || null
                 author = match?.author || null
                 if (match?.version && version && compareVersions(match.version, version) > 0) updateHint = match.version
               } else if (itemObj.kind === 'local') {
-                const parsed = parsePayloadName(itemObj.filename)
-                displayName = parsed.displayName
-                version = itemObj.version || parsed.version
-                sourceName = t("app.dashboard.other_source_badge", "Other Source")
+                // Uploaded by hand: the user's name and icon, else the catalog entry with the same checksum.
+                const recognised = recognisedEntry(itemObj, byChecksum)
+                const facts = localCardFacts(itemObj, recognised, parsePayloadName(itemObj.filename))
+                displayName = facts.name
+                version = itemObj.version || facts.version
+                icon = facts.icon || facts.catalogIcon
+                localPort = facts.port
+                author = recognised?.author || null
+                sourceName = recognised
+                  ? t("local_info.recognised_chip", "Recognised: {{name}}", { name: facts.recognised })
+                  : t("app.dashboard.other_source_badge", "Other Source")
+                showInfo = () => setLocalInfo({ item: itemObj, recognised })
               } else {
                 const repoMeta = getRepoEntry(itemObj.source_url, itemObj.id) || findRepoEntryById(itemObj.id)
                 displayName = repoMeta?.name || itemObj.name || itemObj.id || itemObj.filename
@@ -1178,8 +1220,11 @@ function App() {
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false}
                   author={author}
                   updateHint={updateHint}
+                  onShowUpdate={updateHint && updateEntry ? () => showCatalogEntry(updateEntry) : undefined}
                   isRunning={Boolean(run)}
-                  port={run?.port || 0}
+                  port={run?.port || localPort || 0}
+                  onInfo={showInfo && !isFavoriteEditMode && !isManageMode ? showInfo : undefined}
+                  infoLabel={t("local_info.button", "Details")}
                   installedVersion={installedCopy?.version || null}
                   repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}
                   onOpenRepo={setExternalLinkUrl}
@@ -1270,6 +1315,10 @@ function App() {
                   </div>
                 )}
                 <CardMenu menu={cardMenu} onClose={() => setCardMenu(null)} />
+                {localInfo && (
+                  <LocalPayloadDialog item={localInfo.item} recognised={localInfo.recognised} isPS5={isPS5}
+                    onClose={() => setLocalInfo(null)} onSaved={() => refreshPayloads()} />
+                )}
                 <ExternalLinkModal url={externalLinkUrl} onClose={() => setExternalLinkUrl(null)} />
                 {loadingPayloads ? (
                   <div className={gridCols}>
@@ -1303,6 +1352,7 @@ function App() {
                         onIgnore={(src, p) => saveIgnored({ ...ignoredUpdates, [updateKey(src, p)]: p.version })}
                         onResetIgnored={() => saveIgnored({})}
                         onOpenRepo={setExternalLinkUrl}
+                        onShowDetails={showUpdatesInStorage}
                       />
                     )}
                     {[['dash-running', txtRunning, [...runningItems.map(makeCard), ...otherRunning.map(makeOtherCard)]],

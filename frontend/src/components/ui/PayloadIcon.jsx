@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { cn } from '../../utils/helpers';
 import { Package } from 'lucide-react';
+import { LOCAL_ICONS } from '../../utils/localIcons';
 
 const COLORS = [
   ['#3b82f6', '#1d4ed8'], // blue
@@ -40,9 +41,10 @@ const PayloadIcon = ({ icon, name, className }) => {
     );
   }
 
-  // Fallback
+  // Fallback, or an icon the user chose for a self-uploaded payload
   const hash = stringToHash(name || 'Payload');
   const [colorStart, colorEnd] = COLORS[hash % COLORS.length];
+  const Glyph = (typeof icon === 'string' && LOCAL_ICONS[icon]) || Package;
 
   return (
     <div 
@@ -51,7 +53,7 @@ const PayloadIcon = ({ icon, name, className }) => {
         background: `linear-gradient(135deg, ${colorStart}, ${colorEnd})`
       }}
     >
-      <Package className="w-1/2 h-1/2 opacity-90" />
+      <Glyph className="w-1/2 h-1/2 opacity-90" />
     </div>
   );
 };

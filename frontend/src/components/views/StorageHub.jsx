@@ -5,7 +5,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { cn, isPS5, isIOS, parsePayloadName, getBaseName } from '../../utils/helpers'
 import { getPayloadStatus, resolveSourceDisplayName, isRepositoryPayloadVisible, pinUpdatesFirst, normalizeUrl, SELF_UPDATE_REPOSITORY_URL } from '../../utils/payloadStatus'
 import { slug, compareVersions } from '../../utils/versions'
-import { formatSyncTime } from '../../utils/syncTime'
+import { formatSyncTime, formatClockTime } from '../../utils/syncTime'
 import PayloadName from '../ui/PayloadName'
 import Modal from '../ui/Modal'
 import { useRepository } from '../../contexts/RepositoryContext'
@@ -25,6 +25,25 @@ import usePackageInstall from '../../hooks/usePackageInstall'
 import { packageCatalog, packagePayloads, categoryLabel, categoryCounts, groupCounts, groupOf, groupName } from '../../utils/packages'
 import { installedPackages, removePackage } from '../../utils/packageApi'
 import { apiFetch } from '../../utils/mutationRequest'
+
+// A list whose download failed: the saved copy is shown (stale) or nothing could be loaded,
+// and Payload Manager tries again by itself at retry_at.
+const SourceRetryNote =({ src, className }) => {
+  const { t } = useTranslation()
+  if (!src?.error) return null
+  const time = src.retry_at > 0 ? formatClockTime(src.retry_at) : ''
+  const text = src.stale
+    ? (time ? t("storage_hub.stale_retry", "Saved list shown, could not be updated. Next attempt at {{time}}", { time })
+      : t("storage_hub.stale", "Saved list shown, could not be updated"))
+    : (time ? t("storage_hub.fetch_failed_retry", "Could not be loaded. Next attempt at {{time}}", { time })
+      : t("storage_hub.fetch_failed", "Fetch failed"))
+  return (
+    <p className={cn("text-xs flex items-center gap-1 mt-0.5", src.stale ? "text-amber-300" : "text-red-400", className)} role="status">
+      {time ? <RefreshCw className="w-3 h-3 shrink-0" /> : <AlertTriangle className="w-3 h-3 shrink-0" />}
+      <span>{text}</span>
+    </p>
+  )
+}
 
 const StorageHub = ({
   items = [],
@@ -63,6 +82,7 @@ const StorageHub = ({
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
   const [groupFilter, setGroupFilter] = useState('')
+  const [updatesOnly, setUpdatesOnly] = useState(false)
   const [tab, setTab] = useState('payloads')
   const [packages, setPackages] = useState({ list: [], loading: true, error: false })
   const [installedApps, setInstalledApps] = useState(null)
@@ -108,12 +128,24 @@ const StorageHub = ({
 
   useEffect(() => {
     if (scrollTarget) {
+      // "updates": opened from an update notice; show only the payloads with an update.
+      const showUpdates = scrollTarget === 'updates'
+      const filter = setTimeout(() => {
+        if (!showUpdates) return
+        setTab('payloads')
+        setUpdatesOnly(true)
+        setSearch('')
+        setCategoryFilter('')
+        setGroupFilter('')
+      }, 0)
       const timer = setTimeout(() => {
-        const element = document.getElementById(scrollTarget)
+        const element = document.getElementById(showUpdates ? 'storage-updates' : scrollTarget)
+        // Focus moves there too, so the PS5 controller continues from the update filter.
+        if (showUpdates) element?.focus?.()
         if (element) element.scrollIntoView({ behavior: 'smooth' })
         if (onClearScrollTarget) onClearScrollTarget()
       }, 300)
-      return () => clearTimeout(timer)
+      return () => { clearTimeout(filter); clearTimeout(timer) }
     }
   }, [scrollTarget, onClearScrollTarget])
 
@@ -232,6 +264,8 @@ const StorageHub = ({
       src.payloads.filter((p) => p.isUpdate && !p.package && !p.statusInfo?.hasConflict && !isIgnored(ignoredUpdates, src, p)).map((p) => ({ p, src }))),
     [enrichedSources, ignoredUpdates]
   )
+
+  const updateCount = useMemo(() => allPayloads.filter((p) => p.isUpdate).length, [allPayloads])
 
   const handleUpdateAll = async () => {
     setUpdatingAll(true)
@@ -689,9 +723,28 @@ const StorageHub = ({
 
       {tab === 'payloads' && (<>
 
-      {(allCategories.length > 1 || updatable.length > 0) && (
+      {(allCategories.length > 1 || updatable.length > 0 || updateCount > 0 || updatesOnly) && (
         <div className="space-y-3 -mt-6">
           <div className="flex flex-wrap items-center gap-2">
+            {(updateCount > 0 || updatesOnly) && (
+              <button
+                id="storage-updates"
+                type="button"
+                onClick={() => setUpdatesOnly(!updatesOnly)}
+                aria-pressed={updatesOnly}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold transition-colors border focus:outline-none focus:ring-2 focus:ring-ps-blue",
+                  isPS5 ? "text-sm" : "text-xs",
+                  updatesOnly
+                    ? "bg-amber-500/20 text-amber-300 border-amber-400/60"
+                    : "bg-white/5 text-amber-300/80 border-white/10 hover:text-amber-200 hover:bg-white/10"
+                )}
+              >
+                <ArrowUpCircle className="w-3.5 h-3.5" />
+                {t("storage_hub.updates_filter", "Updates")}
+                <span className="font-semibold opacity-80">{updateCount}</span>
+              </button>
+            )}
             {updatable.length > 0 && (
               <button
                 type="button"
@@ -757,7 +810,7 @@ const StorageHub = ({
         ) : enrichedSources.length > 0 ? (
           /* ===== REPOSITORY CATALOGS ===== */
           <div className="space-y-4">
-            {search.trim() === '' && categoryFilter === '' && (
+            {search.trim() === '' && categoryFilter === '' && !updatesOnly && (
               <StarterPacks
                 findEntry={findRepoEntryById}
                 items={items}
@@ -775,7 +828,8 @@ const StorageHub = ({
             )}
             {enrichedSources.map((src) => {
               let availablePayloads = src.payloads.filter((p) =>
-                (!categoryFilter || p.category === categoryFilter) && (!groupFilter || groupOf(p) === groupFilter))
+                (!categoryFilter || p.category === categoryFilter) && (!groupFilter || groupOf(p) === groupFilter) &&
+                (!updatesOnly || p.isUpdate))
 
               if (search.trim() !== '') {
                 const q = search.toLowerCase()
@@ -790,7 +844,7 @@ const StorageHub = ({
 
               // Auto-expand if there's only 1 source, otherwise respect state or active search
               // A search or category filter opens every catalog, but each can still be closed by hand.
-              const filtering = search.trim() !== '' || categoryFilter !== ''
+              const filtering = search.trim() !== '' || categoryFilter !== '' || updatesOnly
               // Sources without a match are hidden while searching or filtering.
               if (filtering && availablePayloads.length === 0) return null
               const isExpanded = enrichedSources.length === 1 ||
@@ -845,6 +899,7 @@ const StorageHub = ({
                       })}
                     </p>
                   )}
+                  {!multiSources && <SourceRetryNote src={src} className="px-3 sm:px-4" />}
 
                   {multiSources && (
                     <button
@@ -859,12 +914,7 @@ const StorageHub = ({
                         </div>
                         <div className="text-left">
                           <p className="font-bold text-white text-lg">{src.name}</p>
-                          {src.error && (
-                            <p className="text-xs text-red-400 flex items-center space-x-1 mt-0.5">
-                              <AlertTriangle className="w-3 h-3" />
-                              <span>{t("storage_hub.fetch_failed", "Fetch failed")}</span>
-                            </p>
-                          )}
+                          <SourceRetryNote src={src} />
                           {src.last_update > 0 && (
                             <p className="text-xs text-zinc-500 uppercase tracking-widest mt-1">
                               {t("storage_hub.updated_at", "Updated {{date}}", {
