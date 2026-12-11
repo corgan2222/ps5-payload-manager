@@ -133,6 +133,8 @@ export const RepositoryProvider = ({ children }) => {
         name: src.name || 'Repository',
         url: src.url || '',
         last_update: src.last_update || 0,
+        // When the list's content last changed, as the catalog says (ISO 8601); '' when it does not say.
+        updated: typeof src.updated === 'string' ? src.updated : '',
         error: src.error || null,
         // Cached list shown while its download fails, and when Payload Manager tries again.
         stale: Boolean(src.error && src.stale),

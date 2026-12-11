@@ -526,5 +526,12 @@
   "conflicts.row_warning": "ต้องไม่ทำงานพร้อมกับ {{other}}",
   "conflicts.remove_this": "เอารายการนี้ออก",
   "running.may_be": "อาจเป็น: {{list}}",
-  "running.or": "หรือ"
+  "running.or": "หรือ",
+  "footer.catalog": "รายการ {{date}}",
+  "footer.catalog_changed": "{{name}}: เปลี่ยน {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: ดึงข้อมูล {{date}} (รายการไม่ระบุวันที่)",
+  "footer.catalog_count": "เพย์โหลด: {{n}}",
+  "footer.catalog_fetched": "PS5 ดึงข้อมูลเมื่อ: {{date}}",
+  "footer.catalog_failed_retry": "ดึงข้อมูลครั้งล่าสุดล้มเหลว ลองใหม่ {{time}}",
+  "footer.catalog_failed": "ดึงข้อมูลครั้งล่าสุดล้มเหลว"
 }

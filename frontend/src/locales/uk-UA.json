@@ -532,5 +532,12 @@
   "conflicts.row_warning": "Не можна запускати разом із {{other}}",
   "conflicts.remove_this": "Видалити цей",
   "running.may_be": "Можливо: {{list}}",
-  "running.or": "або"
+  "running.or": "або",
+  "footer.catalog": "Список {{date}}",
+  "footer.catalog_changed": "{{name}}: змінено {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: завантажено {{date}} (список не вказує дату)",
+  "footer.catalog_count": "Пейлоадів: {{n}}",
+  "footer.catalog_fetched": "Завантажено PS5: {{date}}",
+  "footer.catalog_failed_retry": "Останнє завантаження не вдалося; наступна спроба {{time}}",
+  "footer.catalog_failed": "Останнє завантаження не вдалося"
 }

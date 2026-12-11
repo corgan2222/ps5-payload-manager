@@ -528,5 +528,12 @@
   "conflicts.row_warning": "{{other}} ile birlikte çalışmamalı",
   "conflicts.remove_this": "Bunu kaldır",
   "running.may_be": "Olabilir: {{list}}",
-  "running.or": "veya"
+  "running.or": "veya",
+  "footer.catalog": "Liste {{date}}",
+  "footer.catalog_changed": "{{name}}: değişti {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: alındı {{date}} (liste tarih vermiyor)",
+  "footer.catalog_count": "Payload sayısı: {{n}}",
+  "footer.catalog_fetched": "PS5 tarafından alındı: {{date}}",
+  "footer.catalog_failed_retry": "Son alma başarısız; sonraki deneme {{time}}",
+  "footer.catalog_failed": "Son alma başarısız"
 }

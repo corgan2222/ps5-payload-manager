@@ -532,5 +532,12 @@
   "conflicts.row_warning": "Нельзя запускать вместе с {{other}}",
   "conflicts.remove_this": "Удалить этот",
   "running.may_be": "Возможно: {{list}}",
-  "running.or": "или"
+  "running.or": "или",
+  "footer.catalog": "Список {{date}}",
+  "footer.catalog_changed": "{{name}}: изменён {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: загружен {{date}} (список не указывает дату)",
+  "footer.catalog_count": "Пейлоадов: {{n}}",
+  "footer.catalog_fetched": "Загружен PS5: {{date}}",
+  "footer.catalog_failed_retry": "Последняя загрузка не удалась; следующая попытка {{time}}",
+  "footer.catalog_failed": "Последняя загрузка не удалась"
 }

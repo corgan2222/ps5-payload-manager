@@ -257,6 +257,18 @@ static void launches(void) {
     CHECK(history_mgr_load(now-1000)==1);
     puts("Launch records: written, reloaded, earlier boots and broken lines dropped, 20 kept");
 }
+/* The catalog's top-level "updated": valid, missing, malformed, nested only in an entry. */
+static void catalog_updated(void) {
+    char out[40];
+    const char *ok="{\"name\":\"L\",\"icons_url\":\"i.json\",\"updated\":\"2026-12-11T13:43:00Z\",\"payloads\":[]}";
+    CHECK(repository_catalog_updated(ok,strlen(ok),out,sizeof(out)) && !strcmp(out,"2026-12-11T13:43:00Z"));
+    const char *offset=" {\"updated\":\"2026-12-11T14:43:00.5+01:00\",\"payloads\":[]}";
+    CHECK(repository_catalog_updated(offset,strlen(offset),out,sizeof(out)) && !strcmp(out,"2026-12-11T14:43:00.5+01:00"));
+    const char *bad[]={"{\"payloads\":[]}","[{\"id\":\"x\"}]","{\"updated\":\"yesterday\"}","{\"updated\":\"2026-12-11 13:43\"}",
+        "{\"updated\":12}","{\"updated\":\"2026-12-11T13:43:00Z<script>\"}","{\"payloads\":[{\"updated\":\"2026-12-11T13:43:00Z\"}]}",""};
+    for(size_t i=0;i<sizeof(bad)/sizeof(bad[0]);i++) { strcpy(out,"x"); CHECK(!repository_catalog_updated(bad[i],strlen(bad[i]),out,sizeof(out)) && !out[0]); }
+    puts("Catalog updated: valid ISO times kept, missing, malformed and nested ones ignored");
+}
 static int collect_id(const char *id,void *context) { strcat(context,id); strcat(context,","); return 0; }
 static void conflicts(void) {
     char a[128],b[128];
@@ -288,6 +300,7 @@ static void conflicts(void) {
 int main(int argc,char **argv) {
     CHECK(argc==2); CHECK(!ensure_dir_recursive(BASE_DATA_DIR));
     if(!strcmp(argv[1],"conflicts")) { conflicts(); return 0; }
+    if(!strcmp(argv[1],"catalog-updated")) { catalog_updated(); return 0; }
     if(!strcmp(argv[1],"launches")) { launches(); return 0; }
     if(!strcmp(argv[1],"scalar"))scalar(); else if(!strcmp(argv[1],"validation"))validation();
     else if(!strcmp(argv[1],"atomic"))atomic_files(); else if(!strcmp(argv[1],"settings"))parallel_settings();

@@ -35,6 +35,10 @@ typedef struct RepoPayload {
  * returns nonzero (then returns that). Conflicts named by repo alone are skipped. */
 int repository_conflict_ids(const RepoPayload *item, int (*found)(const char *id, void *context), void *context);
 
+/* The catalog's optional top-level "updated" (when its content last changed, ISO 8601) into out.
+ * Returns 1 for a valid one; 0, with out "", when it is missing or malformed. */
+int repository_catalog_updated(const char *json, size_t size, char *out, size_t out_size);
+
 /* Calls found(name) for each of the entry's "process_names". */
 void repository_process_names(const RepoPayload *item, void (*found)(const char *name, void *context), void *context);
 

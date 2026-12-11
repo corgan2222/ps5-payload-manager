@@ -526,5 +526,12 @@
   "conflicts.row_warning": "不能與 {{other}} 同時執行",
   "conflicts.remove_this": "移除此項",
   "running.may_be": "可能是：{{list}}",
-  "running.or": "或"
+  "running.or": "或",
+  "footer.catalog": "清單 {{date}}",
+  "footer.catalog_changed": "{{name}}：變更於 {{date}}",
+  "footer.catalog_fetched_only": "{{name}}：取得於 {{date}}（清單未註明日期）",
+  "footer.catalog_count": "載荷：{{n}}",
+  "footer.catalog_fetched": "PS5 取得於：{{date}}",
+  "footer.catalog_failed_retry": "上次取得失敗；下次嘗試 {{time}}",
+  "footer.catalog_failed": "上次取得失敗"
 }

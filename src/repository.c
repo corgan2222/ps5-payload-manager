@@ -313,6 +313,24 @@ static int conflict_member(const char *key, const char *start, const char *end, 
     return 0;
 }
 
+int repository_catalog_updated(const char *json, size_t size, char *out, size_t out_size) {
+    if (!out || out_size < 2) return 0;
+    out[0] = 0;
+    if (!json || !size) return 0;
+    const char *p = json, *end = json + size;
+    while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) p++;
+    if (p >= end || *p != '{') return 0;
+    char value[64];
+    if (json_extract_string(p, end, "updated", value, sizeof(value)) != JSON_STRING_OK) return 0;
+    /* An ISO 8601 time: "2026-12-11T13:43:00Z", with seconds, fractions or an offset. */
+    size_t n = strlen(value);
+    if (n < 10 || n > 35 || n >= out_size || value[4] != '-' || value[7] != '-') return 0;
+    for (size_t i = 0; i < n; i++)
+        if (!isdigit((unsigned char)value[i]) && !strchr("-:T.Z+", value[i])) return 0;
+    memcpy(out, value, n + 1);
+    return 1;
+}
+
 typedef struct {
     void (*found)(const char *name, void *context);
     void *context;

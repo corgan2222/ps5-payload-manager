@@ -528,5 +528,12 @@
   "conflicts.row_warning": "Darf nicht zusammen laufen mit {{other}}",
   "conflicts.remove_this": "Diesen entfernen",
   "running.may_be": "Möglich: {{list}}",
-  "running.or": "oder"
+  "running.or": "oder",
+  "footer.catalog": "Liste {{date}}",
+  "footer.catalog_changed": "{{name}}: geändert {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: abgerufen {{date}} (die Liste nennt kein Datum)",
+  "footer.catalog_count": "Payloads: {{n}}",
+  "footer.catalog_fetched": "Von der PS5 abgerufen: {{date}}",
+  "footer.catalog_failed_retry": "Letzter Abruf fehlgeschlagen; nächster Versuch {{time}}",
+  "footer.catalog_failed": "Letzter Abruf fehlgeschlagen"
 }

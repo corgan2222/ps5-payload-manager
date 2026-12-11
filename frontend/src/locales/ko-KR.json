@@ -526,5 +526,12 @@
   "conflicts.row_warning": "{{other}}와 함께 실행하면 안 됨",
   "conflicts.remove_this": "이 항목 제거",
   "running.may_be": "가능성: {{list}}",
-  "running.or": "또는"
+  "running.or": "또는",
+  "footer.catalog": "목록 {{date}}",
+  "footer.catalog_changed": "{{name}}: 변경 {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: 가져옴 {{date}} (목록에 날짜 없음)",
+  "footer.catalog_count": "페이로드: {{n}}",
+  "footer.catalog_fetched": "PS5가 가져옴: {{date}}",
+  "footer.catalog_failed_retry": "마지막 가져오기 실패, 다음 시도 {{time}}",
+  "footer.catalog_failed": "마지막 가져오기 실패"
 }

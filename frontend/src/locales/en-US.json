@@ -528,5 +528,12 @@
   "conflicts.row_warning": "Must not run together with {{other}}",
   "conflicts.remove_this": "Remove this one",
   "running.may_be": "May be: {{list}}",
-  "running.or": "or"
+  "running.or": "or",
+  "footer.catalog": "List {{date}}",
+  "footer.catalog_changed": "{{name}}: changed {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: fetched {{date}} (the list gives no date)",
+  "footer.catalog_count": "Payloads: {{n}}",
+  "footer.catalog_fetched": "Fetched by the PS5: {{date}}",
+  "footer.catalog_failed_retry": "Last fetch failed; next attempt {{time}}",
+  "footer.catalog_failed": "Last fetch failed"
 }

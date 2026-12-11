@@ -42,6 +42,7 @@ import UpdateAllDialog from './components/ui/UpdateAllDialog'
 import Section from './components/ui/Section'
 import { listUpdates, listUsbUpdates, updatesSectionState, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
 import { setCollapsed } from './utils/sections'
+import { catalogFooter, footerFormats } from './utils/catalogFooter'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
@@ -77,7 +78,7 @@ import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNaviga
 let toastSeq = 0
 
 function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getRepoEntry, findRepoEntryById, findRepoEntryByBaseName, fetchRemote, clearCache, sources } = useRepository()
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
@@ -472,6 +473,9 @@ function App() {
 
     return list
   }, [items, usbPayloads, isBlockedUsb])
+
+  // The footer line with the state of the app's own payload list.
+  const catalogLine = useMemo(() => catalogFooter(sources, t, footerFormats(i18n.language)), [sources, t, i18n.language])
 
   // Who each running process is, decided once for the dashboard and Active Processes alike.
   const identify = useCallback((processes) => processIdentities(processes, {
@@ -1197,14 +1201,26 @@ function App() {
                 {appVersion.includes(' ') && (
                   <span className="block text-amber-400/80">{appVersion.slice(appVersion.indexOf(' ') + 1)}</span>
                 )}
+              </a>
+            )}
+            {/* The state of the app's own payload list; opens the lists in Get Payloads. */}
+            {catalogLine && (
+              <button type="button" onClick={() => { setStorageScrollTarget('cloud-repository'); navigate('storage') }} title={catalogLine.title}
+                className={cn("block w-full -mt-2 pb-3 text-left text-xs font-mono hover:text-ps-blue hover:underline underline-offset-2 focus:outline-none focus:text-ps-blue",
+                  catalogLine.stale ? "text-amber-400/80" : "text-zinc-500", sidebarExpanded ? "px-4" : "text-center text-[10px]")}>
+                {sidebarExpanded ? catalogLine.text : catalogLine.compact}
+              </button>
+            )}
+            {(selfUpdate?.firmware && selfUpdate.firmware !== '0.00') || (ip && ip !== '0.0.0.0') ? (
+              <div className={cn("-mt-2 pb-3 text-xs font-mono", sidebarExpanded ? "px-4" : "text-center text-[10px]")}>
                 {selfUpdate?.firmware && selfUpdate.firmware !== '0.00' && (
                   <span className="block text-zinc-600" title={t("app.firmware", "PS5 system firmware")}>FW {selfUpdate.firmware}</span>
                 )}
                 {ip && ip !== '0.0.0.0' && (
-                  <span className="block text-zinc-600 select-all" title={t("app.address", "Address of this page in the network")}>{ip}:{window.location.port || 8084}</span>
+                  <span className="block text-zinc-600 select-all break-all" title={t("app.address", "Address of this page in the network")}>{ip}:{window.location.port || 8084}</span>
                 )}
-              </a>
-            )}
+              </div>
+            ) : null}
             <NavButton
               sidebar
               sidebarExpanded={sidebarExpanded}

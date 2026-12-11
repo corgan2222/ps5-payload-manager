@@ -532,5 +532,12 @@
   "conflicts.row_warning": "Nie może działać razem z {{other}}",
   "conflicts.remove_this": "Usuń ten",
   "running.may_be": "Możliwe: {{list}}",
-  "running.or": "lub"
+  "running.or": "lub",
+  "footer.catalog": "Lista {{date}}",
+  "footer.catalog_changed": "{{name}}: zmieniona {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: pobrana {{date}} (lista nie podaje daty)",
+  "footer.catalog_count": "Payloady: {{n}}",
+  "footer.catalog_fetched": "Pobrana przez PS5: {{date}}",
+  "footer.catalog_failed_retry": "Ostatnie pobieranie nieudane; następna próba {{time}}",
+  "footer.catalog_failed": "Ostatnie pobieranie nieudane"
 }

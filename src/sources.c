@@ -721,7 +721,7 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
         FILE *tf = fopen(ts_path, "r");
         if (tf) { fscanf(tf, "%ld", &last_update); fclose(tf); }
 
-        RepoPayload *items = NULL; size_t count = 0; char icons_revision[65] = "";
+        RepoPayload *items = NULL; size_t count = 0; char icons_revision[65] = "", catalog_updated[40] = "";
         int have_catalog = fetch_ok || access(cache_path, F_OK) == 0;
         if (have_catalog) {
             char *cached = NULL;
@@ -740,6 +740,7 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
             }
 
             update_source_catalog_name(&sources[si], cached, cached_size);
+            repository_catalog_updated(cached, cached_size, catalog_updated, sizeof(catalog_updated));
 
             ensure_icons(sources[si].url, cached, items, count, icons_revision);
             free(cached);
@@ -750,8 +751,10 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
         json_escape_checked(&jb, sources[si].name, name_e, sizeof(name_e));
         json_escape_checked(&jb, sources[si].url, url_e, sizeof(url_e));
 
-        if (json_append(&jb, "  {\"id\":\"%s\",\"name\":\"%s\",\"url\":\"%s\",\"last_update\":%ld,\"error\":%s,\"stale\":%s,\"retry_at\":%ld,\"icons_revision\":\"%s\",\"payloads\":[\n",
-            id_e, name_e, url_e, last_update, fetch_ok ? "false" : "true",
+        /* updated: when the list's content last changed, as the catalog says ("" = unknown). Only
+         * [0-9A-Za-z:+.-] pass the check, so it needs no escaping. */
+        if (json_append(&jb, "  {\"id\":\"%s\",\"name\":\"%s\",\"url\":\"%s\",\"last_update\":%ld,\"updated\":\"%s\",\"error\":%s,\"stale\":%s,\"retry_at\":%ld,\"icons_revision\":\"%s\",\"payloads\":[\n",
+            id_e, name_e, url_e, last_update, catalog_updated, fetch_ok ? "false" : "true",
             !fetch_ok && have_catalog ? "true" : "false", retry_at, icons_revision) != 0) {
             free(items); break;
         }

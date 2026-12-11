@@ -528,5 +528,12 @@
   "conflicts.row_warning": "نباید همراه {{other}} اجرا شود",
   "conflicts.remove_this": "حذف این مورد",
   "running.may_be": "شاید: {{list}}",
-  "running.or": "یا"
+  "running.or": "یا",
+  "footer.catalog": "فهرست {{date}}",
+  "footer.catalog_changed": "{{name}}: تغییر {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: دریافت {{date}} (فهرست تاریخی ندارد)",
+  "footer.catalog_count": "پی‌لودها: {{n}}",
+  "footer.catalog_fetched": "دریافت توسط PS5: {{date}}",
+  "footer.catalog_failed_retry": "آخرین دریافت ناموفق بود؛ تلاش بعدی {{time}}",
+  "footer.catalog_failed": "آخرین دریافت ناموفق بود"
 }

@@ -536,5 +536,12 @@
   "conflicts.row_warning": "يجب ألا يعمل مع {{other}}",
   "conflicts.remove_this": "إزالة هذا",
   "running.may_be": "ربما: {{list}}",
-  "running.or": "أو"
+  "running.or": "أو",
+  "footer.catalog": "القائمة {{date}}",
+  "footer.catalog_changed": "{{name}}: تغيّرت {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: جُلبت {{date}} (القائمة لا تذكر تاريخًا)",
+  "footer.catalog_count": "الحمولات: {{n}}",
+  "footer.catalog_fetched": "جلبها PS5: {{date}}",
+  "footer.catalog_failed_retry": "فشل آخر جلب؛ المحاولة التالية {{time}}",
+  "footer.catalog_failed": "فشل آخر جلب"
 }

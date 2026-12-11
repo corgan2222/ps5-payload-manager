@@ -528,5 +528,12 @@
   "conflicts.row_warning": "Mag niet samen draaien met {{other}}",
   "conflicts.remove_this": "Deze verwijderen",
   "running.may_be": "Mogelijk: {{list}}",
-  "running.or": "of"
+  "running.or": "of",
+  "footer.catalog": "Lijst {{date}}",
+  "footer.catalog_changed": "{{name}}: gewijzigd {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: opgehaald {{date}} (de lijst noemt geen datum)",
+  "footer.catalog_count": "Aantal payloads: {{n}}",
+  "footer.catalog_fetched": "Opgehaald door de PS5: {{date}}",
+  "footer.catalog_failed_retry": "Laatste ophaalpoging mislukt; volgende poging {{time}}",
+  "footer.catalog_failed": "Laatste ophaalpoging mislukt"
 }

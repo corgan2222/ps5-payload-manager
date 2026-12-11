@@ -526,5 +526,12 @@
   "conflicts.row_warning": "{{other}} と同時に実行できません",
   "conflicts.remove_this": "これを削除",
   "running.may_be": "候補: {{list}}",
-  "running.or": "または"
+  "running.or": "または",
+  "footer.catalog": "リスト {{date}}",
+  "footer.catalog_changed": "{{name}}: 更新 {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: 取得 {{date}}（リストに日付なし）",
+  "footer.catalog_count": "ペイロード: {{n}}",
+  "footer.catalog_fetched": "PS5 が取得: {{date}}",
+  "footer.catalog_failed_retry": "前回の取得に失敗、次の試行 {{time}}",
+  "footer.catalog_failed": "前回の取得に失敗"
 }

@@ -530,5 +530,12 @@
   "conflicts.row_warning": "Nu trebuie să ruleze împreună cu {{other}}",
   "conflicts.remove_this": "Elimină-l pe acesta",
   "running.may_be": "Poate fi: {{list}}",
-  "running.or": "sau"
+  "running.or": "sau",
+  "footer.catalog": "Listă {{date}}",
+  "footer.catalog_changed": "{{name}}: modificată {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: preluată {{date}} (lista nu indică o dată)",
+  "footer.catalog_count": "Payload-uri: {{n}}",
+  "footer.catalog_fetched": "Preluată de PS5: {{date}}",
+  "footer.catalog_failed_retry": "Ultima preluare a eșuat; următoarea încercare {{time}}",
+  "footer.catalog_failed": "Ultima preluare a eșuat"
 }

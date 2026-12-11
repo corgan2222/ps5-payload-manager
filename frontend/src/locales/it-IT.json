@@ -530,5 +530,12 @@
   "conflicts.row_warning": "Non deve girare insieme a {{other}}",
   "conflicts.remove_this": "Rimuovi questo",
   "running.may_be": "Potrebbe essere: {{list}}",
-  "running.or": "o"
+  "running.or": "o",
+  "footer.catalog": "Elenco {{date}}",
+  "footer.catalog_changed": "{{name}}: modificato {{date}}",
+  "footer.catalog_fetched_only": "{{name}}: scaricato {{date}} (l’elenco non indica una data)",
+  "footer.catalog_count": "Payload: {{n}}",
+  "footer.catalog_fetched": "Scaricato dalla PS5: {{date}}",
+  "footer.catalog_failed_retry": "Ultimo download non riuscito; prossimo tentativo {{time}}",
+  "footer.catalog_failed": "Ultimo download non riuscito"
 }
