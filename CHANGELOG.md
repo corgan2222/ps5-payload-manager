@@ -2,6 +2,19 @@
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.7.elf` to your ELF loader once.
 
+### 🎧 GTA VI: Free Radio FM with ps5-mvfg, in one step
+
+Free Radio FM does not work without ps5-mvfg. Payload Manager now knows that and installs both.
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/this-also-needs.png" width="460" /></p>
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/free-radio-pack.png" width="700" /></p>
+
+* **Required payloads**: installing Free Radio FM installs ps5-mvfg 0.10 first. A required payload cannot be unticked.
+* **Starter pack "GTAVI - Free Radio FM"**: ps5-mvfg 0.10 with its auto-launcher, then Free Radio FM, in one autoload group. The auto-launcher waits for the game.
+* **Right version**: an installed ps5-mvfg older than 0.10, or one from another list, is offered for replacement, never replaced silently.
+* **No double ps5-mvfg**: two ps5-mvfg builds cannot share an autoload sequence; Payload Manager offers "Replace" and asks before starting one while the other runs.
+
 ### 🔄 Updates
 
 <p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/dashboard-updates.png" width="800" /></p>
@@ -12,16 +25,12 @@
 * **Lists retry by themselves**: a list that failed to load (for example before nanoDNS was up) is tried again every minute and appears without a page reload. Startup and autoload never wait for a list.
 * **List date in the menu**: below the version, when the PS5 Payloads (NG) list last changed. The tooltip shows every list with its payload count and last fetch.
 
-### 📦 Dependencies and conflicts
-
-<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/this-also-needs.png" width="460" /></p>
+### 📦 Dependencies for every payload
 
 * **This also needs…**: installing a payload shows what it requires and recommends, with version, list and state. Required payloads install first; recommended ones are optional.
-* **Nothing replaced silently**: an older copy, or one from another list, is only replaced after you choose so.
 * **Remove**: offers the dependencies nothing else needs, unticked.
 * **Autoload groups**: adding a payload offers its installed dependencies, in the right order.
-* **Conflicts**: two payloads that must not run together (such as two ps5-mvfg builds) cannot share an autoload sequence; Payload Manager offers "Replace" and asks before starting one while the other runs.
-* **Starter pack "GTAVI - Free Radio FM"**: ps5-mvfg 0.10 with its auto-launcher, then Free Radio FM, in one autoload group.
+* **Conflicts**: any two payloads a catalog marks as conflicting are handled like the two ps5-mvfg builds.
 * **Versions** in autoload groups and starter packs, with "Installed: v1 → v2" when a newer one exists.
 
 ### 🖥️ Running payloads and web interfaces
