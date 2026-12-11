@@ -73,6 +73,7 @@ To create a repository, you must host a JSON file that conforms to the following
 | **`conflicts`** (item-level) | Array | No | Payloads that must not run together with this one. See [Conflicts](#conflicts). |
 | **`process_names`** (item-level) | Array of strings | No | Names the payload's processes run under when they differ from its file name. See [Process names](#process-names). |
 | **`ports`** (item-level) | Array | No | Further ports besides `port`, each with a name. See [Further ports](#further-ports). |
+| **`port_protocol`** (item-level) | String | No | What `port` speaks when it is not HTTP: 1 to 10 lower-case letters (`"tcp"`, `"ftp"`, `"https"`). Absent means `http`. See [Further ports](#further-ports). |
 
 ---
 
@@ -217,8 +218,15 @@ twice) and a `name` (1 to 60 characters, no control characters). At most 8; a
 malformed item is dropped on its own. On Active Processes, a web port found on
 the PS5 without a page title that is such a port of a running payload is shown
 as "<payload> · <name>" with the payload's icon; a port with its own page title
-keeps it. A further port the PS5's port search did not find is not listed; one
-the payload listens on that gives no page is listed with that name.
+keeps it. A port the PS5's port search did not find is not listed. One the
+payload listens on that gives no page is listed with the catalog name only when
+it speaks HTTP: an item can say what it speaks with `protocol`, the main port
+with `port_protocol` (1 to 10 lower-case letters, absent means `http`):
+
+```json
+"port": 9120, "port_protocol": "tcp",
+"ports": [ { "port": 9115, "name": "package installer", "protocol": "tcp" } ]
+```
 
 `ports` comes last in the entry, after `requires`, `recommends`, `conflicts` and
 `process_names`.

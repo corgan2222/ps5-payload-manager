@@ -63,3 +63,22 @@ test('assignPorts takes the port the process owns before a title match', () => {
   assignPorts(running, ports, 8084);
   assert.equal([...running.values()][0].port, 9500);
 });
+
+test('a port without a page is listed only when its catalog protocol is http', () => {
+  const upload = { id: 'ps5upload', name: 'ps5upload', filename: 'ps5upload.elf', port: 9120, port_protocol: 'tcp',
+    ports: [{ port: 9115, name: 'package installer', protocol: 'tcp' }] };
+  const describeUpload = (proc) => proc.name === 'ps5upload.elf' ? { label: 'ps5upload', payload: upload } : describe(proc);
+  const procs = [...processes, { pid: 40, name: 'ps5upload.elf', is_daemon: true }];
+  const ports = webPortList({ source: 'bind', ports: [], other: [{ port: 9120 }, { port: 9115 }, { port: 9180 }] });
+  const rows = webInterfaces(ports, webCandidates(procs, describeUpload, 'ps5'), 'ps5', processOwners(procs, describeUpload)).map((w) => [w.port, w.name]);
+  assert.deepEqual(rows, [[9180, 'Free Radio FM']]);
+});
+
+test('a stopped payload names no port and claims none', () => {
+  const stopped = processes.map((p) => (p.pid === 30 ? { ...p, state: 'stop' } : p));
+  const ports = webPortList({ source: 'bind', ports: [], other: [{ port: 9180 }] });
+  assert.deepEqual(list(ports, stopped), []);
+  const running = runningPayloads([{ pid: 30, name: 'gta6-free-radio-f', is_daemon: true, state: 'stop' }], [radio], []);
+  assignPorts(running, webPortList({ ports: [{ port: 9180, title: 'Free Radio FM', pid: 30 }] }), 8084);
+  assert.equal([...running.values()][0].port, 0);
+});

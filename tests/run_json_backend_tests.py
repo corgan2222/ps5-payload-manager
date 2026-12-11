@@ -119,6 +119,15 @@ def main():
         many = [{"port": 100 + i, "name": f"p{i}"} for i in range(10)]
         assert len(deps(dict(item, ports=many))["ports"]) == 8
         assert deps(dict(item, ports={"port": 1, "name": "n"})) == {}
+        # Protocols: passed on when not http (absent = http); a bad one is left out.
+        actual = deps(dict(item, port=9120, port_protocol="tcp", ports=[{"port": 9115, "name": "package installer", "protocol": "tcp"},
+                                                                         {"port": 9116, "name": "page", "protocol": "http"},
+                                                                         {"port": 9117, "name": "odd", "protocol": "TCP"}]))
+        assert actual == {"ports": [{"port": 9115, "name": "package installer", "protocol": "tcp"}, {"port": 9116, "name": "page"},
+                                    {"port": 9117, "name": "odd"}], "port_protocol": "tcp"}, actual
+        assert deps(dict(item, port=9180, port_protocol="http")) == {}
+        assert deps(dict(item, port_protocol="tcp")) == {}, "no main port, no protocol"
+        assert deps(dict(item, port=1, port_protocol="toolongprotocol")) == {}
         both = deps(dict(item, requires=[{"id": "a"}], conflicts=[{"id": "b"}]))
         assert list(both) == ["requires", "conflicts"], both
         nested = {"nested": item, "filename": "safe.elf", "url": item["url"]}

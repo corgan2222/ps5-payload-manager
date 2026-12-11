@@ -78,22 +78,25 @@ export function portHref(port, host) {
 
 // Running payloads that may serve a web page: one entry per http port, with the payload it belongs to.
 // Whether a page really answers is checked by the caller. A catalog entry's further ports (`ports`:
-// [{ port, name }]) are candidates too, marked `further` and named "<payload> · <port name>".
+// [{ port, name, protocol? }]) are candidates too, marked `further` and named "<payload> · <port name>".
+// `protocol` is the catalog's ("port_protocol" for the main port; absent = http). A stopped process
+// (state "stop") does nothing and names no port.
 export function webCandidates(processes = [], describe, host) {
   const byPort = new Map();
   const further = [];
   for (const proc of processes) {
-    if (!proc.is_daemon) continue;
+    if (!proc.is_daemon || proc.state === 'stop') continue;
     const { label, payload } = describe(proc);
     const name = label || proc.name;
     for (const extra of Array.isArray(payload?.ports) ? payload.ports : []) {
       if (Number.isInteger(extra?.port) && extra.port > 0 && typeof extra.name === 'string' && extra.name)
-        further.push({ port: extra.port, url: portHref(extra.port, host), name: `${name} · ${extra.name}`, payload, further: true, pid: proc.pid });
+        further.push({ port: extra.port, url: portHref(extra.port, host), name: `${name} · ${extra.name}`, payload, further: true, pid: proc.pid,
+          protocol: extra.protocol || 'http' });
     }
     const port = payloadPort(proc, payload);
     const url = portHref(port, host);
     if (!url?.startsWith('http:') || byPort.has(port)) continue;
-    byPort.set(port, { port, url, name, payload, pid: proc.pid });
+    byPort.set(port, { port, url, name, payload, pid: proc.pid, protocol: (port === payload?.port && payload?.port_protocol) || 'http' });
   }
   // A main port wins over a further port of another payload.
   for (const f of further) if (f.url?.startsWith('http:') && !byPort.has(f.port)) byPort.set(f.port, f);
@@ -110,7 +113,7 @@ export function webPortList(data) {
 export function processOwners(processes = [], describe) {
   const out = new Map();
   for (const proc of processes) {
-    if (!proc.is_daemon) continue;
+    if (!proc.is_daemon || proc.state === 'stop') continue;
     const { label, payload } = describe(proc);
     out.set(proc.pid, { name: label || proc.name, payload });
   }
@@ -135,21 +138,16 @@ export function webInterfaces(ports = [], candidates = [], host, owners = new Ma
     .map((p) => {
       let known = byPort.get(p.port);
       if (known && p.pid > 0 && known.pid > 0 && known.pid !== p.pid) known = null;
-      if (!listed(p.port, p.web !== false || Boolean(known))) return null;
+      // No page on loopback: only a catalog port of a running payload that speaks HTTP.
+      if (!listed(p.port, p.web !== false || ['http', 'https'].includes(known?.protocol))) return null;
       const owner = p.pid > 0 ? owners.get(p.pid) : null;
       const name = known?.further ? p.title || known.name : known?.name || p.title || owner?.name || `Port ${p.port}`;
       return { port: p.port, url: `http://${host}:${p.port}`, name, title: p.title || '', payload: known?.payload || owner?.payload || null,
         ...(reach?.get(p.port) === 'blocked' ? { unchecked: true } : {}) };
     })
     .filter(Boolean);
-  // A running payload with a known web port that the PS5's port search did not report is
-  // listed too: the search asks each port once on loopback and can miss a page. Not a further
-  // port: those are often no page at all, so only one the search found is named.
-  const seen = new Set(found.map((w) => w.port));
-  const known = candidates.filter((c) => c.port > 0 && !c.further && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:') && listed(c.port, true))
-    .map((c) => ({ port: c.port, url: `http://${host}:${c.port}`, name: c.name || `Port ${c.port}`, title: '', payload: c.payload || null,
-      ...(reach?.get(c.port) === 'blocked' ? { unchecked: true } : {}) }));
-  return [...found, ...known];
+  // Only ports the PS5's search found: a catalog port nobody holds (a stopped payload) is no page.
+  return found;
 }
 
 // The console does not say which process owns a port, so a running payload without a known port takes
@@ -221,7 +219,8 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
     // Found by the name heuristics alone: neither the file Payload Manager sent nor a declared name.
     info.guessed = info.guessed || (!match?.launched && !owner);
     info.file = info.file || match?.file || '';
-    info.port = info.port || payloadPort(proc, match?.payload);
+    // A stopped process serves no port.
+    if (proc.state !== 'stop') info.port = info.port || payloadPort(proc, match?.payload);
     map.set(key, info);
   }
   return map;
@@ -233,6 +232,7 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
 export function assignPorts(running = new Map(), webPorts = [], ownPort = 0) {
   const pages = webPorts.filter((p) => p?.web !== false);
   for (const run of running.values()) {
+    if (run.states?.length && run.states.every((st) => st === 'stop')) { run.port = 0; continue; }
     if (!run.port) run.port = pages.find((p) => p.pid > 0 && run.pids.includes(p.pid))?.port || 0;
     if (!run.port) run.port = portByTitle(run.names, pages, ownPort);
     if (ownPort && run.port === ownPort && !run.names.some((n) => /^pldmgr/i.test(n))) run.port = 0;
