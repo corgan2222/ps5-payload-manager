@@ -19,6 +19,7 @@
 
 * **Refreshed cards** on the dashboard: version under the icon, file name, author and category, and the description on wide screens.
 * **Shortened category names**: Tools, Network, Monitoring.
+* **Translations**: the descriptions of system processes and a few other texts were still English in 17 languages.
 
 ### 🛠️ Bug Fixes
 
