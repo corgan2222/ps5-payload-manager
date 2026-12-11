@@ -48,6 +48,53 @@ static int is_user_daemon(const char *name, uint32_t app_id) {
     return 0;
 }
 
+/* The PS5 keeps PROCESS_NAME_LIMIT characters of a process name. */
+#define PROCESS_NAME_LIMIT 19
+
+static size_t stem_length(const char *name) {
+    size_t n = strlen(name);
+    if (n > 4 && (!strcasecmp(name + n - 4, ".elf") || !strcasecmp(name + n - 4, ".bin"))) n -= 4;
+    return n;
+}
+
+int process_name_matches_file(const char *proc, const char *file) {
+    if (!proc || !file) return 0;
+    const char *base = strrchr(file, '/');
+    base = base ? base + 1 : file;
+    size_t proc_len = strlen(proc), proc_stem = stem_length(proc), base_stem = stem_length(base);
+    if (!proc_stem || !base_stem) return 0;
+    /* Same name with or without ".elf" ... */
+    if (proc_stem == base_stem && !strncasecmp(proc, base, proc_stem)) return 1;
+    /* ... or the file's name cut at the limit, extension included ("ps5-export-bridge.e"). */
+    return proc_len == PROCESS_NAME_LIMIT && strlen(base) > proc_len && !strncasecmp(proc, base, proc_len);
+}
+
+static ProcessNameLookup name_lookup;
+void process_set_name_lookup(ProcessNameLookup lookup) { name_lookup = lookup; }
+
+/* A ".elf" name cut at the limit: "<19 characters>" ending in ".", ".e" or ".el". */
+static int cut_elf_name(const char *name) {
+    size_t n = strlen(name);
+    if (n != PROCESS_NAME_LIMIT) return 0;
+    return name[n - 1] == '.' || (name[n - 2] == '.' && (name[n - 1] == 'e' || name[n - 1] == 'E')) ||
+           (name[n - 3] == '.' && !strncasecmp(name + n - 2, "el", 2));
+}
+
+int process_is_payload(const char *name, uint32_t app_id, pid_t ppid, const pid_t *parents, size_t parent_count) {
+    if (!name || !name[0] || app_id != 0) return 0;
+    if (is_user_daemon(name, app_id)) return 1;
+    /* Never a system process: the kernel's own (parent 0) and the system's processes, which are
+     * named Sce* or are mini-syscore; the rules below only ever match a name of a known payload. */
+    if (ppid <= 0 || !strncmp(name, "Sce", 3) || !strcmp(name, "mini-syscore.elf")) return 0;
+    /* Started by a payload process, usually the ELF loader. */
+    for (size_t i = 0; i < parent_count; i++) if (parents[i] == ppid) return 1;
+    /* A ".elf" name cut by the kernel, or the name of a payload this manager knows (installed, on
+     * USB, or declared in a catalog's process_names). After the payload that started it exits, the
+     * PS5 hands such a process to pid 1, so the parent rule no longer sees it. */
+    if (cut_elf_name(name)) return 1;
+    return name_lookup && name_lookup(name);
+}
+
 /* Value of the first string member `key` at or after `from` (a flat text scan,
  * enough for param.json). Returns a pointer past the value, or NULL. */
 static const char *string_after(const char *from, const char *key, char *out, size_t size) {
@@ -235,9 +282,7 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
     while (process_record_next(&cursor, &remaining, &record) > 0) {
         app_info_t appinfo = {0};
         if (sceKernelGetAppInfo(record.pid, &appinfo)) memset(&appinfo, 0, sizeof(appinfo));
-        int is_daemon = is_user_daemon(record.name, appinfo.app_id);
-        for (size_t i = 0; !is_daemon && appinfo.app_id == 0 && record.ppid > 0 && i < parent_count; i++)
-            is_daemon = parents[i] == record.ppid;
+        int is_daemon = process_is_payload(record.name, appinfo.app_id, record.ppid, parents, parent_count);
         char name_e[6 * sizeof(record.name)];
         json_escape_checked(&jb, record.name, name_e, sizeof(name_e));
         /* Convert before multiplying, avoiding signed page-count overflow. */

@@ -29,6 +29,7 @@
 #include "process_mgr.h"
 #include "log_server.h"
 #include "autoload_conflicts.h"
+#include "payload_names.h"
 
 #define DEFAULT_PORT MENU_PORT
 
@@ -100,6 +101,8 @@ int main(int argc, char *argv[]) {
     /* Run one-time migration to layout v2 if needed */
     slot_migrate_legacy();
     config_set_conflict_check(autoload_catalog_conflict);
+    /* Payload processes whose name lacks ".elf" stay listed after their parent exits. */
+    process_set_name_lookup(payload_names_known);
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);

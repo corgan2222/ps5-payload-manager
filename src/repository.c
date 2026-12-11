@@ -313,6 +313,31 @@ static int conflict_member(const char *key, const char *start, const char *end, 
     return 0;
 }
 
+typedef struct {
+    void (*found)(const char *name, void *context);
+    void *context;
+} NameVisit;
+
+static int process_name_item(const char *start, const char *end, void *context) {
+    NameVisit *v = context;
+    char name[64];
+    if (!json_decode_string(start, end, name, sizeof(name)) && name[0]) v->found(name, v->context);
+    return 0;
+}
+
+static int process_names_list(const char *key, const char *start, const char *end, void *context) {
+    if (!strcmp(key, "process_names") && *start == '[') json_visit_array(start, end, process_name_item, context);
+    return 0;
+}
+
+void repository_process_names(const RepoPayload *item, void (*found)(const char *name, void *context), void *context) {
+    if (!item || !item->deps[0] || !found) return;
+    char text[sizeof(item->deps) + 2];
+    snprintf(text, sizeof(text), "{%s}", item->deps + 1);
+    NameVisit v = { found, context };
+    json_visit_object(text, text + strlen(text), process_names_list, &v);
+}
+
 int repository_conflict_ids(const RepoPayload *item, int (*found)(const char *id, void *context), void *context) {
     if (!item || !item->deps[0] || !found) return 0;
     /* deps holds members with a leading comma: wrap them into an object and read it back. */

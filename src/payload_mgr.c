@@ -104,14 +104,7 @@ static int scan_usb_dir(const char *dir_path, char ***out_paths, size_t *count, 
 
 /* ── Listing API ───────────────────────────────────────────── */
 
-size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
-    if (!json_buf || !buf_size) return 0;
-    SlotMeta *slots = NULL;
-    size_t slot_count = 0;
-    json_buf[0] = '\0';
-    if (slot_list_all(&slots, &slot_count) != 0) return 0;
-
-    /* Enumerate USB payloads */
+int payload_mgr_usb_paths(char ***out_paths, size_t *out_count) {
     char **usb_paths = NULL;
     size_t usb_count = 0, usb_cap = 0;
     int scan_usb = config_read_bool("SCAN_USB_PAYLOADS", 0);
@@ -141,6 +134,26 @@ size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
             }
         }
     }
+    *out_paths = usb_paths;
+    *out_count = usb_count;
+    return 0;
+scan_failed:
+    for (size_t u = 0; u < usb_count; u++) free(usb_paths[u]);
+    free(usb_paths);
+    return -1;
+}
+
+size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
+    if (!json_buf || !buf_size) return 0;
+    SlotMeta *slots = NULL;
+    size_t slot_count = 0;
+    json_buf[0] = '\0';
+    if (slot_list_all(&slots, &slot_count) != 0) return 0;
+
+    /* Enumerate USB payloads */
+    char **usb_paths = NULL;
+    size_t usb_count = 0;
+    if (payload_mgr_usb_paths(&usb_paths, &usb_count) != 0) { slot_free_all(slots); return 0; }
 
     /* Pop any legacy paths migration map */
     char legacy_map[16384] = "";
@@ -271,12 +284,6 @@ size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
     if (usb_paths) free(usb_paths);
 
     return jb.pos;
-scan_failed:
-    slot_free_all(slots);
-    for (size_t u = 0; u < usb_count; u++) free(usb_paths[u]);
-    free(usb_paths);
-    json_buf[0] = '\0';
-    return 0;
 }
 
 int payload_mgr_delete_payload(const char *slot_or_filename) {

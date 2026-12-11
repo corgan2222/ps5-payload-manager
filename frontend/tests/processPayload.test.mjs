@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle } from '../src/utils/processPayload.js';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle, assignPorts } from '../src/utils/processPayload.js';
 
 const entries = [
   { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
@@ -77,7 +77,40 @@ test('only one card per running payload: last launched, else installed before US
     { key: 'repo/ftpsrv@x', path: '/data/p/ftpsrv.elf', filename: 'ftpsrv.elf' },
   ];
   assert.deepEqual([...runningCards(items, running).keys()], ['repo/shadowmountplus@x']);
-  assert.deepEqual([...runningCards(items, running, ['repo/ftpsrv@x', '/mnt/usb0/shadowmountplus.elf']).keys()], ['/mnt/usb0/shadowmountplus.elf']);
+  // An installed copy wins over a USB file launched more recently; the history only decides between equals.
+  assert.deepEqual([...runningCards(items, running, ['repo/ftpsrv@x', '/mnt/usb0/shadowmountplus.elf']).keys()], ['repo/shadowmountplus@x']);
+  assert.deepEqual([...runningCards(items, running, ['local/shadowmountplus']).keys()], ['local/shadowmountplus']);
+});
+
+test('kstuff.elf runs: the installed copy in the autoload sequence wins over a USB file of the same base name', () => {
+  const running = new Map([[norm('kstuff.elf'), { pids: [9], names: ['kstuff.elf'], file: 'kstuff-1.15-dr-test3-stable.elf' }]]);
+  const items = [
+    { key: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', path: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', filename: 'kstuff-1.15-dr-test3-stable.elf', isUsb: true },
+    { key: 'repo/kstuff-lite@x', path: '/data/p/kstuff-lite/kstuff.elf', filename: 'kstuff.elf' },
+    { key: 'repo/kstuff-ng@x', path: '/data/p/kstuff-ng/kstuff.elf', filename: 'kstuff.elf' },
+  ];
+  // The USB file was launched last, kstuff-ng is in the autoload list.
+  const history = ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', 'repo/kstuff-lite@x'];
+  assert.deepEqual([...runningCards(items, running, history, ['repo/kstuff-ng@x']).keys()], ['repo/kstuff-ng@x']);
+  assert.deepEqual([...runningCards(items, running, history).keys()], ['repo/kstuff-lite@x']);
+  // Only the file Payload Manager itself sent for this process beats the autoload sequence.
+  const sent = new Map([[norm('kstuff.elf'), { pids: [9], launched: true, file: 'kstuff-1.15-dr-test3-stable.elf' }]]);
+  assert.deepEqual([...runningCards(items, sent, history, ['repo/kstuff-ng@x']).keys()], ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf']);
+});
+
+test('a foreign process never gets the own port of Payload Manager', () => {
+  const ports = [{ port: 8084, title: 'Payload Manager - NG - v0.7.6 - by PLK' }, { port: 9797, title: 'Home Screen Manager' }];
+  // Two payload.elf processes: "payload" is the start of the manager's page title.
+  const running = new Map([[norm('payload.elf'), { pids: [5, 6], names: ['payload.elf', 'payload.elf'], port: 0 }],
+    ['homescreenmanager', { pids: [7], names: ['HomeScreenManager'], port: 0 }],
+    ['other', { pids: [8], names: ['other.elf'], port: 8084 }],
+    ['pldmgr', { pids: [1], names: ['pldmgr.elf'], port: 8084 }]]);
+  assignPorts(running, ports, 8084);
+  assert.equal(running.get(norm('payload.elf')).port, 0);
+  assert.equal(running.get('homescreenmanager').port, 9797);
+  assert.equal(running.get('other').port, 0, 'a port from elsewhere is dropped too');
+  assert.equal(running.get('pldmgr').port, 8084, 'the manager keeps its own');
+  assert.equal(portByTitle(['payload.elf'], ports), 8084, 'without ownPort the old match is reproduced');
 });
 
 test('web interfaces: scanned ports named by a known payload, else by the page title, else by the port', () => {

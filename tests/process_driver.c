@@ -153,8 +153,49 @@ static void web_scan_check(void) {
     assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
 }
 
+/* Installed gta6-free-radio-fm.elf and HomeScreenManager.elf, a catalog that declares ps5-mvfg.elf. */
+static int known_lookup(const char *name) {
+    static const char *const known[] = { "gta6-free-radio-fm.elf", "HomeScreenManager.elf", "ps5-mvfg.elf" };
+    for (size_t i = 0; i < sizeof(known) / sizeof(known[0]); i++) if (process_name_matches_file(name, known[i])) return 1;
+    return 0;
+}
+static void classify_checks(void) {
+    pid_t loader = 41, parents[] = { 41 };
+    /* Names standing for a file: with or without ".elf", any case, or the file name cut at 19. */
+    assert(process_name_matches_file("gta6-free-radio-fm", "/data/pldmgr/payloads/repo/x@1/gta6-free-radio-fm.elf"));
+    assert(process_name_matches_file("ps5-export-bridge.e", "ps5-export-bridge.elf"));
+    assert(process_name_matches_file("HOMESCREENMANAGER", "HomeScreenManager.elf"));
+    assert(!process_name_matches_file("gta6-free-radio", "gta6-free-radio-fm.elf"));
+    assert(!process_name_matches_file("radio", "gta6-free-radio-fm.elf") && !process_name_matches_file("", "a.elf"));
+    process_set_name_lookup(NULL);
+    /* ".elf" names as before; app_id and mini-syscore.elf still exclude. */
+    assert(process_is_payload("tool.elf", 0, 1, NULL, 0) && process_is_payload("tool.elf", 0, 0, NULL, 0));
+    assert(!process_is_payload("tool.elf", 1, 1, NULL, 0) && !process_is_payload("mini-syscore.elf", 0, 1, NULL, 0));
+    /* Rule 4: started by a payload, as long as that parent lives. */
+    assert(process_is_payload("HomeScreenManager", 0, loader, parents, 1));
+    /* Rule 1: a ".elf" name cut at 19 characters, also after the parent exited (pid 1). */
+    assert(process_is_payload("ps5-export-bridge.e", 0, 1, NULL, 0));
+    assert(process_is_payload("abcdefghijklmnopqr.", 0, 1, NULL, 0) && process_is_payload("abcdefghijklmnop.el", 0, 1, NULL, 0));
+    assert(!process_is_payload("abcdefghijklmnopq.x", 0, 1, NULL, 0) && !process_is_payload("short.e", 0, 1, NULL, 0));
+    /* Without a lookup, a reparented name without ".elf" is not recognised. */
+    assert(!process_is_payload("gta6-free-radio-fm", 0, 1, NULL, 0));
+    process_set_name_lookup(known_lookup);
+    /* Rules 2 and 3: an installed or USB file, or a declared name, after the parent exited. */
+    assert(process_is_payload("gta6-free-radio-fm", 0, 1, NULL, 0));
+    assert(process_is_payload("HomeScreenManager", 0, 1, NULL, 0));
+    assert(process_is_payload("ps5-mvfg", 0, 1, NULL, 0));
+    /* Exclusions win over every rule: an app, a kernel process (parent 0), Sce*, other names. */
+    assert(!process_is_payload("gta6-free-radio-fm", 7, 1, NULL, 0));
+    assert(!process_is_payload("gta6-free-radio-fm", 0, 0, NULL, 0));
+    assert(!process_is_payload("SceShellCore", 0, 1, NULL, 0) && !process_is_payload("SceShellCoreUtil.e", 0, loader, parents, 1));
+    assert(!process_is_payload("SceSysAvControl.el", 0, 1, NULL, 0));
+    assert(!process_is_payload("intr", 0, 0, NULL, 0) && !process_is_payload("GnmCompositor", 0, 1, NULL, 0));
+    assert(!process_is_payload("eboot.bin", 9, loader, parents, 1));
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2); scenario = argv[1];
+    if (!strcmp(scenario, "classify")) { classify_checks(); puts("{\"classify\":true}"); return 0; }
     if (!strcmp(scenario, "web-title")) { web_title_checks(); puts("{\"web_title\":true}"); return 0; }
     if (!strcmp(scenario, "web-scan")) { web_scan_check(); puts("{\"web_scan\":true}"); return 0; }
     if (!strcmp(scenario, "empty")) length = 0;
@@ -169,6 +210,17 @@ int main(int argc, char **argv) {
         add_record(467, 45, "HomeScreenManager", 0); memcpy(bytes + length - 467 + 76, &parent, 4);
         add_record(467, 46, "intr", 0); memcpy(bytes + length - 467 + 76, &none, 4);
         add_record(467, 42, "eboot.bin", 0); memcpy(bytes + length - 467 + 76, &parent, 4);
+    }
+    else if (!strcmp(scenario, "reparented")) {
+        /* The manager that started them was replaced: its children now belong to pid 1. */
+        pid_t init = 1, none = 0;
+        process_set_name_lookup(known_lookup);
+        add_record(467, 45, "gta6-free-radio-fm", 0); memcpy(bytes + length - 467 + 76, &init, 4);
+        add_record(467, 46, "ps5-export-bridge.e", 0); memcpy(bytes + length - 467 + 76, &init, 4);
+        add_record(467, 47, "HomeScreenManager", 0); memcpy(bytes + length - 467 + 76, &init, 4);
+        add_record(467, 48, "SceShellCore", 0); memcpy(bytes + length - 467 + 76, &init, 4);
+        add_record(467, 49, "intr", 0); memcpy(bytes + length - 467 + 76, &none, 4);
+        add_record(467, 42, "eboot.bin", 0); memcpy(bytes + length - 467 + 76, &init, 4);
     }
     else if (!strcmp(scenario, "negative") ||
              !strcmp(scenario, "short") || !strcmp(scenario, "short-list") || !strcmp(scenario, "oversized")) {

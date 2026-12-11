@@ -106,10 +106,12 @@ export function webInterfaces(ports = [], candidates = [], host) {
 // The console does not say which process owns a port, so a running payload without a known port takes
 // the web port whose page title matches its name: "HomeScreenManager" and "Home Screen Manager".
 // Letters and digits only, at least five of them, one name the start of the other. 0 when none matches.
-export function portByTitle(names = [], webPorts = []) {
+// ownPort: Payload Manager's own port; its page ("Payload Manager - NG ...") never names another process.
+export function portByTitle(names = [], webPorts = [], ownPort = 0) {
   const key = (text) => String(text || '').toLowerCase().replace(/\.(elf|bin)$/, '').replace(/[^a-z0-9]/g, '');
   for (const name of names.map(key).filter((n) => n.length >= 5)) {
     const hit = webPorts.find((p) => {
+      if (ownPort && p?.port === ownPort) return false;
       const title = key(p?.title);
       return title.length >= 5 && (title.startsWith(name) || name.startsWith(title));
     });
@@ -165,6 +167,16 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
   return map;
 }
 
+// Ports for the running payloads that have none: a web port whose title matches the name. Payload
+// Manager's own port stays with Payload Manager, whichever way another process came to it.
+export function assignPorts(running = new Map(), webPorts = [], ownPort = 0) {
+  for (const run of running.values()) {
+    if (!run.port) run.port = portByTitle(run.names, webPorts, ownPort);
+    if (ownPort && run.port === ownPort && !run.names.some((n) => /^pldmgr/i.test(n))) run.port = 0;
+  }
+  return running;
+}
+
 // Files that may be running, because a process with a name several catalog entries declare
 // runs: normalized file -> process names. Shown as a neutral hint, never as "running".
 export function ambiguousFiles(running = new Map()) {
@@ -176,16 +188,28 @@ export function ambiguousFiles(running = new Map()) {
 }
 
 // A process only has a name, so an installed copy and a USB copy of the same payload
-// both match it. Mark one card per running payload: the one launched last (history,
-// most recent first), else the installed one, else the USB file. Key = item key.
-export function runningCards(items = [], running = new Map(), history = []) {
-  const rank = (d) => {
+// both match it. Mark one card per running payload, in this order: the file Payload Manager
+// sent for that process (certain); a copy in the autoload sequence (`autoload`: keys of the
+// base list and the groups loaded at startup); an installed copy before a USB file; the one
+// launched last (history, most recent first). Key = item key.
+export function runningCards(items = [], running = new Map(), history = [], autoload = []) {
+  const recency = (d) => {
     const i = history.findIndex((h) => h === d.key || h === d.path);
-    return i < 0 ? history.length + (d.isUsb ? 1 : 0) : i;
+    return i < 0 ? history.length : i;
+  };
+  const sent = (d) => {
+    const run = running.get(norm(d.filename));
+    return run?.launched && run.file && run.file === String(d.filename || '').split('/').pop();
+  };
+  const rank = (d) => [sent(d) ? 0 : 1, autoload.includes(d.key) || autoload.includes(d.path) ? 0 : 1, d.isUsb ? 1 : 0, recency(d)];
+  const order = (a, b) => {
+    const x = rank(a), y = rank(b);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i];
+    return 0;
   };
   const cards = new Map();
   const taken = new Set();
-  for (const d of [...items].sort((a, b) => rank(a) - rank(b))) {
+  for (const d of [...items].sort(order)) {
     const key = norm(d.filename);
     if (!running.has(key) || taken.has(key)) continue;
     taken.add(key);

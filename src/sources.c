@@ -1342,6 +1342,45 @@ static int conflict_target(const char *id, void *context) {
     return 0;
 }
 
+long sources_cache_stamp(void) {
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int total = 0;
+    long stamp = 0;
+    if (!load_sources(sources, &total)) {
+        for (int si = 0; si < total; si++) {
+            char cache_path[512], ts_path[512];
+            get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+            struct stat st;
+            stamp = stamp * 31 + (stat(cache_path, &st) ? -1 - si : (long)st.st_mtime + (long)st.st_size);
+        }
+        stamp = stamp * 31 + total;
+    }
+    free(sources);
+    return stamp;
+}
+
+int sources_declared_process_names(void (*found)(const char *name, void *context), void *context) {
+    if (!found) return 0;
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int total = 0;
+    if (load_sources(sources, &total)) { free(sources); return -1; }
+    pthread_mutex_lock(&repository_cache_mutex);
+    for (int si = 0; si < total; si++) {
+        char cache_path[512], ts_path[512];
+        get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+        char *cached = NULL; size_t size = 0;
+        RepoPayload *items = NULL; size_t n = 0;
+        if (!read_file_text(cache_path, &cached, &size) && cached && !parse_repository_payloads(cached, &items, &n))
+            for (size_t k = 0; k < n; k++) repository_process_names(&items[k], found, context);
+        free(items); free(cached);
+    }
+    pthread_mutex_unlock(&repository_cache_mutex);
+    free(sources);
+    return 0;
+}
+
 int sources_conflict_pairs(const char *const *ids, size_t count,
                            void (*pair)(size_t a, size_t b, void *context), void *context) {
     if (!ids || !count || !pair) return 0;

@@ -45,7 +45,7 @@ import { setCollapsed } from './utils/sections'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
-import { runningPayloads, runningCards, norm, portByTitle, declaredProcessOwner, ambiguousFiles } from './utils/processPayload'
+import { runningPayloads, runningCards, norm, assignPorts, declaredProcessOwner, ambiguousFiles } from './utils/processPayload'
 import { conflictPartners } from './utils/conflicts'
 import { catalogByChecksum, recognisedEntry, localCardFacts } from './utils/localPayload'
 import { formatClockTime } from './utils/syncTime'
@@ -332,8 +332,8 @@ function App() {
   const declaredOwner = useMemo(() => declaredProcessOwner(catalog), [catalog])
   const running = useMemo(() => {
     const map = runningPayloads(dashProcesses, processEntries, launchHistory, declaredOwner)
-    for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)
-    return map
+    // Payload Manager's own port (its page title starts with "Payload Manager") never goes to another process.
+    return assignPorts(map, webPorts, Number(window.location.port) || 8084)
   }, [dashProcesses, processEntries, launchHistory, webPorts, declaredOwner])
   // Files that may run: a process several entries declare runs (neutral hint, never "running").
   const maybeRunning = useMemo(() => ambiguousFiles(running), [running])
@@ -1255,7 +1255,10 @@ function App() {
             // Catalog entry and running processes of a dashboard item (repo, local or USB).
             const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
               (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null
-            const runCards = runningCards(dashboardItems, running, launchHistory)
+            // A copy in the autoload sequence (base list and groups loaded at startup) is the one that runs.
+            const autoloadKeys = [...String(config.AUTOLOAD_LIST || '').split(','), ...parseGroups(config.AUTOLOAD_GROUPS).filter((g) => g.autostart).flatMap((g) => g.entries)]
+              .map((k) => k.trim()).filter(Boolean)
+            const runCards = runningCards(dashboardItems, running, launchHistory, autoloadKeys)
             const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
             const all = [...activeFavoriteItems, ...unfavorited]

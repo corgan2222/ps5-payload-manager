@@ -35,6 +35,9 @@ typedef struct RepoPayload {
  * returns nonzero (then returns that). Conflicts named by repo alone are skipped. */
 int repository_conflict_ids(const RepoPayload *item, int (*found)(const char *id, void *context), void *context);
 
+/* Calls found(name) for each of the entry's "process_names". */
+void repository_process_names(const RepoPayload *item, void (*found)(const char *name, void *context), void *context);
+
 #define REPOSITORY_MAX_DEPENDENCIES 8
 #define REPOSITORY_DEP_NOTE_MAX 480 /* bytes; catalogs keep notes to 160 characters */
 
