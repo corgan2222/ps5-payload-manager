@@ -14,7 +14,13 @@
   * A details button on the card of an uploaded payload shows its size, upload time, source, SHA-256, the ELF header, and a version, text and links found in the file, read without starting it.
   * Give it your own name, description, icon, port and link there.
   * Running payloads: a process started from a file Payload Manager sent is shown as that payload, whatever the loader or the payload calls the process. Payloads that name themselves (`gta6-free-radio-fm`, names cut at 19 characters by the PS5) are matched to catalog and uploaded files by that name. A process nothing is known about shows its PID and since when it runs.
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/active-processes.png" width="800" /></p>
+
 * **Starter pack "GTAVI - Free Radio FM"**: installs ps5-mvfg 0.10 with its auto-launcher and PS5 GTA VI Free Radio FM, in this order, into an autoload group of that name. The auto-launcher waits for the game by itself.
+
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/free-radio-pack.png" width="800" /></p>
+
 * **Payloads that need other payloads**: A catalog entry can say what it requires (does not work without it) and what it recommends, each with a minimum version. Installing it opens "This also needs…": required payloads are part of the install, recommended ones have a checkbox, and every item shows its version, its list and its state. A copy that is too old, or that came from another list, was uploaded or moved from USB, gets a clear choice: replace it and switch to the entry's list, or keep it. Nothing is replaced silently. Dependencies install first; a required one that fails stops the install with a message, a recommended one does not. A dependency no enabled list offers is shown as "Not available in your lists", and firmware limits are shown before anything is downloaded. Free Radio FM recommends ps5-mvfg 0.10.
   * The details of a payload list what it requires and recommends with their state, and a dependency lists what needs it.
   * Removing a payload keeps its dependencies; the ones nothing else needs are offered for removal, unticked.
@@ -30,9 +36,6 @@
   * Starting one while the other runs asks first, with Cancel selected.
   * The details of a payload list what it conflicts with and whether that runs.
 * **Running payloads with other process names**: A catalog entry can list the names its processes run under (`process_names`), such as ps5-mvfg's auto-launcher `auto-ps5-mvfg.elf` and `ps5-mvfg.elf`. Such a process now counts as that payload on the dashboard and in starter packs, installed or not ("Running", "Running, not installed"). When several entries declare the same name, each says "A payload with this process name is running" instead of guessing. Both fields are described in [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#conflicts).
-
-<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/free-radio-pack.png" width="800" /></p>
-
 * **State of the payload list in the menu**: Under the version, the side menu shows when the app's own list (PS5 Payloads (NG)) last changed, for example "List 12/11, 03:10 PM"; its tooltip names the list, the number of payloads, when the PS5 fetched it, a failed fetch with its next attempt, and the other lists. A click opens the lists in Get Payloads. A list without that date shows when it was fetched. Any catalog can give the date as `updated`, see [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md).
 * **Build time for test builds**: A build that is not an official release shows "DEV" and when it was built next to its version, for example "v0.7.7 DEV 2026-12-11 11:52 UTC", in the menu, the page title and the start notification; its home-screen tile reads "v0.7.7 DEV". Releases show the plain version. Update checks compare the plain version in both cases.
 * Translations for all new texts in the 20 languages (machine-translated).
