@@ -51,6 +51,9 @@ const StorageHub = ({
   payloads = [],
   onInstall,
   onInstallPack,
+  dependencyInfo,
+  sourceName,
+  isRunning,
   ignoredUpdates = {},
   onDelete,
   onUpload,
@@ -424,6 +427,8 @@ const StorageHub = ({
           isUpdate={resolvedPayloadData.isUpdate}
           isInstalling={isDetailInstalling}
           onDelete={onDelete}
+          dependencies={dependencyInfo ? dependencyInfo(resolvedPayloadData.payload, resolvedPayloadData.srcUrl) : null}
+          sourceName={sourceName}
           externalLinkUrl={externalLinkUrl}
           setExternalLinkUrl={setExternalLinkUrl}
           onClose={handleCloseDetail}
@@ -817,6 +822,7 @@ const StorageHub = ({
                 firmware={self?.firmware}
                 groupNames={parseGroups(config?.AUTOLOAD_GROUPS).map((g) => g.name)}
                 onInstallPack={onInstallPack}
+                isRunning={isRunning}
                 onOpenRepo={setExternalLinkUrl}
                 onSelect={(entry) => {
                   // Open the details of the catalog card this entry belongs to.

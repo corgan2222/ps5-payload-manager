@@ -27,7 +27,9 @@ import { useRepository } from './contexts/RepositoryContext'
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
 import { slug, compareVersions } from './utils/versions'
-import { resolveSourceDisplayName, isOfficialSource, isGitHubUrl } from './utils/payloadStatus'
+import { resolveSourceDisplayName, isOfficialSource, isGitHubUrl, normalizeUrl } from './utils/payloadStatus'
+import { resolvePlan, planToAsk, orphanedDependencies, placeInGroup, groupDependencies, neededBy } from './utils/dependencies'
+import DependencyDialog, { RemoveDependencies } from './components/ui/DependencyDialog'
 
 // UI Components
 import Toast from './components/ui/Toast'
@@ -306,7 +308,8 @@ function App() {
     if (Array.isArray(data?.processes)) setDashProcesses(data.processes)
   }, [api])
   useEffect(() => {
-    if (view !== 'dashboard') return undefined
+    // The dashboard shows running payloads; Get Payloads marks starter pack items that run without being installed.
+    if (view !== 'dashboard' && view !== 'storage') return undefined
     const first = setTimeout(refreshProcesses, 0)
     const interval = setInterval(refreshProcesses, 10000)
     return () => { clearTimeout(first); clearInterval(interval) }
@@ -330,6 +333,26 @@ function App() {
     for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
     return map
   }, [catalog])
+
+  // The catalog entry of an installed or USB item: its repository entry, else the entry an
+  // uploaded file is a copy of, else the entry with the same file name.
+  const catalogEntryOf = useCallback((d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
+    (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null,
+  [getRepoEntry, findRepoEntryById, byChecksum, catalogByNorm])
+  const sourceName = useCallback((x) => resolveSourceDisplayName({ source_url: x.source_url, source_name: x.source_name }, sources), [sources])
+
+  // Questions answered by a dialog: the promise settles when the dialog closes, however it closes.
+  const [depRequest, setDepRequest] = useState(null)
+  const askDependencies = (entry, plan) => new Promise((resolve) => setDepRequest({ entry, plan, resolve }))
+  const closeDependencies = (choice) => { depRequest?.resolve(choice); setDepRequest(null) }
+  const confirmResolveRef = useRef(null)
+  const askConfirm = (title, message) => new Promise((resolve) => {
+    confirmResolveRef.current = resolve
+    setConfirmModal({ show: true, title, message, onConfirm: () => { confirmResolveRef.current = null; setConfirmModal({ show: false }); resolve(true) } })
+  })
+  useEffect(() => {
+    if (!confirmModal.show && confirmResolveRef.current) { confirmResolveRef.current(false); confirmResolveRef.current = null }
+  }, [confirmModal.show])
 
   const showConfirm = (title, message, onConfirm) => {
     setConfirmModal({
@@ -527,17 +550,26 @@ function App() {
   const handleDelete = (slotOrFilename, customName) => {
     if (!slotOrFilename) return
     const name = customName || slotOrFilename
+    // Dependencies stay installed; the ones nothing else needs are offered, unticked.
+    const orphans = orphanedDependencies(slotOrFilename, items, catalogEntryOf, sources)
+    const alsoRemove = { current: new Set() }
     showConfirm(
       t("app.modals.delete_payload.title", "Delete Payload"),
-      t("app.modals.delete_payload.message", "Are you sure you want to remove {{fileName}}?", { fileName: name }),
+      <>
+        {t("app.modals.delete_payload.message", "Are you sure you want to remove {{fileName}}?", { fileName: name })}
+        <RemoveDependencies candidates={orphans} chosenRef={alsoRemove} />
+      </>,
       async () => {
-        const res = await mutationFetch(`/manage:delete?slot=${encodeURIComponent(slotOrFilename)}`)
-        if (!res.ok) {
-          addToast(`Delete failed (${res.status})`, 'error')
-          return
+        for (const slot of [slotOrFilename, ...alsoRemove.current]) {
+          const res = await mutationFetch(`/manage:delete?slot=${encodeURIComponent(slot)}`)
+          if (!res.ok) {
+            addToast(`Delete failed (${res.status})`, 'error')
+            break
+          }
+          const removed = slot === slotOrFilename ? name : (items.find((it) => it.slot === slot)?.name || slot)
+          addToast(t("app.toasts.payload_removed", "{{fileName}} removed", { fileName: removed }))
         }
         refreshPayloads()
-        addToast(t("app.toasts.payload_removed", "{{fileName}} removed", { fileName: name }))
       }
     )
   }
@@ -596,10 +628,11 @@ function App() {
     setTimeout(() => setDownloadModal({ show: false }), 800)
   }
 
-  const handleInstall = (p, sourceId, repoUrl, options = {}) => performInstall(p, sourceId, repoUrl, options)
+  const handleInstall = (p, sourceId, repoUrl, options = {}) => installWithDeps(p, sourceId, repoUrl, options)
 
   const performInstall = async (p, sourceId, repoUrl, options = {}) => {
     setConfirmModal({ show: false })
+    let installed = false
     const displayName = p.name || p.filename
     const payloadId = p.id || slug(p.name || p.filename)
     setInstallingPayloadId(payloadId)
@@ -626,6 +659,7 @@ function App() {
         if (data.refreshed) {
           fetchRemote(true)
         }
+        installed = true
       } else if (data?.conflict) {
         setDownloadModal({ show: false, name: '', progress: 0 })
         const conflict = data.conflict
@@ -649,7 +683,7 @@ function App() {
               replaceSlot: conflict.slot,
             }),
         })
-        return
+        return false
       } else {
         throw new Error(data?.message || t("app.toasts.install_failed", "Installation failed"))
       }
@@ -659,6 +693,44 @@ function App() {
       setInstallingPayloadId(null)
     }
     setTimeout(() => setDownloadModal({ show: false }), 800)
+    return installed
+  }
+
+  // Install with what the entry requires or recommends: asks first, installs the chosen
+  // dependencies in order, and stops when a required one fails. An update asks only when
+  // its new version needs more than what is installed.
+  const installWithDeps = async (p, sourceId, repoUrl, options = {}) => {
+    const entry = { ...p, source_url: p.source_url || repoUrl, source_id: p.source_id || sourceId }
+    const isUpdate = items.some((it) => it.kind === 'repo' && it.id === p.id && normalizeUrl(it.source_url) === normalizeUrl(entry.source_url))
+    const plan = planToAsk(resolvePlan(entry, { sources, items, firmware: selfUpdate?.firmware }), isUpdate)
+    if (plan.length) {
+      const choice = await askDependencies(entry, plan)
+      if (!choice) return false
+      const name = p.name || p.filename
+      for (const it of plan) {
+        const action = choice[it.key]
+        if (!it.target || (action !== 'install' && action !== 'replace')) continue
+        const sameSlot = it.copy?.kind === 'repo' && normalizeUrl(it.copy.source_url) === normalizeUrl(it.target.source_url)
+        const ok = await performInstall(it.target, it.target.source_id, it.target.source_url,
+          action === 'replace' && it.copy && !sameSlot ? { mode: 'replace', replaceSlot: it.copy.slot } : {})
+        if (ok) continue
+        if (it.level === 'requires') {
+          addToast(t("deps.required_failed", "{{name}} was not installed: {{dep}} is required and could not be installed.", { name, dep: it.target.name }), 'error')
+          return false
+        }
+        addToast(t("deps.recommended_failed", "{{dep}} could not be installed; {{name}} is installed without it.", { name, dep: it.target.name }), 'error')
+      }
+    }
+    return performInstall(p, sourceId, repoUrl, options)
+  }
+
+  // Details view: an entry's direct dependencies with their state, and what needs it.
+  const dependencyInfo = (payload, srcUrl) => {
+    const entry = { ...payload, source_url: payload.source_url || srcUrl }
+    return {
+      plan: resolvePlan(entry, { sources, items, firmware: selfUpdate?.firmware }).filter((it) => it.depth === 1),
+      neededBy: entry.id ? neededBy(entry, sources) : [],
+    }
   }
 
   // Payloads with an update (dashboard section above "Installed"); skipped versions left out.
@@ -673,7 +745,7 @@ function App() {
   }, [sources, items, selfUpdate, ignoredUpdates, demoUpdates])
   const updateAllListed = async () => {
     // One after another: the daemon installs one payload at a time.
-    for (const { payload, src } of updates) await performInstall(payload, src.id, src.url)
+    for (const { payload, src } of updates) await installWithDeps(payload, src.id, src.url)
   }
   // Every update notice leads to Get Payloads, filtered to the payloads with an update.
   const showUpdatesInStorage = () => { setStorageScrollTarget('updates'); navigate('storage') }
@@ -694,10 +766,20 @@ function App() {
   // Starter pack: install what is missing, then collect the pack in an autoload group
   // of its name. A new group is never loaded at startup; that stays the user's choice.
   const installPack = async (pack, name) => {
-    for (const entry of pack.missing) await performInstall(entry, entry.source_id, entry.source_url)
+    for (const entry of pack.missing) await installWithDeps(entry, entry.source_id, entry.source_url)
     const [list, current] = await Promise.all([api('/list_payloads'), api('/get_config')])
-    const slots = resolvePack(pack, findRepoEntryById, list?.items || [], selfUpdate?.firmware).list.map((x) => x.slot).filter(Boolean)
+    const installedNow = list?.items || []
+    const resolved = resolvePack(pack, findRepoEntryById, installedNow, selfUpdate?.firmware).list.filter((x) => x.slot)
+    let slots = resolved.map((x) => x.slot)
     if (!slots.length || !current) return
+    // Installed dependencies of the pack's payloads that the pack itself does not list.
+    const extra = resolved.flatMap((x) => groupDependencies(x.entry, { sources, items: installedNow })
+      .filter((d) => !slots.includes(d.slot)).map((d) => ({ ...d, of: x.slot })))
+    if (extra.length && await askConfirm(t("deps.pack_title", "Add dependencies to the group?"),
+      t("deps.pack_offer", "The pack's payloads work with {{deps}}. Add them to the group \"{{group}}\" too?",
+        { deps: [...new Set(extra.map((d) => d.name))].join(', '), group: name }))) {
+      for (const d of extra) slots = placeInGroup(slots, d.of, [d])
+    }
     await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots)) })
     addToast(t("starter.group_ready", "Autoload group \"{{name}}\" is ready", { name }))
   }
@@ -867,6 +949,13 @@ function App() {
         </div>
       </Modal>
 
+      <DependencyDialog
+        key={depRequest ? depRequest.entry.id || depRequest.entry.filename : 'none'}
+        request={depRequest}
+        sourceName={sourceName}
+        firmware={selfUpdate?.firmware || ''}
+        onClose={closeDependencies}
+      />
       <CleanupModal
         key={cleanupOpen ? 'open' : 'closed'}
         candidates={cleanupOpen ? cleanups : null}
@@ -1380,6 +1469,9 @@ function App() {
               payloadMeta={payloadMeta}
               onInstall={handleInstall}
               onInstallPack={installPack}
+              dependencyInfo={dependencyInfo}
+              sourceName={sourceName}
+              isRunning={(entry) => running.has(norm(entry.filename))}
               ignoredUpdates={ignoredUpdates}
               onDelete={handleDelete}
               onUpload={handleUpload}
@@ -1438,7 +1530,17 @@ function App() {
             <AutoloadGroups
               config={config}
               onSaveConfig={handleSaveConfig}
-              options={dashboardItems.map((d) => ({ key: d.isUsb ? d.path : d.slot, label: d.name || d.filename }))}
+              options={dashboardItems.map((d) => {
+                const entry = catalogEntryOf(d)
+                const installed = d.isUsb ? parsePayloadName(d.filename).version : d.version
+                return { key: d.isUsb ? d.path : d.slot, label: d.name || d.filename, version: installed || '', catalogVersion: entry?.version || '',
+                  newer: Boolean(installed && entry?.version && compareVersions(entry.version, installed) > 0) }
+              })}
+              dependenciesOf={(slot) => {
+                const it = items.find((i) => i.slot === slot)
+                const entry = it && catalogEntryOf(it)
+                return entry ? groupDependencies(entry, { sources, items }) : []
+              }}
               onRun={runGroup}
               runningGroup={runningGroup}
             />
