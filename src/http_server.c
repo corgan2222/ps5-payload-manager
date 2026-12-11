@@ -744,7 +744,8 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                                                (void *)assets_cache_appcache,
                                                MHD_RESPMEM_PERSISTENT);
         add_response_header(resp, "Content-Type", "text/cache-manifest");
-        add_response_header(resp, "Cache-Control", "no-cache, must-revalidate");
+        /* Never from the HTTP cache: a stale manifest keeps the old page in the application cache. */
+        add_response_header(resp, "Cache-Control", "no-store");
     } else if (strcmp(url, "/favicon.svg") == 0) {
         resp = create_buffer_response(assets_favicon_svg_len,
                                                (void *)assets_favicon_svg,

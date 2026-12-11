@@ -33,8 +33,15 @@ when changing headers alone. A normal release build with `make all` produces
 `pldmgr.elf` at the repository root.
 
 The page title is filled in when the embedded page header is generated, on
-every path: a candidate gets "- candidate" appended, `DEV=1` "- DEV". The asset
-generator refuses a page that still holds the title placeholder.
+every path: a candidate gets "- candidate" appended, `DEV=1` "- DEV". The
+version is read from `include/pldmgr.h` without a trailing carriage return.
+The cache manifest gets a hash of the embedded page, title and icons
+(`tools/gen_manifest.py`), so the PS5 browser replaces its cached page after
+every build that changes one of them. `include/assets_page_title.txt` changes
+only with the title and makes both headers follow a switch between release,
+candidate and DEV builds. The asset generator refuses any asset that still
+holds a `[[...]]` placeholder and a page title with a control character;
+`tests/run_gen_assets_tests.py` runs the real header rules on a fake build.
 
 ## Automated Deploy
 
