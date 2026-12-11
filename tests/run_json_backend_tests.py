@@ -105,6 +105,20 @@ def main():
                            process_names=["auto-ps5-mvfg.elf", "ps5-mvfg.elf", "bad name", 5, "x" * 32] + [f"p{i}" for i in range(9)]))
         assert actual == {"conflicts": [{"id": "ps5-mvfg-auto-mvfg120", "note": "Only one [may] run."}, {"repo": "o/n", "file": "a*.elf"}],
                           "process_names": ["auto-ps5-mvfg.elf", "ps5-mvfg.elf"] + [f"p{i}" for i in range(6)]}, actual
+        # Further ports: valid ones kept with a JSON-safe name; the main port, doubles, bad numbers
+        # and names dropped one by one; at most 8.
+        ports = [{"port": 9162, "name": "screenshots and videos"}, {"port": 9162, "name": "twice"},
+                 {"port": 9161, "name": "the main port"}, {"port": 0, "name": "zero"}, {"port": 70000, "name": "high"},
+                 {"port": "9163", "name": "a string"}, {"port": 9164, "name": ""}, {"port": 9165, "name": "x" * 61}, {"port": 9169, "name": "日" * 60},
+                 {"port": 9166, "name": "line\nbreak"}, {"port": 9167}, {"port": 9168, "name": 'say "hi" \\ 日本'},
+                 "text", 7, None]
+        actual = deps(dict(item, port=9161, ports=ports))
+        assert actual == {"ports": [{"port": 9162, "name": "screenshots and videos"},
+                                    {"port": 9169, "name": "日" * 60},
+                                    {"port": 9168, "name": 'say "hi" \\ 日本'}]}, actual
+        many = [{"port": 100 + i, "name": f"p{i}"} for i in range(10)]
+        assert len(deps(dict(item, ports=many))["ports"]) == 8
+        assert deps(dict(item, ports={"port": 1, "name": "n"})) == {}
         both = deps(dict(item, requires=[{"id": "a"}], conflicts=[{"id": "b"}]))
         assert list(both) == ["requires", "conflicts"], both
         nested = {"nested": item, "filename": "safe.elf", "url": item["url"]}

@@ -77,34 +77,47 @@ export function portHref(port, host) {
 }
 
 // Running payloads that may serve a web page: one entry per http port, with the payload it belongs to.
-// Whether a page really answers is checked by the caller.
+// Whether a page really answers is checked by the caller. A catalog entry's further ports (`ports`:
+// [{ port, name }]) are candidates too, marked `further` and named "<payload> · <port name>".
 export function webCandidates(processes = [], describe, host) {
   const byPort = new Map();
+  const further = [];
   for (const proc of processes) {
     if (!proc.is_daemon) continue;
     const { label, payload } = describe(proc);
+    const name = label || proc.name;
+    for (const extra of Array.isArray(payload?.ports) ? payload.ports : []) {
+      if (Number.isInteger(extra?.port) && extra.port > 0 && typeof extra.name === 'string' && extra.name)
+        further.push({ port: extra.port, url: portHref(extra.port, host), name: `${name} · ${extra.name}`, payload, further: true });
+    }
     const port = payloadPort(proc, payload);
     const url = portHref(port, host);
     if (!url?.startsWith('http:') || byPort.has(port)) continue;
-    byPort.set(port, { port, url, name: label || proc.name, payload });
+    byPort.set(port, { port, url, name, payload });
   }
+  // A main port wins over a further port of another payload.
+  for (const f of further) if (f.url?.startsWith('http:') && !byPort.has(f.port)) byPort.set(f.port, f);
   return [...byPort.values()].sort((a, b) => a.port - b.port);
 }
 
-// The console's web ports ({port, title} from /web_ports) as list entries. A running payload known to
-// use the port gives its name and icon, else the page title, else the port number names it.
+// The PS5's web ports ({port, title} from /web_ports) as list entries. A running payload known to
+// use the port as its main port gives its name and icon, else the page title, else the port number
+// names it. A further port of a running payload keeps its own page title when it has one; without
+// one it is "<payload> · <port name>" with the payload's icon.
 export function webInterfaces(ports = [], candidates = [], host) {
   const byPort = new Map(candidates.map((c) => [c.port, c]));
   const found = ports
     .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
     .map((p) => {
       const known = byPort.get(p.port);
-      return { port: p.port, url: `http://${host}:${p.port}`, name: known?.name || p.title || `Port ${p.port}`, title: p.title || '', payload: known?.payload || null };
+      const name = known?.further ? p.title || known.name : known?.name || p.title || `Port ${p.port}`;
+      return { port: p.port, url: `http://${host}:${p.port}`, name, title: p.title || '', payload: known?.payload || null };
     });
-  // A running payload with a known web port that the console's port search did not report is
-  // listed too: the search asks each port once on loopback and can miss a page.
+  // A running payload with a known web port that the PS5's port search did not report is
+  // listed too: the search asks each port once on loopback and can miss a page. Not a further
+  // port: those are often no page at all, so only one the search found is named.
   const seen = new Set(found.map((w) => w.port));
-  const known = candidates.filter((c) => c.port > 0 && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:'))
+  const known = candidates.filter((c) => c.port > 0 && !c.further && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:'))
     .map((c) => ({ port: c.port, url: `http://${host}:${c.port}`, name: c.name || `Port ${c.port}`, title: '', payload: c.payload || null }));
   return [...found, ...known];
 }

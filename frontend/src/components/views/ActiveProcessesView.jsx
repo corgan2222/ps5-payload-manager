@@ -198,7 +198,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
               <a key={w.port} href={w.url} target="_blank" rel="noopener noreferrer"
                 className="glass-card rounded-2xl p-4 flex items-center gap-4 border-white/10 hover:border-ps-blue/50 hover:bg-ps-blue/5 transition-all">
                 {w.payload?.icon
-                  ? <PayloadIcon icon={w.payload.icon} name={w.name} className="w-10 h-10 text-lg shrink-0" />
+                  ? <PayloadIcon icon={w.payload.icon} name={w.payload.filename || w.name} className="w-10 h-10 text-lg shrink-0" />
                   : <div className="p-2.5 rounded-xl bg-ps-blue/10 text-ps-blue shrink-0"><Globe className="w-5 h-5" /></div>}
                 <div className="min-w-0 flex-1">
                   <div className="text-white font-bold truncate">{w.name}</div>
@@ -252,7 +252,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                 )}>
                   <div className="flex items-center space-x-4 min-w-0 flex-1">
                     {payload?.icon ? (
-                      <PayloadIcon icon={payload.icon} name={p.name} className="w-12 h-12 text-xl shrink-0" />
+                      <PayloadIcon icon={payload.icon} name={payload.filename || p.name} className="w-12 h-12 text-xl shrink-0" />
                     ) : (
                       <div className={cn(
                         "p-3 rounded-xl flex-shrink-0",

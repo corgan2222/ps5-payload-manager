@@ -276,6 +276,59 @@ static int process_names_member(const char *key, const char *start, const char *
     return 0;
 }
 
+/* "ports": further ports besides "port", [{ "port": 9162, "name": "screenshots and videos" }].
+ * A port 1..65535 that is not the main port and not listed twice, a name of 1 to 60 characters
+ * without control characters; at most 8. A malformed item is dropped on its own. */
+typedef struct { int port; int seen; } PortNumber;
+
+static int port_number_member(const char *key, const char *start, const char *end, void *context) {
+    PortNumber *n = context;
+    if (strcmp(key, "port")) return 0;
+    n->seen++;
+    long value = 0;
+    if (start >= end || end - start > 5) return 0;
+    for (const char *c = start; c < end; c++) { if (*c < '0' || *c > '9') return 0; value = value * 10 + (*c - '0'); }
+    if (value >= 1 && value <= 65535) n->port = (int)value;
+    return 0;
+}
+
+static int extra_port_value(const char *start, const char *end, void *context) {
+    DepContext *c = context;
+    if (*start != '{') { dep_drop(c, "port not an object"); return 0; }
+    PortNumber n = { 0, 0 };
+    char name[4 * 60 + 1];
+    if (json_visit_object(start, end, port_number_member, &n) || n.seen != 1 || !n.port) { dep_drop(c, "invalid port"); return 0; }
+    size_t characters = 0;
+    if (json_extract_string(start, end, "name", name, sizeof(name)) == JSON_STRING_OK)
+        for (const char *ch = name; *ch; ch++) if (((unsigned char)*ch & 0xc0) != 0x80) characters++;
+    if (!characters || characters > 60 || !dep_text_valid(name, 1)) { dep_drop(c, "invalid port name"); return 0; }
+    if (n.port == c->item->port) return 0;
+    char seen[16];
+    snprintf(seen, sizeof(seen), "{\"port\":%d,", n.port);
+    const char *list = strstr(c->item->deps, ",\"ports\":[");
+    if (list && strstr(list, seen)) return 0;
+    if (c->count >= REPOSITORY_MAX_DEPENDENCIES) { dep_drop(c, "more than 8"); return 0; }
+    char name_e[6 * sizeof(name)];
+    if (pldmgr_json_escape(name, name_e, sizeof(name_e)) ||
+        dep_append(c, "%s{\"port\":%d,\"name\":\"%s\"}", c->written ? "," : "", n.port, name_e)) { dep_drop(c, "no room left"); return 0; }
+    c->count++;
+    c->written++;
+    return 0;
+}
+
+static int extra_ports_member(const char *key, const char *start, const char *end, void *context) {
+    DepContext *c = context;
+    if (strcmp(key, "ports") || c->seen) return 0;
+    c->seen = 1;
+    if (*start != '[') { dep_drop(c, "not an array"); return 0; }
+    size_t mark = c->used;
+    if (dep_append(c, ",\"ports\":[")) return 0;
+    c->written = 0;
+    json_visit_array(start, end, extra_port_value, c);
+    if (!c->written || dep_append(c, "]")) { c->used = mark; c->item->deps[mark] = 0; }
+    return 0;
+}
+
 static void parse_dependencies(const char *start, const char *end, RepoPayload *item) {
     DepContext c = { item, "requires", 0, 0, 0, 0 };
     item->deps[0] = 0;
@@ -292,6 +345,10 @@ static void parse_dependencies(const char *start, const char *end, RepoPayload *
     c.seen = 0;
     c.count = 0;
     json_visit_object(start, end, process_names_member, &c);
+    c.level = "ports";
+    c.seen = 0;
+    c.count = 0;
+    json_visit_object(start, end, extra_ports_member, &c);
 }
 
 typedef struct {
