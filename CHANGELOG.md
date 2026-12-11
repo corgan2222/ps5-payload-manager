@@ -4,7 +4,8 @@
 
 ### 🚀 Features & UX Improvements
 * **Lists load again by themselves**: A payload list that could not be loaded, for example because nanoDNS was not running yet when Payload Manager started, is tried again about once a minute in the background until it loads, also while no browser is open. Get Payloads says so ("Could not be loaded. Next attempt at 14:05") and shows the list as soon as it arrived, without reloading the page. A list that loaded before and now fails keeps its saved copy, marked as not updated. Opening the page no longer waits for a list that just failed, and startup and autoload never wait for the lists.
-* **Updates lead to the details**: "Show in Get Payloads" in the dashboard's update section, a counter on *Get Payloads* in the menu and the newer-version hint of a USB card open Get Payloads with only the payloads that have an update ("Updates" filter), reachable with the controller.
+* **Updates in one place**: The dashboard's update section is where updates happen. Its "Update all" first lists every payload it will update with the installed and the new version, then updates them one after another and shows the state of each. A payload that needs more asks first; one that fails is marked "Not updated" and the rest goes on. In Get Payloads, "Show updates (N)" (before: "Update all") leads there, with the controller's focus on "Update all". "Show in Get Payloads" goes the other way, to the catalog entries with an update ("Updates" filter) and their details. The counter on *Get Payloads* in the menu counts the same updates.
+* **USB files with a newer version**: The update section lists USB files the catalog has a newer version of in its own "On USB" group, with "Install from repo (vX)"; the file on the USB drive stays as it is, and "Update all" leaves the group out. A USB file older than an installed copy of the same payload is shown there as information only, without an action, and is not counted. The USB card's "Newer" hint, the update section and the autoload groups follow the same rule; a pre-release counts as newer than an older stable version, as for every update.
 * **Uploaded payloads say more than "payload.elf"**:
   * An uploaded file that is byte for byte a catalog payload (same SHA-256) gets that payload's name, version, category and GitHub link, marked "Recognised: ...".
   * A details button on the card of an uploaded payload shows its size, upload time, source, SHA-256, the ELF header, and a version, text and links found in the file, read without starting it.
@@ -21,6 +22,10 @@
 * **Running, not installed**: A starter pack payload that runs, sent to the ELF loader directly, but has no copy in Payload Manager says so instead of only counting as missing.
 * **For developers**: `/processes_list` has `start` and `launched_path`, local entries in `/list_payloads` have `checksum` and the user's details, `/repository_payloads` entries carry `requires` and `recommends`, and there are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status` (see [PAYLOAD_API.md](PAYLOAD_API.md)). A candidate or DEV build shows a proper page title instead of a placeholder.
 * Translations for all new texts in the 20 languages (machine-translated).
+
+### 🛠️ Bug Fixes
+* **Old page after a new build**: The PS5 browser keeps the page in its application cache and loads it again only when the cache manifest changes. A build made without the release script left the manifest unchanged, so the browser went on showing the old page and title. The manifest now carries a hash of the embedded page, its title and the icons on every build path, is never taken from the HTTP cache, and the page reloads itself once into the new version.
+* **Page title on a Windows checkout**: The version in the page title no longer ends in a line-break character.
 
 ## v0.7.5 (Payload Manager NG)
 
