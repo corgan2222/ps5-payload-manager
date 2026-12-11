@@ -1502,7 +1502,7 @@ function App() {
                       .filter(([, , cards]) => cards.length > 0)
                       .map(([id, title, cards], index) => (
                         <Section key={id} id={id} title={title} count={cards.length}
-                          className={(index > 0 || updatesSectionState(updates, usbUpdates).show) && "border-t border-white/10 pt-8 md:pt-12"}>
+                          className={(index > 0 || updatesSectionState(updates, usbUpdates, Object.keys(ignoredUpdates).length).show) && "border-t border-white/10 pt-8 md:pt-12"}>
                           <div className={gridCols}>
                             {cards}
                           </div>

@@ -65,6 +65,8 @@ test('updates section: shown only when something can be updated or installed', (
   // Mixed: both counts, "Update all" for the installed ones.
   assert.deepEqual(updatesSectionState([update], [offer, info]), { show: true, updateAll: true, installed: 1, usbOffers: 1 });
   assert.equal(updatesSectionState([], []).show, false);
+  // Only skipped versions: the section stays, for "Show N skipped", without "Update all".
+  assert.deepEqual(updatesSectionState([], [info], 2), { show: true, updateAll: false, installed: 0, usbOffers: 0 });
 });
 
 test('updates: a broken ignore list is treated as empty', () => {

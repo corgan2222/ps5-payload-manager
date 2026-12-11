@@ -43,14 +43,15 @@ export function listUpdates(sources = [], items = [], self = null, ignored = {})
 
 /**
  * What the dashboard's "Updates available" section shows. It appears only when something can be
- * updated or installed: an installed update or a USB file without an installed copy. USB rows that
- * are information only ("older than your installed copy") ride along when it appears anyway and
- * otherwise stay on their USB cards. "Update all" covers installed updates only.
+ * updated or installed (an installed update, a USB file without an installed copy) or skipped
+ * versions can be brought back ("Show N skipped"). USB rows that are information only ("older
+ * than your installed copy") ride along when it appears anyway and otherwise stay on their USB
+ * cards. "Update all" covers installed updates only.
  */
-export function updatesSectionState(updates = [], usbUpdates = []) {
+export function updatesSectionState(updates = [], usbUpdates = [], skipped = 0) {
   const usbOffers = (usbUpdates || []).filter((u) => !u.installed).length;
   const installed = (updates || []).length;
-  return { show: installed > 0 || usbOffers > 0, updateAll: installed > 0, installed, usbOffers };
+  return { show: installed > 0 || usbOffers > 0 || skipped > 0, updateAll: installed > 0, installed, usbOffers };
 }
 
 /**
