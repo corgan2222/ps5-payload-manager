@@ -45,7 +45,7 @@ import { setCollapsed } from './utils/sections'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
-import { runningPayloads, runningCards, norm, assignPorts, declaredProcessOwner, ambiguousFiles } from './utils/processPayload'
+import { runningPayloads, runningCards, norm, assignPorts, declaredProcessOwner, ambiguousFiles, processIdentities } from './utils/processPayload'
 import { conflictPartners } from './utils/conflicts'
 import { catalogByChecksum, recognisedEntry, localCardFacts } from './utils/localPayload'
 import { formatClockTime } from './utils/syncTime'
@@ -472,6 +472,12 @@ function App() {
 
     return list
   }, [items, usbPayloads, isBlockedUsb])
+
+  // Who each running process is, decided once for the dashboard and Active Processes alike.
+  const identify = useCallback((processes) => processIdentities(processes, {
+    entries: processEntries, history: launchHistory, declared: declaredOwner,
+    items: dashboardItems, autoload: autoloadKeys, entryOf: catalogEntryOf,
+  }), [processEntries, launchHistory, declaredOwner, dashboardItems, autoloadKeys, catalogEntryOf])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
@@ -1266,7 +1272,7 @@ function App() {
             const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
               (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null
             // A copy in the autoload sequence (base list and groups loaded at startup) is the one that runs.
-            const runCards = runningCards(dashboardItems, running, launchHistory, autoloadKeys, entryOf)
+            const runCards = runningCards(dashboardItems, running, launchHistory, autoloadKeys, catalogEntryOf)
             const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
             const all = [...activeFavoriteItems, ...unfavorited]
@@ -1708,6 +1714,7 @@ function App() {
               ip={ip}
               items={items}
               launchHistory={launchHistory}
+              identify={identify}
               addToast={addToast}
               showConfirm={showConfirm}
             />

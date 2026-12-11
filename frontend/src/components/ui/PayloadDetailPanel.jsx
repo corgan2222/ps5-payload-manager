@@ -127,6 +127,9 @@ const PayloadDetailPanel = ({
   sourceName,
   externalLinkUrl: propExternalLinkUrl,
   setExternalLinkUrl: propSetExternalLinkUrl,
+  // An app from the Apps tab brings its own actions (install, update, remove) and facts (sizes).
+  actions = null,
+  facts = null,
 }) => {
   const { t } = useTranslation();
   const [detailsHtml, setDetailsHtml] = useState(null);
@@ -319,6 +322,9 @@ const PayloadDetailPanel = ({
               {payload.description}
             </p>
           )}
+          {facts && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-500">{facts}</div>
+          )}
           {statusInfo?.alsoInstalledFrom && (
             <p className="text-xs sm:text-sm text-amber-400/90 font-medium pt-1">
               {t("storage_hub.also_installed_hint", "Also installed from {{source}}", { source: statusInfo.alsoInstalledFrom })}
@@ -328,7 +334,7 @@ const PayloadDetailPanel = ({
 
         {/* Action Button: Compact, nicely proportioned */}
         <div className="shrink-0 w-full sm:w-auto md:self-start pt-1 flex flex-col gap-2">
-          {(() => {
+          {actions ? <div className="flex flex-col items-stretch sm:items-end gap-2">{actions}</div> : (() => {
             const buttonAction = statusInfo ? statusInfo.buttonAction : (isUpdate ? 'update' : (isInstalled ? 'reinstall' : 'install'));
 
             if (isInstalling) {

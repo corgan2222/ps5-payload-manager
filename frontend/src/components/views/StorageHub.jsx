@@ -19,9 +19,9 @@ import ExternalLinkModal from '../ui/ExternalLinkModal'
 import Section from '../ui/Section'
 import GroupChips from '../ui/GroupChips'
 import PackageInstallDialog from '../ui/PackageInstallDialog'
-import PackagesView from './PackagesView'
+import PackagesView, { PackageActions, PackageFacts } from './PackagesView'
 import usePackageInstall from '../../hooks/usePackageInstall'
-import { packageCatalog, packagePayloads, categoryLabel, categoryCounts, groupCounts, groupOf, groupName } from '../../utils/packages'
+import { packageCatalog, packagePayloads, categoryLabel, categoryCounts, groupCounts, groupOf, groupName, appDetail } from '../../utils/packages'
 import { installedPackages, removePackage } from '../../utils/packageApi'
 import { apiFetch } from '../../utils/mutationRequest'
 
@@ -104,6 +104,17 @@ const StorageHub = ({
   const selectedPayload = selectedPayloadProp !== undefined ? selectedPayloadProp : localSelectedPayload
   const setSelectedPayload = onSelectPayload || setLocalSelectedPayload
   const [savedScroll, setSavedScroll] = useState(0)
+  // An app of the Apps tab whose details are open (same details view as a payload).
+  const [selectedApp, setSelectedApp] = useState(null)
+  const openApp = (pkg) => {
+    const mainEl = document.querySelector('main')
+    if (mainEl) { setSavedScroll(mainEl.scrollTop); mainEl.scrollTop = 0 }
+    setSelectedApp(pkg)
+  }
+  const closeApp = () => {
+    setSelectedApp(null)
+    setTimeout(() => { const mainEl = document.querySelector('main'); if (mainEl) mainEl.scrollTop = savedScroll }, 0)
+  }
 
   const handlePayloadSelect = (payloadData) => {
     const mainEl = document.querySelector('main')
@@ -384,6 +395,28 @@ const StorageHub = ({
     }
 
     onInstall(payload, srcId, srcUrl)
+  }
+
+  if (selectedApp && tab === 'apps') {
+    // The entry as the list has it now, so an install or removal shows at once.
+    const pkg = apps.find((a) => a.id === selectedApp.id) || selectedApp
+    const detail = appDetail(pkg, installedApps)
+    return (
+      <div className="w-full min-w-0 max-w-full">
+        <PackageInstallDialog job={pkgInstall.job} freeBytes={installedApps?.free_bytes} onHide={pkgInstall.hide} />
+        <PayloadDetailPanel
+          payload={detail.payload}
+          isInstalled={detail.isInstalled}
+          isUpdate={detail.isUpdate}
+          externalLinkUrl={externalLinkUrl}
+          setExternalLinkUrl={setExternalLinkUrl}
+          onClose={closeApp}
+          facts={<PackageFacts pkg={pkg} />}
+          actions={<PackageActions pkg={pkg} state={detail.state} installing={pkgInstall.job?.pkg.id === pkg.id} busy={Boolean(pkgInstall.job)}
+            onInstall={(p) => pkgInstall.start(p)} onRemove={handleRemovePackage} onOpenRepo={setExternalLinkUrl} />}
+        />
+      </div>
+    )
   }
 
   if (selectedPayload && !resolvedPayloadData && (loading || !repoData)) {
@@ -702,6 +735,7 @@ const StorageHub = ({
           onInstall={(pkg) => pkgInstall.start(pkg)}
           onRemove={handleRemovePackage}
           onOpenRepo={setExternalLinkUrl}
+          onOpen={openApp}
           search={search}
           sortMode={sortMode}
         />

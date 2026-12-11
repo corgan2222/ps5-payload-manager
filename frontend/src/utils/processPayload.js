@@ -255,3 +255,27 @@ export function runningCards(items = [], running = new Map(), history = [], auto
   }
   return cards;
 }
+
+/**
+ * Who each running process is, the way the dashboard decides it: pid -> { item, entry, name,
+ * candidates }. The same runningPayloads and runningCards the dashboard uses, so Active
+ * Processes and the dashboard can never disagree. `item` is the dashboard item the process
+ * marks (installed or USB), `entry` its catalog entry (or the catalog entry the process was
+ * resolved to without an item), `candidates` the names of several entries a process name may
+ * belong to (neutral). ctx: { entries, history, declared, items, autoload, entryOf }.
+ */
+export function processIdentities(processes = [], ctx = {}) {
+  const { entries = [], history = [], declared = () => null, items = [], autoload = [], entryOf = () => null } = ctx;
+  const running = runningPayloads(processes, entries, history, declared);
+  const cards = runningCards(items, running, history, autoload, entryOf);
+  const itemOfRun = new Map([...cards].map(([key, run]) => [run, items.find((d) => d.key === key)]));
+  const out = new Map();
+  for (const [key, run] of running) {
+    const item = itemOfRun.get(run) || null;
+    const entry = (item && entryOf(item)) || (run.file ? entries.find((e) => e.filename === run.file) : null) ||
+      entries.find((e) => norm(e.filename) === key) || null;
+    const name = run.candidates?.length > 1 ? '' : entry?.name || item?.display_name || item?.name || '';
+    for (const pid of run.pids) out.set(pid, { item, entry, name, candidates: run.candidates?.length > 1 ? run.candidates : null });
+  }
+  return out;
+}

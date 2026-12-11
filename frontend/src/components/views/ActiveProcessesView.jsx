@@ -38,7 +38,7 @@ const Switch = ({ checked, onChange, label }) => (
   </label>
 )
 
-const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory = [] }) => {
+const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory = [], identify = null }) => {
   const { t } = useTranslation()
   const [processes, setProcesses] = useState([])
   const [loading, setLoading] = useState(true)
@@ -69,13 +69,21 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
     [sources]
   )
 
+  // Payload processes: the dashboard's own attribution (identify), so both pages name them alike.
+  // Other processes, and the page without it: the name heuristics alone.
+  const identities = useMemo(() => (identify ? identify(processes) : new Map()), [identify, processes])
   const describe = useCallback((proc) => {
-    const match = resolveProcessPayload(proc.name, catalog, launchHistory)
     const system = SYSTEM_PROCESSES[proc.name]
+    const known = identities.get(proc.pid)
+    if (known) {
+      const label = proc.title_name || known.name || (system ? t(`active_processes.system.${proc.name}`, system) : null)
+      return { label, payload: known.entry, version: known.item?.version || known.entry?.version || '', candidates: known.candidates }
+    }
+    const match = resolveProcessPayload(proc.name, catalog, launchHistory)
     const label = proc.title_name || match?.name ||
       (system ? t(`active_processes.system.${proc.name}`, system) : null)
-    return { label, payload: match?.payload || null }
-  }, [catalog, launchHistory, t])
+    return { label, payload: match?.payload || null, version: match?.payload?.version || '', candidates: null }
+  }, [identities, catalog, launchHistory, t])
 
   // Web interfaces: every port that serves a page, with the page's title. A payload from the catalog
   // with that port lends its name and icon.
@@ -237,7 +245,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
           <div className="grid grid-cols-1 gap-4">
             {filteredProcesses.map((p) => {
               const critical = p.name === 'pldmgr.elf' || p.name === 'elfldr.elf';
-              const { label, payload } = describe(p)
+              const { label, payload, version, candidates } = describe(p)
               return (
                 <div key={p.pid} className={cn(
                   "glass-card p-4 md:p-6 rounded-2xl flex flex-row items-center justify-between gap-4 border-white/10 hover:border-ps-blue/20 transition-all bg-white/[0.01]"
@@ -254,7 +262,15 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                       </div>
                     )}
                     <div className="min-w-0 flex-1 space-y-1">
-                      <h3 className="text-xl font-bold text-white break-words">{label || p.name}</h3>
+                      <h3 className="text-xl font-bold text-white break-words">
+                        {label || p.name}
+                        {label && version && <span className="ml-2 align-middle text-xs font-mono font-bold text-zinc-300 bg-white/10 px-1.5 py-0.5 rounded uppercase">{version}</span>}
+                      </h3>
+                      {candidates && (
+                        <p className="text-sm text-amber-300 break-words">
+                          {t("running.may_be", "May be: {{list}}", { list: `${candidates.slice(0, -1).join(', ')} ${t("running.or", "or")} ${candidates[candidates.length - 1]}` })}
+                        </p>
+                      )}
                       {label && <p className="text-xs font-mono text-zinc-400 break-all">{p.name}</p>}
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-zinc-500 uppercase tracking-wider">
                         {p.title_id && <span>ID: <span className="text-zinc-300">{p.title_id}</span></span>}
