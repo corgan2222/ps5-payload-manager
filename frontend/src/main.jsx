@@ -7,6 +7,7 @@ import { RepositoryProvider } from './contexts/RepositoryContext'
 import ErrorBoundary from './components/ui/ErrorBoundary'
 import './i18n'
 import { isPS5 } from './utils/helpers'
+import { isNetworkFailure } from './utils/networkFailure'
 
 // index.css raises the smallest text sizes one step on the console (see .ps5 there).
 if (isPS5) document.documentElement.classList.add('ps5')
@@ -67,6 +68,12 @@ if (typeof window !== 'undefined') {
   });
 
   window.addEventListener('unhandledrejection', (event) => {
+    // A failed request is no crash: the page retries on its own (see utils/networkFailure.js).
+    if (isNetworkFailure(event.reason)) {
+      console.warn('Request failed, not shown as an error:', event.reason);
+      event.preventDefault();
+      return;
+    }
     console.error('Unhandled rejection caught:', event);
     showGlobalError('Unhandled Promise Rejection', event.reason);
   });
