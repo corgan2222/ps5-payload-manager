@@ -140,4 +140,4 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         print('Port scopes: bind probing tells wildcard, loopback-only and LAN-only listeners apart; ' + result.stderr.strip())
         result = subprocess.run([str(binary), 'web-bind'], capture_output=True, text=True, timeout=30)
         assert result.returncode == 0 and json.loads(result.stdout) == {'web_bind': True}, result.stderr
-        print('Web ports: bind probing lists ports held for the network, a loopback-only port in neither list')
+        print('Web ports: bind probing lists ports held for the network, a loopback-only port in neither list ' + result.stderr.strip())

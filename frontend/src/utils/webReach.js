@@ -27,7 +27,7 @@ export function usableReach(reach, ownPort) {
   return null;
 }
 
-const defaultFetch =(url, signal) => fetch(url, { mode: 'no-cors', cache: 'no-store', signal });
+const defaultFetch = (url, signal) => fetch(url, { mode: 'no-cors', cache: 'no-store', signal });
 
 /**
  * Asks each port for "/" over the network, at most `limit` at a time, each for `timeout` ms.
@@ -42,11 +42,16 @@ export async function checkReach(ports, host, { fetcher = defaultFetch, limit = 
   const worker = async () => {
     while (todo.length) {
       const port = todo.shift();
+      // A plain timer, not AbortSignal.timeout: Node does not wait for the latter's timer.
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeout);
       try {
-        await fetcher(`http://${host}:${port}/`, AbortSignal.timeout(timeout));
+        await fetcher(`http://${host}:${port}/`, controller.signal);
         result.set(port, 'yes');
       } catch {
         result.set(port, 'no');
+      } finally {
+        clearTimeout(timer);
       }
     }
   };

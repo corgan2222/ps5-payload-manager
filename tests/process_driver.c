@@ -202,21 +202,23 @@ static int listen_on(in_addr_t address, unsigned short *port) {
     return fd;
 }
 
+/* The machine's LAN address, 0 when it has none (a container without a network). */
 static in_addr_t lan_address(void) {
     char ip[64];
     struct in_addr lan;
-    assert(!pldmgr_get_local_ip(ip, sizeof(ip)) && inet_pton(AF_INET, ip, &lan) == 1);
+    if (pldmgr_get_local_ip(ip, sizeof(ip)) || inet_pton(AF_INET, ip, &lan) != 1) return 0;
     return lan.s_addr;
 }
 
-/* Three listeners next to each other in a high range: wildcard, loopback only, LAN address only. */
+/* Three listeners next to each other in a high range: wildcard, loopback only, LAN address only
+ * (without a LAN address the third is left out: fds[2] = -1). */
 static unsigned short three_listeners(in_addr_t lan, int fds[3]) {
     for (unsigned base = 40000 + (unsigned)(getpid() % 2000) * 10; base < 60000; base += 10) {
         unsigned short p[3] = { (unsigned short)(base + 1), (unsigned short)(base + 3), (unsigned short)(base + 5) };
         fds[0] = listen_on(htonl(INADDR_ANY), &p[0]);
         fds[1] = fds[0] < 0 ? -1 : listen_on(htonl(INADDR_LOOPBACK), &p[1]);
-        fds[2] = fds[1] < 0 ? -1 : listen_on(lan, &p[2]);
-        if (fds[2] >= 0) return (unsigned short)base;
+        fds[2] = fds[1] < 0 || !lan ? -1 : listen_on(lan, &p[2]);
+        if (fds[1] >= 0 && (fds[2] >= 0 || !lan)) return (unsigned short)base;
         for (int i = 0; i < 3; i++) if (fds[i] >= 0) close(fds[i]);
     }
     assert(!"no free port range");
@@ -235,6 +237,10 @@ static void bind_scope_checks(void) {
     in_addr_t lan = lan_address();
     int fds[3];
     unsigned short base = three_listeners(lan, fds);
+    /* Without a LAN address 127.0.0.2 stands in for it (on Linux all of 127/8 is local): wildcard
+     * and loopback-only listeners still tell apart; the LAN-only case is skipped. */
+    in_addr_t other = lan ? lan : htonl(0x7f000002);
+    if (!lan) fprintf(stderr, "no LAN address: LAN-only case skipped; ");
     int fd = socket(AF_INET, SOCK_STREAM, 0);
     struct sockaddr_in a = {0};
     a.sin_family = AF_INET;
@@ -247,26 +253,26 @@ static void bind_scope_checks(void) {
     /* Scopes in the range, and nobody saw a connection (no accept is pending). */
     PortScope held[16];
     long long elapsed = -1;
-    int n = port_scopes(lan, base, base + 9, held, 16, &elapsed);
-    assert(n == 3 && elapsed >= 0);
+    int n = port_scopes(other, base, base + 9, held, 16, &elapsed);
+    assert(n == (lan ? 3 : 2) && elapsed >= 0);
     assert(held[0].port == base + 1 && held[0].scope == PORT_SCOPE_NETWORK);
     assert(held[1].port == base + 3 && held[1].scope == PORT_SCOPE_LOOPBACK);
-    assert(held[2].port == base + 5 && held[2].scope == PORT_SCOPE_LAN);
-    for (int i = 0; i < 3; i++) {
+    assert(!lan || (held[2].port == base + 5 && held[2].scope == PORT_SCOPE_LAN));
+    for (int i = 0; i < (lan ? 3 : 2); i++) {
         int flags = fcntl(fds[i], F_GETFL, 0);
         assert(fcntl(fds[i], F_SETFL, flags | O_NONBLOCK) == 0 && accept(fds[i], NULL, NULL) < 0 && errno == EAGAIN);
         close(fds[i]);
     }
     /* The full range, timed as the PS5 runs it. */
-    assert(port_scopes(lan, 1, 65535, held, 16, &elapsed) >= 0);
+    assert(port_scopes(other, 1, 65535, held, 16, &elapsed) >= 0);
     fprintf(stderr, "bind probe of 65535 ports: %lld ms\n", elapsed);
 }
 
 /* The bind probe in the background search: the probe page on the wildcard (it stands for Payload
- * Manager's own port), a 403 on the wildcard ("other"), a loopback-only page (in neither list). */
+ * Manager's own port), a 403 on the wildcard ("other"), a loopback-only page (in neither list).
+ * Without a LAN address binding cannot tell, and the connect scan has to run instead. */
 static void web_bind_check(void) {
     in_addr_t lan = lan_address();
-    (void)lan;
     unsigned short probe = 0, denied = 0, inside = 0;
     probe_listener = listen_on(htonl(INADDR_ANY), &probe);
     denied_listener = listen_on(htonl(INADDR_ANY), &denied);
@@ -283,6 +289,14 @@ static void web_bind_check(void) {
     for (int i = 0; i < 100 && strstr(output, "\"scanning\":true"); i++) {
         usleep(100000);
         assert(web_ports_json(output, sizeof(output)));
+    }
+    if (!lan) {
+        snprintf(expected, sizeof(expected), "{\"port\":%u,\"title\":\"Probe Page\"}", probe);
+        assert(strstr(output, "\"scanning\":false") && strstr(output, "\"source\":\"scan\"") && strstr(output, expected));
+        assert(port_scope_diag_json(output, sizeof(output)) && strstr(output, "\"lan\":\"\",\"elapsed_ms\":0,\"held\":0"));
+        fprintf(stderr, "no LAN address: connect scan instead");
+        close(inside_fd);
+        return;
     }
     snprintf(expected, sizeof(expected), "\"source\":\"bind\",\"ports\":[{\"port\":%u,\"title\":\"Probe Page\"}],\"other\":[{\"port\":%u}]}",
              probe, denied);
