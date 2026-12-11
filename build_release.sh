@@ -37,7 +37,8 @@ fi
 
 # 3. Build native ELF via Docker
 echo "[2/3] Building native ELF via Docker..."
-docker run --rm -v "$(pwd)":/src -w /src $IMAGE_NAME make clean all > /dev/null 2>&1
+# Only the release workflow sets RELEASE=1; run by hand, this builds a "DEV <time>" labelled ELF.
+docker run --rm -v "$(pwd)":/src -w /src $IMAGE_NAME make clean all RELEASE="${RELEASE:-0}" > /dev/null 2>&1
 
 if [ $? -ne 0 ]; then
     echo "      !!! ELF build FAILED!"

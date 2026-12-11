@@ -105,12 +105,22 @@ frontend-build:
 # The version without quotes and without the carriage return a Windows checkout
 # leaves at the end of the line ("v0.7.6\r" in the page title otherwise).
 MENU_VERSION := $(strip $(shell sed -n 's/^.define MENU_VERSION "\([^"]*\)".*/\1/p' include/pldmgr.h | tr -d '\r'))
+# Only the release workflow sets RELEASE=1 (through build_release.sh). Every other
+# build - plain make, a candidate (make ELF=...), DEV=1 - shows "DEV" and its build
+# time next to the version in the menu, the page title and the start notification,
+# so a forgotten flag never gives a local build a bare version. The time is the
+# build host's clock with its zone: in the SDK container that is UTC unless
+# docker gets -e TZ=<zone>. The home-screen tile gets " DEV" without the time: a
+# new title reinstalls the tile, and that should not happen on every local build.
+# MENU_VERSION in the C code stays bare, so update checks compare the bare version.
+BUILD_TIME ?= $(shell date +"%Y-%m-%d %H:%M %Z")
+BUILD_LABEL := $(if $(filter 1,$(RELEASE)),, DEV $(strip $(subst ',,$(BUILD_TIME))))
+VERSION_LABEL := $(MENU_VERSION)$(BUILD_LABEL)
+CFLAGS += -DPLDMGR_BUILD_LABEL='"$(BUILD_LABEL)"' -DPLDMGR_TILE_LABEL='"$(if $(filter 1,$(RELEASE)),, DEV)"'
 # The page title and the manifest's build hash are filled in by the header rules
-# below, so every ELF path gets them: a release build, a candidate (make ELF=...)
-# or a DEV build. The title file changes only when the title does; it makes both
-# headers follow a switch between those paths.
-TITLE_SUFFIX := $(if $(filter 1,$(DEV)), - DEV,$(if $(filter-out pldmgr.elf,$(ELF)), - candidate,))
-PAGE_TITLE := Payload Manager - NG - v$(MENU_VERSION) - by PLK - NG by Corgan$(TITLE_SUFFIX)
+# below, so every ELF path gets them. The title file changes only when the title
+# does; it makes both headers follow a switch between release and local builds.
+PAGE_TITLE := Payload Manager - NG - v$(VERSION_LABEL) - by PLK - NG by Corgan
 TITLE_FILE := include/assets_page_title.txt
 EMBEDDED_ASSETS := $(FRONTEND_DIST) frontend/dist/favicon.svg frontend/dist/icon.png
 

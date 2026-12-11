@@ -160,10 +160,10 @@ int main(int argc, char *argv[]) {
 
     if (!cfg.auto_browser_open) {
         if (strcmp(current_ip, "unknown") != 0) {
-            pldmgr_notify("Payload Manager NG v%s\nIP: %s\nPort: %d", MENU_VERSION,
+            pldmgr_notify("Payload Manager NG v%s\nIP: %s\nPort: %d", MENU_VERSION_LABEL,
                           current_ip, port);
         } else {
-            pldmgr_notify("Payload Manager NG v%s\nWaiting for Network...", MENU_VERSION);
+            pldmgr_notify("Payload Manager NG v%s\nWaiting for Network...", MENU_VERSION_LABEL);
         }
     }
 

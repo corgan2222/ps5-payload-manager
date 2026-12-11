@@ -1110,7 +1110,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         add_response_header(resp, "Content-Type", "application/json");
     } else if (strcmp(url, ROUTE_VERSION) == 0) {
         resp = create_buffer_response(
-            strlen(MENU_VERSION), (void *)MENU_VERSION, MHD_RESPMEM_PERSISTENT);
+            strlen(MENU_VERSION_LABEL), (void *)MENU_VERSION_LABEL, MHD_RESPMEM_PERSISTENT);
         add_response_header(resp, "Content-Type", "text/plain");
     } else if (strcmp(url, ROUTE_GETIP) == 0) {
         char ip[64];

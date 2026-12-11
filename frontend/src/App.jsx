@@ -877,7 +877,7 @@ function App() {
       try {
         const verRes = await apiFetch('/version', { signal: controller.signal }).then(r => r.text())
         if (verRes.toLowerCase().includes('<!doctype')) offline = true
-        else if (!controller.aborted) setAppVersion(verRes.trim())
+        else if (!controller.aborted) setAppVersion(verRes.replace(/\s+/g, ' ').trim())
       } catch {
         offline = true
       }
@@ -1118,7 +1118,11 @@ function App() {
                 className={cn("block pb-3 text-xs font-mono text-zinc-500 hover:text-ps-blue hover:underline underline-offset-2", sidebarExpanded ? "px-4" : "text-center text-[10px]")}
                 title={`Payload Manager NG v${appVersion}`}
               >
-                v{appVersion}
+                {/* A local build answers "0.7.6 DEV 2026-12-11 11:52 UTC": the label gets its own line. */}
+                v{appVersion.split(' ')[0]}
+                {appVersion.includes(' ') && (
+                  <span className="block text-amber-400/80">{appVersion.slice(appVersion.indexOf(' ') + 1)}</span>
+                )}
                 {selfUpdate?.firmware && selfUpdate.firmware !== '0.00' && (
                   <span className="block text-zinc-600" title={t("app.firmware", "PS5 system firmware")}>FW {selfUpdate.firmware}</span>
                 )}

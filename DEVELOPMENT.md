@@ -33,7 +33,14 @@ when changing headers alone. A normal release build with `make all` produces
 `pldmgr.elf` at the repository root.
 
 The page title is filled in when the embedded page header is generated, on
-every path: a candidate gets "- candidate" appended, `DEV=1` "- DEV". The
+every path. Only the release workflow passes `RELEASE=1` (through
+`build_release.sh`) and gets the bare version. Every other build (plain `make`,
+`ELF=...`, `DEV=1`) shows "DEV" and its build time, for example
+`v0.7.6 DEV 2026-12-11 11:52 UTC`, in the menu, the page title, `/version` and
+the start notification. The time is the build host's clock; the SDK container
+runs on UTC unless docker gets `-e TZ=<zone>`. The home-screen tile shows
+`v0.7.6 DEV` without the time, so a local build does not reinstall it each
+time. Update checks compare the bare `MENU_VERSION`. The
 version is read from `include/pldmgr.h` without a trailing carriage return.
 The cache manifest gets a hash of the embedded page, title and icons
 (`tools/gen_manifest.py`), so the PS5 browser replaces its cached page after
