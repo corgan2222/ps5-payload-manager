@@ -52,6 +52,7 @@ To create a repository, you must host a JSON file that conforms to the following
 | :--- | :--- | :--- | :--- |
 | **`name`** (top-level) | String | Recommended | The display name of your repository catalog in the user interface (e.g. `"My Custom Payloads"`). |
 | **`payloads`** (top-level) | Array | Yes | List of payload items available in this repository. |
+| **`updated`** (top-level) | String | No | When the catalog's content last changed, ISO 8601 (`"2026-12-11T13:43:00Z"`). Payload Manager NG shows it under its version for its own list and in the list's tooltip; without it, it shows when the PS5 fetched the list. Put it before `payloads`, like `name` and `icons_url`. Anything else than an ISO time is ignored. |
 | **`id`** (item-level) | String | Recommended | Stable identifier, unique within the repository, unchanged across versions (`[a-z0-9._-]`). Defaults to `slug(name)`. Stable IDs allow slots to maintain favorites and autoload entries across updates. |
 | **`name`** (item-level) | String | Yes | Human-readable name of the specific payload. |
 | **`filename`** (item-level) | String | Yes | The exact filename (including extension like `.elf`, `.bin`) when saved. |
