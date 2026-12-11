@@ -21,6 +21,7 @@
 * **Versions in autoload groups and starter packs**: Each entry shows its version, or "Installed: v1 → v2" when the list has a newer one.
 * **Running, not installed**: A starter pack payload that runs, sent to the ELF loader directly, but has no copy in Payload Manager says so instead of only counting as missing.
 * **For developers**: `/processes_list` has `start` and `launched_path`, local entries in `/list_payloads` have `checksum` and the user's details, `/repository_payloads` entries carry `requires` and `recommends`, and there are `GET /payload_info`, `POST /payload_meta` and `GET /repository_status` (see [PAYLOAD_API.md](PAYLOAD_API.md)). A candidate or DEV build shows a proper page title instead of a placeholder.
+* **Build time for test builds**: A build that is not an official release shows "DEV" and when it was built next to its version, for example "v0.7.6 DEV 2026-12-11 11:52 UTC", in the menu, the page title and the start notification; its home-screen tile reads "v0.7.6 DEV". Releases show the plain version. Update checks compare the plain version in both cases.
 * Translations for all new texts in the 20 languages (machine-translated).
 
 ### 🛠️ Bug Fixes
