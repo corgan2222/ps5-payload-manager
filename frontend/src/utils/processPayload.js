@@ -88,31 +88,55 @@ export function webCandidates(processes = [], describe, host) {
     const name = label || proc.name;
     for (const extra of Array.isArray(payload?.ports) ? payload.ports : []) {
       if (Number.isInteger(extra?.port) && extra.port > 0 && typeof extra.name === 'string' && extra.name)
-        further.push({ port: extra.port, url: portHref(extra.port, host), name: `${name} · ${extra.name}`, payload, further: true });
+        further.push({ port: extra.port, url: portHref(extra.port, host), name: `${name} · ${extra.name}`, payload, further: true, pid: proc.pid });
     }
     const port = payloadPort(proc, payload);
     const url = portHref(port, host);
     if (!url?.startsWith('http:') || byPort.has(port)) continue;
-    byPort.set(port, { port, url, name, payload });
+    byPort.set(port, { port, url, name, payload, pid: proc.pid });
   }
   // A main port wins over a further port of another payload.
   for (const f of further) if (f.url?.startsWith('http:') && !byPort.has(f.port)) byPort.set(f.port, f);
   return [...byPort.values()].sort((a, b) => a.port - b.port);
 }
 
-// The PS5's web ports ({port, title} from /web_ports) as list entries. A running payload known to
-// use the port as its main port gives its name and icon, else the page title, else the port number
+// /web_ports as one list: the pages, then the reachable ports without a page ("other", web: false).
+export function webPortList(data) {
+  const other = Array.isArray(data?.other) ? data.other.map((p) => ({ ...p, title: '', web: false })) : [];
+  return [...(Array.isArray(data?.ports) ? data.ports : []), ...other];
+}
+
+// pid -> { name, payload } of the running payload processes, named as in webCandidates.
+export function processOwners(processes = [], describe) {
+  const out = new Map();
+  for (const proc of processes) {
+    if (!proc.is_daemon) continue;
+    const { label, payload } = describe(proc);
+    out.set(proc.pid, { name: label || proc.name, payload });
+  }
+  return out;
+}
+
+// The PS5's web ports ({port, title, pid?} from webPortList) as list entries. A running payload known
+// to use the port as its main port gives its name and icon, else the page title, else the port number
 // names it. A further port of a running payload keeps its own page title when it has one; without
-// one it is "<payload> · <port name>" with the payload's icon.
-export function webInterfaces(ports = [], candidates = [], host) {
+// one it is "<payload> · <port name>" with the payload's icon. With the port's owner known (`pid`,
+// from the PS5's socket table) a catalog port of another process does not name it; the owner's
+// payload (owners: pid -> { name, payload }) gives the icon and, without a title, the name. A port
+// without a page (web: false) is listed only as a catalog port of its running payload.
+export function webInterfaces(ports = [], candidates = [], host, owners = new Map()) {
   const byPort = new Map(candidates.map((c) => [c.port, c]));
   const found = ports
     .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
     .map((p) => {
-      const known = byPort.get(p.port);
-      const name = known?.further ? p.title || known.name : known?.name || p.title || `Port ${p.port}`;
-      return { port: p.port, url: `http://${host}:${p.port}`, name, title: p.title || '', payload: known?.payload || null };
-    });
+      let known = byPort.get(p.port);
+      if (known && p.pid > 0 && known.pid > 0 && known.pid !== p.pid) known = null;
+      if (p.web === false && !known) return null;
+      const owner = p.pid > 0 ? owners.get(p.pid) : null;
+      const name = known?.further ? p.title || known.name : known?.name || p.title || owner?.name || `Port ${p.port}`;
+      return { port: p.port, url: `http://${host}:${p.port}`, name, title: p.title || '', payload: known?.payload || owner?.payload || null };
+    })
+    .filter(Boolean);
   // A running payload with a known web port that the PS5's port search did not report is
   // listed too: the search asks each port once on loopback and can miss a page. Not a further
   // port: those are often no page at all, so only one the search found is named.
@@ -197,11 +221,14 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
   return map;
 }
 
-// Ports for the running payloads that have none: a web port whose title matches the name. Payload
-// Manager's own port stays with Payload Manager, whichever way another process came to it.
+// Ports for the running payloads that have none: a page port the PS5 says one of its processes owns
+// (`pid` from the socket table), else a web port whose title matches the name. Payload Manager's own
+// port stays with Payload Manager, whichever way another process came to it.
 export function assignPorts(running = new Map(), webPorts = [], ownPort = 0) {
+  const pages = webPorts.filter((p) => p?.web !== false);
   for (const run of running.values()) {
-    if (!run.port) run.port = portByTitle(run.names, webPorts, ownPort);
+    if (!run.port) run.port = pages.find((p) => p.pid > 0 && run.pids.includes(p.pid))?.port || 0;
+    if (!run.port) run.port = portByTitle(run.names, pages, ownPort);
     if (ownPort && run.port === ownPort && !run.names.some((n) => /^pldmgr/i.test(n))) run.port = 0;
   }
   return running;

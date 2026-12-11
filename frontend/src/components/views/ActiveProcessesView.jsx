@@ -5,7 +5,7 @@ import { Cpu, RefreshCw, XCircle, Search, AlertTriangle, Activity, Loader2, Info
 import { useTranslation, Trans } from 'react-i18next'
 import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
-import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces } from '../../utils/processPayload'
+import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces, processOwners } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
 import { killProcess, killErrorText } from '../../utils/processKill'
 import PayloadIcon from '../ui/PayloadIcon'
@@ -90,7 +90,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
   // with that port lends its name and icon.
   const webPorts = useWebPorts()
   const webOpen = useMemo(() => webInterfaces(webPorts, webCandidates(processes, describe, window.location.hostname),
-    window.location.hostname), [webPorts, processes, describe])
+    window.location.hostname, processOwners(processes, describe)), [webPorts, processes, describe])
 
   const requestRef = useRef(null)
   const killRef = useRef(null)

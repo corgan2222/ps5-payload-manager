@@ -17,11 +17,15 @@
 #include "process_mgr.h"
 #include "history_mgr.h"
 #include "process_records.h"
+#include "socket_fixture.h"
 
 static unsigned char bytes[4096];
 static size_t length;
 static const char *scenario;
 static int queries, fetches, app_calls, kills;
+/* Socket table answers; empty: the sysctls do not exist (ENOENT), as for the connect scan. */
+static Fixture pcb_answer, file_answer;
+static pid_t file_owner;
 
 void pldmgr_log(const char *format, ...) { (void)format; }
 /* One payload sent a second before pid 41 started (normal scenario), one long before. */
@@ -79,6 +83,13 @@ int sceKernelGetAppInfo(pid_t pid, void *info) {
 }
 int sysctl(const int *mib, unsigned int count, void *out, size_t *size, const void *input, size_t input_size) {
     (void)input; (void)input_size;
+    if (count == 4 && (mib[0] == 4 || (mib[0] == 1 && mib[2] == 33))) {
+        const Fixture *f = mib[0] == 4 ? &pcb_answer : mib[3] == file_owner ? &file_answer : NULL;
+        if (!f || !f->length) { errno = ENOENT; return -1; }
+        if (out) { assert(*size >= f->length); memcpy(out, f->bytes, f->length); }
+        *size = f->length;
+        return 0;
+    }
     assert(count == 4 && mib[0] == 1 && mib[1] == 14 && mib[2] == 8 && mib[3] == 0);
     if (!out) {
         queries++;
@@ -156,6 +167,44 @@ static void web_scan_check(void) {
     assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
 }
 
+/* The socket table instead of the scan: the probe port as a wildcard listener of pid 4242, a
+ * loopback-only listener (left out), a reachable port without a page ("other"), the loader port. */
+static void web_sockets_check(void) {
+    struct sockaddr_in address = {0};
+    socklen_t length_ = sizeof(address);
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    probe_listener = socket(AF_INET, SOCK_STREAM, 0);
+    assert(probe_listener >= 0 && !bind(probe_listener, (struct sockaddr *)&address, sizeof(address)) && !listen(probe_listener, 16));
+    assert(!getsockname(probe_listener, (struct sockaddr *)&address, &length_));
+    unsigned short probe = ntohs(address.sin_port);
+    pthread_t thread;
+    assert(!pthread_create(&thread, NULL, serve_probe, NULL));
+    add_record(467, 4242, "probe.elf", 0);
+    fx_gen(&pcb_answer);
+    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_LOOP, probe, 1, 0xB0);
+    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_ANY, probe, 1, 0xA0);
+    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_LOOP, 2, 1, 0xC0);
+    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_ANY, 1, 1, 0xD0);
+    fx_tcp(&pcb_answer, 1312, 1128, 2, FX_ANY, 9021, 1, 0xE0);
+    fx_gen(&pcb_answer);
+    file_owner = 4242;
+    fx_file(&file_answer, 2, FX_ANY, probe, 0xA0, 0);
+    fx_file(&file_answer, 2, FX_ANY, 1, 0xD0, 0);
+    char output[8192], expected[160];
+    assert(web_ports_json(output, sizeof(output)) && strstr(output, "\"scanning\":true"));
+    for (int i = 0; i < 100 && strstr(output, "\"scanning\":true"); i++) {
+        usleep(100000);
+        assert(web_ports_json(output, sizeof(output)));
+    }
+    snprintf(expected, sizeof(expected), "\"source\":\"sockets\",\"ports\":[{\"port\":%u,\"title\":\"Probe Page\",\"pid\":4242,\"name\":\"probe.elf\"}],"
+             "\"other\":[{\"port\":1,\"pid\":4242,\"name\":\"probe.elf\"}]}", probe);
+    assert(strstr(output, "\"scanning\":false") && strstr(output, expected));
+    /* The diagnosis reads the same table, nothing else. */
+    assert(socket_table_diag_json(output, sizeof(output)) && strstr(output, "\"path\":\"trusted\"") &&
+           strstr(output, "\"address\":\"127.0.0.1\",\"scope\":\"loopback\",\"port\":2") && strstr(output, "\"joined\":{\"pcb\":2,"));
+}
+
 /* Installed gta6-free-radio-fm.elf and HomeScreenManager.elf, a catalog that declares ps5-mvfg.elf. */
 static int known_lookup(const char *name) {
     static const char *const known[] = { "gta6-free-radio-fm.elf", "HomeScreenManager.elf", "ps5-mvfg.elf" };
@@ -201,6 +250,7 @@ int main(int argc, char **argv) {
     if (!strcmp(scenario, "classify")) { classify_checks(); puts("{\"classify\":true}"); return 0; }
     if (!strcmp(scenario, "web-title")) { web_title_checks(); puts("{\"web_title\":true}"); return 0; }
     if (!strcmp(scenario, "web-scan")) { web_scan_check(); puts("{\"web_scan\":true}"); return 0; }
+    if (!strcmp(scenario, "web-sockets")) { web_sockets_check(); puts("{\"web_sockets\":true}"); return 0; }
     if (!strcmp(scenario, "empty")) length = 0;
     else if (!strcmp(scenario, "short-header")) length = 3;
     else if (!strcmp(scenario, "zero")) {

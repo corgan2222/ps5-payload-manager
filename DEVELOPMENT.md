@@ -372,6 +372,17 @@ older same-origin browser window can still make a valid POST without the marker.
 The frontend helper supplies the marker for normal actions; same-origin exit
 beacons can use the Origin/Referer path.
 
+`GET /web_ports` reads `net.inet.tcp.pcblist` for the listening sockets and each
+process's `kern.proc.filedesc` for their owners (`src/socket_table.c`). It lists
+ports with a listener on the wildcard or a LAN address, never one that listens
+on loopback only, and asks each listed port for `/` once on loopback for its
+title: `{"scanning":false,"source":"sockets","ports":[{"port":9161,"title":"...","pid":31,"name":"ps5-export-bridge.e"}],"other":[{"port":9180,"pid":30,"name":"..."}]}`.
+`other` holds reachable ports without a page on loopback. When the table cannot
+be read, every loopback port is tried as before (`"source":"scan"`, `other` empty).
+The DEV build has `GET /socket_table_diag`: what both sysctls answered, the
+record sizes found and expected, the path taken (`trusted`, `fallback`,
+`unavailable`) and every listening socket. It only reads the two sysctls.
+
 `POST /process_kill?pid=<pid>` sends SIGTERM, waits up to 1.5 s, then SIGKILL and
 up to 1.5 s more. It answers 200 `{"ok":true,"message":"Killed"}` only when the
 process is gone (not in the process table, or a zombie its parent has not

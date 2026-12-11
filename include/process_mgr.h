@@ -15,6 +15,13 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports);
  * {"scanning":false,"ports":[{"port":9797,"title":"Home Screen Manager"}]}. Answers at once from the
  * last scan; an older one than a minute starts a new scan in the background ("scanning":true). */
 size_t web_ports_json(char *buf, size_t max_size);
+/* Ports come from the kernel's socket table when it can be read ("source":"sockets"): only ports a PC
+ * or phone can reach (a listener on the wildcard or a LAN address), with the owner's "pid" and "name".
+ * Such a port without a page on loopback goes to "other" ({port, pid, name}). Without the table the
+ * loopback connect scan runs ("source":"scan", "other" empty). */
+
+/* What the socket table sysctls answer, for diagnosis: no connect, no write. */
+size_t socket_table_diag_json(char *buf, size_t max_size);
 /* 1 when an HTTP answer counts as a web page (status 200-399 or 401); copies its <title>. */
 int web_page_title(const char *answer, size_t length, char *title, size_t size);
 

@@ -217,7 +217,8 @@ twice) and a `name` (1 to 60 characters, no control characters). At most 8; a
 malformed item is dropped on its own. On Active Processes, a web port found on
 the PS5 without a page title that is such a port of a running payload is shown
 as "<payload> · <name>" with the payload's icon; a port with its own page title
-keeps it. A further port the PS5's port search did not find is not listed.
+keeps it. A further port the PS5's port search did not find is not listed; one
+the payload listens on that gives no page is listed with that name.
 
 `ports` comes last in the entry, after `requires`, `recommends`, `conflicts` and
 `process_names`.

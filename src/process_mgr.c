@@ -16,6 +16,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include "process_records.h"
+#include "socket_table.h"
 
 #include "process_mgr.h"
 #include "history_mgr.h"
@@ -468,9 +469,10 @@ static int web_port_title(unsigned short port, char *title, size_t size) {
 }
 
 #define WEB_PORTS_MAX 32
-typedef struct { unsigned short port; char title[96]; } WebPort;
+/* web: answered "/" with a page. pid and name: the owner from the socket table, 0 and "" without. */
+typedef struct { unsigned short port; char title[96]; pid_t pid; char name[sizeof(((ProcessRecord *)0)->name)]; int web; } WebPort;
 static WebPort web_ports[WEB_PORTS_MAX];
-static int web_port_count, web_ports_scanning;
+static int web_port_count, web_ports_scanning, web_ports_from_table;
 static time_t web_ports_scanned;
 static pthread_mutex_t web_ports_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -525,27 +527,139 @@ static int open_ports_in(unsigned first, unsigned last, unsigned short *out, int
     return found;
 }
 
-/* ponytail: a full loopback scan in the background, at most once a minute; a per-process socket list
- * would be exact, but kern.file and kern.proc.filedesc are missing on the PS5 (12.20). */
-static void *web_ports_scan(void *argument) {
-    (void)argument;
+/* Fallback when the socket table is unavailable: connect to every loopback port. Lists web pages only. */
+static int web_ports_by_connect(WebPort *found) {
     unsigned short open[WEB_PORTS_MAX * 4];
     int open_count = 0;
     for (unsigned first = 1; first <= 65535 && open_count < (int)(sizeof(open) / sizeof(open[0])); first += WEB_SCAN_BATCH) {
         unsigned last = first + WEB_SCAN_BATCH - 1 > 65535 ? 65535 : first + WEB_SCAN_BATCH - 1;
         open_count += open_ports_in(first, last, open + open_count, (int)(sizeof(open) / sizeof(open[0])) - open_count);
     }
-    WebPort found[WEB_PORTS_MAX];
     int count = 0;
-    for (int i = 0; i < open_count && count < WEB_PORTS_MAX; i++)
-        if (web_port_title(open[i], found[count].title, sizeof(found[count].title))) found[count++].port = open[i];
+    for (int i = 0; i < open_count && count < WEB_PORTS_MAX; i++) {
+        memset(&found[count], 0, sizeof(found[count]));
+        if (web_port_title(open[i], found[count].title, sizeof(found[count].title))) {
+            found[count].port = open[i];
+            found[count++].web = 1;
+        }
+    }
+    return count;
+}
+
+/* Every process's pid and name; *pids and *names are malloc'd. */
+static int process_pids(pid_t **pids, char (**names)[sizeof(((ProcessRecord *)0)->name)]) {
+    unsigned char *data;
+    size_t remaining;
+    *pids = NULL;
+    *names = NULL;
+    if (process_snapshot(&data, &remaining) != 0 || !data) return 0;
+    size_t room = remaining / (offsetof(struct kinfo_proc, ki_comm) + sizeof(((ProcessRecord *)0)->name)) + 1;
+    *pids = malloc(room * sizeof(**pids));
+    *names = malloc(room * sizeof(**names));
+    int count = 0;
+    const unsigned char *cursor = data;
+    ProcessRecord record;
+    while (*pids && *names && (size_t)count < room && process_record_next(&cursor, &remaining, &record) > 0) {
+        (*pids)[count] = record.pid;
+        memcpy((*names)[count++], record.name, sizeof(record.name));
+    }
+    free(data);
+    return *pids && *names ? count : 0;
+}
+
+static int by_port(const void *a, const void *b) {
+    return (int)((const WebPort *)a)->port - (int)((const WebPort *)b)->port;
+}
+
+/* Ports a PC or phone can open: a listener on the wildcard or on a LAN address. A loopback-only
+ * listener is the PS5's inside view and is left out, also where it shares a port with a reachable
+ * one; the reachable listener's owner names the port. */
+static int web_ports_from_sockets(const SocketTable *table, WebPort *out, int room) {
+    int count = 0;
+    for (int i = 0; i < table->count; i++) {
+        const ListenSocket *s = &table->sockets[i];
+        if ((s->scope != SOCKET_SCOPE_WILDCARD && s->scope != SOCKET_SCOPE_ADDRESS) || !s->port || web_port_skipped(s->port)) continue;
+        int k = 0;
+        while (k < count && out[k].port != s->port) k++;
+        if (k == count) {
+            if (count == room) continue;
+            memset(&out[count], 0, sizeof(out[count]));
+            out[count++].port = s->port;
+        }
+        if (!out[k].pid) out[k].pid = s->pid;
+    }
+    qsort(out, (size_t)count, sizeof(out[0]), by_port);
+    return count;
+}
+
+/* In the background, at most once a minute. The socket table names the ports and their owners;
+ * each listed port is asked for "/" once on loopback for its title. Without the table: the scan. */
+static void *web_ports_scan(void *argument) {
+    (void)argument;
+    WebPort found[WEB_PORTS_MAX];
+    int count = 0, from_table = 0;
+    pid_t *pids;
+    char (*names)[sizeof(((ProcessRecord *)0)->name)];
+    int processes = process_pids(&pids, &names);
+    SocketTable *table = malloc(sizeof(*table));
+    if (table && socket_table_read(table, pids, processes) != SOCKET_PATH_UNAVAILABLE) {
+        count = web_ports_from_sockets(table, found, WEB_PORTS_MAX);
+        from_table = count > 0; /* Payload Manager's own port is always there; none means the table is wrong */
+    }
+    free(table);
+    if (from_table) {
+        for (int i = 0; i < count; i++) {
+            found[i].web = web_port_title(found[i].port, found[i].title, sizeof(found[i].title));
+            for (int p = 0; found[i].pid && p < processes; p++)
+                if (pids[p] == found[i].pid) { memcpy(found[i].name, names[p], sizeof(found[i].name)); break; }
+        }
+    } else {
+        count = web_ports_by_connect(found);
+    }
+    free(pids);
+    free(names);
     pthread_mutex_lock(&web_ports_mutex);
     memcpy(web_ports, found, sizeof(found[0]) * (size_t)count);
     web_port_count = count;
+    web_ports_from_table = from_table;
     web_ports_scanned = time(NULL);
     web_ports_scanning = 0;
     pthread_mutex_unlock(&web_ports_mutex);
     return NULL;
+}
+
+size_t socket_table_diag_json(char *buf, size_t max_size) {
+    if (!buf || !max_size) return 0;
+    pid_t *pids;
+    char (*names)[sizeof(((ProcessRecord *)0)->name)];
+    int processes = process_pids(&pids, &names);
+    SocketTable *t = malloc(sizeof(*t));
+    if (!t) { free(pids); free(names); return 0; }
+    socket_table_read(t, pids, processes);
+    JsonListBuilder jb = { buf, max_size, 0, 1, 0 };
+    json_append(&jb, "{\"path\":\"%s\",\"processes\":%d,"
+                "\"pcblist\":{\"mib\":\"net.inet.tcp.pcblist\",\"ok\":%s,\"errno\":%d,\"bytes\":%zu,\"records\":%d,"
+                "\"record_size\":%zu,\"record_expected\":%zu,\"fallback_records\":%d,\"listening\":%d},"
+                "\"filedesc\":{\"mib\":\"kern.proc.filedesc\",\"read\":%d,\"failed\":%d,\"errno\":%d},"
+                "\"joined\":{\"pcb\":%d,\"address\":%d},\"sockets\":[",
+                socket_path_name(t->path), processes, t->pcblist_errno ? "false" : "true", t->pcblist_errno, t->pcblist_bytes,
+                t->records, t->record_size, t->record_expected, t->fallback_records, t->listening,
+                t->filedesc_read, t->filedesc_failed, t->filedesc_errno, t->joined_pcb, t->joined_address);
+    for (int i = 0; i < t->count; i++) {
+        const ListenSocket *s = &t->sockets[i];
+        char address[64], name_e[6 * sizeof(names[0])] = "";
+        socket_address_text(s, address, sizeof(address));
+        for (int p = 0; s->pid && p < processes; p++)
+            if (pids[p] == s->pid) { json_escape_checked(&jb, names[p], name_e, sizeof(name_e)); break; }
+        json_append(&jb, "%s{\"address\":\"%s\",\"scope\":\"%s\",\"port\":%u,\"family\":%d,\"pid\":%d,\"name\":\"%s\",\"pcb\":\"0x%llx\"}",
+                    i ? "," : "", address, socket_scope_name(s->scope), s->port, s->family, (int)s->pid, name_e,
+                    (unsigned long long)s->pcb);
+    }
+    json_append(&jb, "]}\n");
+    free(t);
+    free(pids);
+    free(names);
+    return jb.error ? 0 : jb.pos;
 }
 
 size_t web_ports_json(char *buf, size_t max_size) {
@@ -562,13 +676,28 @@ size_t web_ports_json(char *buf, size_t max_size) {
         pthread_attr_destroy(&attr);
     }
     JsonListBuilder jb = { buf, max_size, 0, 1, 0 };
-    json_append(&jb, "{\"scanning\":%s,\"ports\":[", web_ports_scanning ? "true" : "false");
-    for (int i = 0; i < web_port_count; i++) {
-        char title_e[6 * sizeof(web_ports[i].title)];
-        json_escape_checked(&jb, web_ports[i].title, title_e, sizeof(title_e));
-        json_append(&jb, "%s{\"port\":%u,\"title\":\"%s\"}", i ? "," : "", web_ports[i].port, title_e);
+    json_append(&jb, "{\"scanning\":%s,\"source\":\"%s\"", web_ports_scanning ? "true" : "false",
+                web_ports_from_table ? "sockets" : "scan");
+    /* "ports": pages; "other": reachable listeners that gave no page on loopback (socket table only). */
+    for (int pass = 1; pass >= 0; pass--) {
+        json_append(&jb, pass ? ",\"ports\":[" : ",\"other\":[");
+        int first = 1;
+        for (int i = 0; i < web_port_count; i++) {
+            if (web_ports[i].web != pass) continue;
+            char title_e[6 * sizeof(web_ports[i].title)], name_e[6 * sizeof(web_ports[i].name)];
+            json_escape_checked(&jb, web_ports[i].title, title_e, sizeof(title_e));
+            json_append(&jb, "%s{\"port\":%u", first ? "" : ",", web_ports[i].port);
+            if (pass) json_append(&jb, ",\"title\":\"%s\"", title_e);
+            if (web_ports[i].pid > 0) {
+                json_escape_checked(&jb, web_ports[i].name, name_e, sizeof(name_e));
+                json_append(&jb, ",\"pid\":%d,\"name\":\"%s\"", (int)web_ports[i].pid, name_e);
+            }
+            json_append(&jb, "}");
+            first = 0;
+        }
+        json_append(&jb, "]");
     }
-    json_append(&jb, "]}\n");
+    json_append(&jb, "}\n");
     pthread_mutex_unlock(&web_ports_mutex);
     return jb.error ? 0 : jb.pos;
 }
