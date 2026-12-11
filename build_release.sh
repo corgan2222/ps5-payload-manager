@@ -2,7 +2,7 @@
 # Payload Manager NG - Versioned Build Script
 
 # 1. Extract version from include/pldmgr.h
-VERSION=$(grep '#define MENU_VERSION' include/pldmgr.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
+VERSION=$(grep '^#define MENU_VERSION "' include/pldmgr.h | awk '{print $3}' | tr -d '"' | tr -d '\r')
 
 if [ -z "$VERSION" ]; then
     echo "Error: Could not find MENU_VERSION in include/pldmgr.h"
