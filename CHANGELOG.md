@@ -15,7 +15,7 @@
 
 ### 🧩 Dashboard cards
 
-* **Author and category** next to the version, for example "@corgan2222" and "Utilities", in the style of Get Payloads.
+* **Laid out like Get Payloads**: the version centered under the icon, the file below the name, then the repository (its owner is the author) and the category, for example "corgan2222/PS5-Free-Radio-FM" and "GTA VI".
 * **List name** only when the same payload is installed from two lists; the green "launched" check is gone, the dot in the action row says it.
 * **PS5 browser**: the repository button shows only the GitHub icon; the name was cut off there anyway.
 

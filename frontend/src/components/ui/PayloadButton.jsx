@@ -1,6 +1,6 @@
 import React from 'react'
 import { useTranslation } from 'react-i18next'
-import { Loader2, Globe, Play, Square, Plug, Usb, HardDrive, Star, ChevronLeft, ChevronRight, Trash2, ArrowUpCircle, Info } from 'lucide-react'
+import { Loader2, Globe, Play, Square, Plug, Usb, Star, ChevronLeft, ChevronRight, Trash2, ArrowUpCircle, Info } from 'lucide-react'
 import PayloadIcon from './PayloadIcon'
 import GithubIcon from './GithubIcon'
 import { cn, formatSourceTag, cleanDisplayName, parsePayloadName, middleClick, isPS5 } from '../../utils/helpers'
@@ -51,6 +51,7 @@ const PayloadButton = ({
 
   const href = portHref(port, window.location.hostname)
   const chip = "inline-flex items-center gap-1 px-1.5 py-1 rounded text-[10px] font-bold leading-none"
+  const versionChip = "max-w-full text-center text-[10px] text-zinc-400 font-bold bg-white/10 px-1.5 py-0.5 rounded-md uppercase tracking-wider break-all border border-white/5"
   const action = "flex-1 min-w-0 flex items-center justify-center gap-1.5 px-2 py-2 cursor-pointer hover:bg-white/10 focus:outline-none focus:bg-ps-blue/20 transition-colors"
   const startStop = "flex-none w-16 rounded-bl-ps-xl"
   // Not while removing payloads or editing favorites: there the whole card is the action.
@@ -94,17 +95,34 @@ const PayloadButton = ({
         title={isManageMode && !isUsb ? t("app.dashboard.removePayload", "Remove Payload") : undefined}
         className="w-full flex-1 text-left relative z-10 rounded-t-ps-xl focus:outline-none focus:ring-2 focus:ring-ps-blue"
       >
-        {/* Icon, title, one row of chips, then where the file lives */}
-        <div className="flex items-start gap-3.5 w-full p-4 pb-2">
-          {showIcon && <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl shrink-0" />}
+        {/* As in Get Payloads: icon with the version centered below, title, file, repository and category */}
+        <div className="flex items-start gap-3.5 w-full p-4">
+          {showIcon && (
+            <div className="shrink-0 flex flex-col items-center gap-1.5 w-16">
+              <PayloadIcon icon={icon} name={iconName} className="w-12 h-12 text-xl" />
+              {version && <span className={cn(versionChip)}>{version}</span>}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             {/* Tight tracking and no status column beside it: "ShadowMountPlus" fits on one line of a PS5 card. */}
             <div className="text-white text-lg font-bold leading-tight tracking-tight break-words line-clamp-2">
               {cleanDisplayName(displayName, version) || parsePayloadName(safePath).displayName}
             </div>
-            <div className="flex flex-wrap items-center gap-1.5 mt-2">
-              {version && <span className={cn(chip, "text-zinc-300 bg-white/10 uppercase break-all")}>{version}</span>}
-              {author && <span className="text-[11px] text-zinc-400 font-medium truncate max-w-full" title={author}>{authorTag(author)}</span>}
+            <div className="flex flex-wrap items-center gap-x-1 text-[11px] font-mono text-zinc-500 leading-tight" title={safePath}>
+              {isUsb && <Usb className="w-3 h-3 text-ps-blue shrink-0" />}
+              <span className="truncate max-w-full">{isUsb ? safePath : iconName}</span>
+              {note && <span className="shrink-0">{note}</span>}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+              {!showIcon && version && <span className={cn(versionChip)}>{version}</span>}
+              {repoUrl ? (
+                <span className="inline-flex items-center gap-1 min-w-0 max-w-full text-[11px] text-zinc-500 font-medium" title={repoUrl}>
+                  <GithubIcon className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{repoUrl.replace(/^https?:\/\/(?:www\.)?github\.com\//i, '')}</span>
+                </span>
+              ) : author && (
+                <span className="text-[11px] text-zinc-500 font-medium truncate max-w-full" title={author}>{authorTag(author)}</span>
+              )}
               {category && (
                 <span className="text-[10px] sm:text-[11px] font-bold px-2 rounded-full border border-ps-blue/35 text-ps-blue truncate max-w-full">{category}</span>
               )}
@@ -138,11 +156,6 @@ const PayloadButton = ({
               {isLoading && <Loader2 className="w-6 h-6 animate-spin text-ps-blue" />}
             </div>
           )}
-        </div>
-        <div className="flex items-center gap-1.5 px-4 pb-3 text-[11px] font-mono text-zinc-400" title={safePath}>
-          {isUsb ? <Usb className="w-3.5 h-3.5 text-ps-blue shrink-0" /> : <HardDrive className="w-3.5 h-3.5 text-zinc-500 shrink-0" />}
-          <span className="truncate">{isUsb ? safePath : iconName}</span>
-          {note && <span className="shrink-0 text-zinc-500">{note}</span>}
         </div>
       </button>
       {/* Action row: start or stop, the payload's port, its repository */}
