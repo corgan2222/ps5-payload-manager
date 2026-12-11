@@ -248,6 +248,16 @@ static void launches(void) {
     fclose(f);
     CHECK(history_mgr_load(now-1000)==20);
     CHECK(history_mgr_launches(r,20)==20 && !strcmp(r[0].path,"/a.elf") && r[0].at==now && !strcmp(r[1].path,"/n0.elf"));
+    /* The second line of /a.elf is its send before: one more record, after the 20 paths. */
+    LaunchRecord more[40]; CHECK(history_mgr_launches(more,40)==21 && !strcmp(more[20].path,"/a.elf") && more[20].at==now-1);
+    /* Started again while the first process may still run: both sends stay, also for the next manager. */
+    f=fopen(file,"w"); CHECK(f); fprintf(f,"%ld\t/twice.elf\n%ld\t/other.elf\n",now-60,now-59); fclose(f);
+    CHECK(history_mgr_load(now-1000)==2);
+    history_mgr_add("/twice.elf");
+    CHECK(history_mgr_launches(more,40)==3 && !strcmp(more[0].path,"/twice.elf") && more[0].at>=now);
+    CHECK(!strcmp(more[2].path,"/twice.elf") && more[2].at==now-60);
+    CHECK(launch_match(more,3,now-60)==2 && launch_match(more,3,now-59)==1);
+    CHECK(history_mgr_load(now-1000)==2 && history_mgr_launches(more,40)==3 && more[2].at==now-60);
     /* Garbage and an empty file load as nothing; a launch then writes a fresh file. */
     f=fopen(file,"w"); CHECK(f); fputs("\x01\x02garbage\n\t\t\n",f); fclose(f);
     CHECK(history_mgr_load(now-1000)==0);
