@@ -1,3 +1,9 @@
+## Unreleased
+
+### 🛠️ Bug Fixes
+
+* A failed network request, for example one a browser extension cancels, no longer shows the error screen "Unhandled Promise Rejection".
+
 ## v0.7.8 (Payload Manager NG)
 
 **Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.8.elf` to your ELF loader once.
