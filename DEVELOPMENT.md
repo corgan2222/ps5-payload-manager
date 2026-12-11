@@ -386,6 +386,10 @@ tried as before (`"source":"scan"`); an open port without a page on loopback
 goes to `other` with its port only. A result is kept for 5 minutes;
 `?rescan=1` (sent when Active Processes opens or is refreshed) renews one older
 than 10 seconds.
+Active Processes then asks each of these ports and each catalog port of a
+running payload for `/` from the browser over the network (`frontend/src/utils/webReach.js`)
+and lists only the ones that answer over HTTP; ports browsers refuse to fetch
+are listed unchecked.
 The DEV build has `GET /socket_table_diag`: what both sysctls answered, the
 record sizes found and expected, the path taken (`trusted`, `fallback`,
 `filedesc`, `unavailable`), the TCP sockets seen and those without a peer, the
