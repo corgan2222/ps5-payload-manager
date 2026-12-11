@@ -322,35 +322,66 @@ size_t process_list_json_ex(char *buf, size_t max_size, int probe_ports) {
     return jb.pos;
 }
 
-int process_kill(int pid) {
-    if (pid <= 0) return -1; /* Prevent killing kernel or init */
-
-    /* Prevent killing our own process */
-    if (pid == getpid()) return -1;
-
-    if (kill(pid, SIGTERM) != 0) {
-        if (errno == ESRCH) return -1;
-        return kill(pid, SIGKILL) == 0 ? 0 : -1;
+/* State of a process from the process table: 1 and its state name while it is there, 0 when it is
+ * not in the table or is a zombie (it ended, only its parent has not collected it yet). A table
+ * that cannot be read counts as "there": success is only reported for a process known to be gone. */
+static int table_state(pid_t pid, char *state, size_t size) {
+    unsigned char *data;
+    size_t remaining;
+    if (state && size) snprintf(state, size, "%s", "unknown");
+    if (process_snapshot(&data, &remaining) != 0) return 1;
+    const unsigned char *cursor = data;
+    ProcessRecord record;
+    int there = 0;
+    while (process_record_next(&cursor, &remaining, &record) > 0) {
+        if (record.pid != pid) continue;
+        there = record.stat != 5; /* 5: zombie */
+        if (there && state && size) snprintf(state, size, "%s", state_name(record.stat)[0] ? state_name(record.stat) : "unknown");
+        break;
     }
+    free(data);
+    return there;
+}
 
+static ProcessStateLookup state_lookup = table_state;
+void process_set_state_lookup(ProcessStateLookup lookup) { state_lookup = lookup ? lookup : table_state; }
+
+/* Gone: no such process any more, or only its zombie is left. */
+static int process_gone(pid_t pid, char *state, size_t size) {
+    if (kill(pid, 0) != 0 && errno == ESRCH) return 1;
+    return !state_lookup(pid, state, size);
+}
+
+/* Up to 1.5 s for the process to go. */
+static int wait_gone(pid_t pid, char *state, size_t size) {
     for (int i = 0; i < 30; i++) {
-        if (kill(pid, 0) != 0) {
-            if (errno == ESRCH) {
-                return 0;
-            }
-            break;
-        }
+        if (process_gone(pid, state, size)) return 1;
         usleep(50000);
     }
+    return process_gone(pid, state, size);
+}
 
-    if (kill(pid, 0) != 0 && errno == ESRCH) {
-        return 0;
+int process_kill_ex(int pid, char *state, size_t size) {
+    if (state && size) state[0] = '\0';
+    if (pid <= 0) return PROCESS_KILL_FAILED; /* Prevent killing kernel or init */
+
+    /* Prevent killing our own process */
+    if (pid == getpid()) return PROCESS_KILL_FAILED;
+
+    if (kill(pid, SIGTERM) != 0) {
+        if (errno == ESRCH) return PROCESS_KILL_FAILED;
+    } else if (wait_gone(pid, state, size)) {
+        return PROCESS_KILL_OK;
     }
 
-    if (kill(pid, SIGKILL) == 0 || errno == ESRCH) {
-        return 0;
-    }
-    return -1;
+    /* A sent SIGKILL is not the end yet: a stopped process, for one, can stay. */
+    if (kill(pid, SIGKILL) != 0 && errno != ESRCH) return PROCESS_KILL_FAILED;
+    if (wait_gone(pid, state, size)) return PROCESS_KILL_OK;
+    return PROCESS_KILL_STILL_THERE;
+}
+
+int process_kill(int pid) {
+    return process_kill_ex(pid, NULL, 0);
 }
 
 /* ── Web pages on local ports ─────────────────────────────── */

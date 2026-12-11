@@ -127,6 +127,12 @@ size_t process_list_json(char *out, size_t size) { return json(out, size, "{\"pr
 size_t process_list_json_ex(char *out, size_t size, int probe_ports) { (void)probe_ports; return process_list_json(out, size); }
 size_t web_ports_json(char *out, size_t size) { return json(out, size, "{\"ports\":[]}"); }
 int process_kill(int pid) { test_mutation_calls++; return pid == 123 ? 0 : -1; }
+int process_kill_ex(int pid, char *state, size_t size) {
+    test_mutation_calls++;
+    if (size) state[0] = '\0';
+    if (pid == 124) { snprintf(state, size, "stop"); return PROCESS_KILL_STILL_THERE; }
+    return pid == 123 ? PROCESS_KILL_OK : PROCESS_KILL_FAILED;
+}
 size_t history_mgr_to_json(char *out, size_t size) { return json(out, size, "{\"history\":[]}"); }
 size_t repository_list_json(char *out, size_t size, int refresh) {
     if (refresh) test_mutation_calls++; return json(out, size, "{\"payloads\":[]}");

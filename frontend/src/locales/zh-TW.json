@@ -533,5 +533,7 @@
   "footer.catalog_count": "載荷：{{n}}",
   "footer.catalog_fetched": "PS5 取得於：{{date}}",
   "footer.catalog_failed_retry": "上次取得失敗；下次嘗試 {{time}}",
-  "footer.catalog_failed": "上次取得失敗"
+  "footer.catalog_failed": "上次取得失敗",
+  "process.still_there": "{{name}} 未結束：仍然存在，狀態 {{state}}",
+  "process.stopped": "已停止"
 }

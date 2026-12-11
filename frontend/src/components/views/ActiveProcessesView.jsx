@@ -7,6 +7,7 @@ import { cn, getBaseName, formatDuration } from '../../utils/helpers'
 import { compareVersions } from '../../utils/versions'
 import { resolveProcessPayload, payloadPort, portHref, webCandidates, webInterfaces } from '../../utils/processPayload'
 import { useRepository } from '../../contexts/RepositoryContext'
+import { killProcess, killErrorText } from '../../utils/processKill'
 import PayloadIcon from '../ui/PayloadIcon'
 import Section from '../ui/Section'
 import useWebPorts from '../../hooks/useWebPorts'
@@ -160,17 +161,17 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
         const controller = createRequestScope()
         killRef.current = controller
         try {
-          const res = await mutationFetch(`/process_kill?pid=${proc.pid}`, { signal: controller.signal })
-          const data = await res.json()
+          const result = await killProcess(proc.pid, mutationFetch, { signal: controller.signal })
           if (controller.aborted) return
-          if (res.ok) {
+          if (result.ok) {
             setProcesses(prev => prev.filter(p => p.pid !== proc.pid));
             addToast(t("active_processes.kill_success", "Successfully killed {{name}}", { name: proc.name }))
-            clearTimeout(refreshTimerRef.current);
-            refreshTimerRef.current = setTimeout(fetchProcesses, 1000);
           } else {
-            addToast(data.error || t("active_processes.kill_failed", "Failed to kill {{name}}", { name: proc.name }), "error")
+            // The row stays: the process is still there (its state shows in the list).
+            addToast(killErrorText(t, proc.name, result), "error")
           }
+          clearTimeout(refreshTimerRef.current);
+          refreshTimerRef.current = setTimeout(fetchProcesses, 1000);
         } catch {
           if (controller.aborted) return
           addToast(t("active_processes.kill_error", "Error killing {{name}}", { name: proc.name }), "error")
@@ -265,6 +266,12 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                       <h3 className="text-xl font-bold text-white break-words">
                         {label || p.name}
                         {label && version && <span className="ml-2 align-middle text-xs font-mono font-bold text-zinc-300 bg-white/10 px-1.5 py-0.5 rounded uppercase">{version}</span>}
+                        {/* Looks like a running payload otherwise: a stopped process does nothing. */}
+                        {p.state === 'stop' && (
+                          <span className="ml-2 align-middle text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-1.5 py-0.5 rounded uppercase">
+                            {t("process.stopped", "stopped")}
+                          </span>
+                        )}
                       </h3>
                       {candidates && (
                         <p className="text-sm text-amber-300 break-words">
@@ -275,6 +282,7 @@ const ActiveProcessesView = ({ addToast, showConfirm, items = [], launchHistory 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-zinc-500 uppercase tracking-wider">
                         {p.title_id && <span>ID: <span className="text-zinc-300">{p.title_id}</span></span>}
                         <span>PID: <span className="text-zinc-300">{p.pid}</span></span>
+                        {showDetails && p.state && <span>{t("active_processes.state", "State")}: <span className={p.state === 'stop' ? "text-amber-300" : "text-zinc-300"}>{p.state}</span></span>}
                         <span>MEM: <span className="text-zinc-300">{p.memory.toFixed(1)} MiB</span></span>
                       </div>
                       {showDetails && <ProcessDetails proc={p} payload={payload}

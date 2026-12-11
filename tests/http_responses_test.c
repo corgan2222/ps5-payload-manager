@@ -228,6 +228,7 @@ static int unit_tests(int ownership_only, int oom_only) {
         {"/process_kill", "POST", 400, {{0}}},
         {"/process_kill", "POST", 200, {{"pid", "123"}}},
         {"/process_kill", "POST", 500, {{"pid", "-1"}}},
+        {"/process_kill", "POST", 409, {{"pid", "124"}}},
         {"/repository_icons", "GET", 200, {{"source", "default"}}},
         {"/repository_cache_clear", "GET", 405, {{0}}},
         {"/repository_cache_clear", "POST", 200, {{0}}},

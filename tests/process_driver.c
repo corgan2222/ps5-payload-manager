@@ -50,6 +50,8 @@ int test_kill(pid_t pid, int signal) {
         return 0;
     }
     kills++;
+    /* 50 and 51 outlive every signal: a stopped process and a zombie in the table. */
+    if (pid == 50 || pid == 51) return 0;
     if (signal == SIGTERM) {
         if (pid != 888888) dead_pid = pid;
         return 0;
@@ -95,6 +97,7 @@ int sysctl(const int *mib, unsigned int count, void *out, size_t *size, const vo
     *size = length + (!strcmp(scenario, "returned-large") ? 1 : 0);
     return 0;
 }
+static int always_there(pid_t pid, char *state, size_t size) { (void)pid; snprintf(state, size, "sleep"); return 1; }
 static void add_record(int size, pid_t pid, const char *name, int64_t rss) {
     assert(size >= 467 && length + (size_t)size <= sizeof(bytes));
     unsigned char *start = bytes + length;
@@ -211,6 +214,13 @@ int main(int argc, char **argv) {
         add_record(467, 46, "intr", 0); memcpy(bytes + length - 467 + 76, &none, 4);
         add_record(467, 42, "eboot.bin", 0); memcpy(bytes + length - 467 + 76, &parent, 4);
     }
+    else if (!strcmp(scenario, "kill-states")) {
+        /* A payload that stayed stopped, and one that ended but was not collected yet. */
+        pid_t loader = 41;
+        add_record(467, 41, "elfldr.elf", 0);
+        add_record(467, 50, "payload.elf", 0); memcpy(bytes + length - 467 + 76, &loader, 4); bytes[length - 467 + 388] = 4;
+        add_record(467, 51, "payload.elf", 0); memcpy(bytes + length - 467 + 76, &loader, 4); bytes[length - 467 + 388] = 5;
+    }
     else if (!strcmp(scenario, "reparented")) {
         /* The manager that started them was replaced: its children now belong to pid 1. */
         pid_t init = 1, none = 0;
@@ -257,15 +267,30 @@ int main(int argc, char **argv) {
     char output[8192]; memset(output, 'X', sizeof(output));
     size_t used = process_list_json(output, !strcmp(scenario, "small-output") ? 32 : sizeof(output));
     assert(used ? output[used] == '\0' : output[0] == '\0');
+    int list_queries = queries, list_fetches = fetches;
+    if (!strcmp(scenario, "kill-states")) {
+        /* The table decides after the signals: stopped is still there, a zombie is gone. */
+        char state[16];
+        dead_pid = 0; kills = 0;
+        assert(process_kill_ex(50, state, sizeof(state)) == PROCESS_KILL_STILL_THERE && !strcmp(state, "stop") && kills == 2);
+        dead_pid = 0; kills = 0;
+        assert(process_kill_ex(51, state, sizeof(state)) == PROCESS_KILL_OK && kills == 1);
+        printf("{\"kill_states\":true}\n");
+        return 0;
+    }
     dead_pid = 0; kills = 0;
     assert(process_kill(0) == -1 && process_kill(-1) == -1 && process_kill(getpid()) == -1 && kills == 0);
     assert(process_kill(999999) == 0 && kills == 1);
     if (!strcmp(scenario, "normal")) {
+        /* Outlives SIGTERM (the table still has it), ends with SIGKILL. */
+        process_set_state_lookup(always_there);
         dead_pid = 0; kills = 0;
         assert(process_kill(888888) == 0 && kills == 2);
+        process_set_state_lookup(NULL);
         dead_pid = 0; kills = 0;
         assert(process_kill(777777) == -1 && kills == 0);
     }
+    queries = list_queries; fetches = list_fetches;
     printf("{\"found\":%d,\"length\":%zu,\"queries\":%d,\"fetches\":%d,\"lookup_queries\":%d,\"lookup_fetches\":%d,\"app_calls\":%d,\"data\":%s}\n",
            (int)found, used, queries, fetches, lookup_queries, lookup_fetches, app_calls, used ? output : "null");
 }

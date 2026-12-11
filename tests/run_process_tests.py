@@ -120,6 +120,15 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         assert daemons == {'gta6-free-radio-fm': True, 'ps5-export-bridge.e': True, 'HomeScreenManager': True,
                            'SceShellCore': False, 'intr': False, 'eboot.bin': False}, daemons
         print('Process records: payloads handed to pid 1 stay payloads; system processes and apps stay out')
+        result = subprocess.run([str(binary), 'kill-states'], capture_output=True, text=True, timeout=10)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'kill_states': True}, result.stderr
+        print('Process kill: a stopped process that outlives SIGKILL is reported with its state; a zombie counts as gone')
+        # Real children and real signals: the same process_mgr.c without the test hooks.
+        real = build / 'process_kill_tests'
+        subprocess.run(flags + ['src/process_mgr.c', 'src/json_helpers.c', 'src/utils.c', 'tests/process_kill_driver.c', '-o', str(real)], cwd=ROOT, check=True)
+        result = subprocess.run([str(real)], capture_output=True, text=True, timeout=20)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'kill_real': True}, result.stderr
+        print('Process kill: a child ending on SIGTERM and one ignoring it until SIGKILL are reported gone')
         result = subprocess.run([str(binary), 'web-title'], capture_output=True, text=True, timeout=5)
         assert result.returncode == 0 and json.loads(result.stdout) == {'web_title': True}, result.stderr
         print('Web ports: status and title parsing passed')

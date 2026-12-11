@@ -42,6 +42,7 @@
 * Translations for all new texts in the 20 languages (machine-translated).
 
 ### 🛠️ Bug Fixes
+* **Stop says whether the process ended**: Stopping a process reported success as soon as the signal was sent, even when the process stayed, for example a payload stopped right after its start. Payload Manager now waits until it is gone and otherwise says so ("did not end: still there, state stop"); the row stays. A stopped payload process is marked "stopped" on the dashboard and on Active Processes.
 * **Running payloads stay listed after Payload Manager updates itself**: Payloads whose process is not called "<name>.elf" (Free Radio FM, HomeScreenManager, and names the PS5 cuts at 19 characters such as `ps5-export-bridge.e`) disappeared from "Running" once the Payload Manager that started them was replaced. They now count by their name: a ".elf" name cut by the PS5, the file of an installed or USB payload, or a name a catalog declares. Apps and system processes stay out.
 * **Which file started a process survives a restart**: Payload Manager keeps the record of what it sent to the loader in `/data/pldmgr/launch_history.txt` and reads it back after a self-update or restart, for the current boot only. Two processes both named `payload.elf` keep their own cards with their own names.
 * **Active Processes names processes like the dashboard**: Both pages use the same attribution, so a process shows the same payload name, icon and version on both, or on both "May be: A or B".

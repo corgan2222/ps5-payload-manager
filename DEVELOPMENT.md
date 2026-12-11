@@ -372,7 +372,14 @@ older same-origin browser window can still make a valid POST without the marker.
 The frontend helper supplies the marker for normal actions; same-origin exit
 beacons can use the Origin/Referer path.
 
-These are browser CSRF checks, not a secret credential, LAN authentication or
+`POST /process_kill?pid=<pid>` sends SIGTERM, waits up to 1.5 s, then SIGKILL and
+up to 1.5 s more. It answers 200 `{"ok":true,"message":"Killed"}` only when the
+process is gone (not in the process table, or a zombie its parent has not
+collected yet); 409 `{"ok":false,"message":"Still there, state stop","state":"stop"}`
+when it outlived SIGKILL (a stopped process can); 500 `{"ok":false,"message":"Failed to kill"}`
+for no such process or a refused signal; 400 without `pid`.
+
+The origin checks above are browser CSRF checks, not a secret credential, LAN authentication or
 DNS-rebinding protection. A terminal script/direct LAN application can provide
 its own headers and perform actions. Read responses are not access-controlled
 by a login either. Use a trusted local network; pairing/authentication remains

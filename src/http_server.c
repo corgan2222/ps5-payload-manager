@@ -859,17 +859,25 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             return send_response(conn, MHD_HTTP_BAD_REQUEST, resp);
         }
         int pid = atoi(pid_str);
-        int rc = process_kill(pid);
+        char state[16] = "";
+        int rc = process_kill_ex(pid, state, sizeof(state));
 
-        pldmgr_log("[PLDMGR] Process kill requested for PID %d: %s\n", pid, rc == 0 ? "SUCCESS" : "FAILED");
+        pldmgr_log("[PLDMGR] Process kill requested for PID %d: %s%s%s\n", pid,
+                   rc == PROCESS_KILL_OK ? "SUCCESS" : rc == PROCESS_KILL_STILL_THERE ? "STILL THERE, state " : "FAILED",
+                   rc == PROCESS_KILL_STILL_THERE ? state : "", "");
 
+        /* Success only when the process is gone. One that outlived SIGKILL (a stopped process can)
+         * answers 409 with its state; state names are plain lower-case words. */
         char json_resp[256];
-        snprintf(json_resp, sizeof(json_resp), "{\"ok\":%s,\"message\":\"%s\"}",
-                 rc == 0 ? "true" : "false", rc == 0 ? "Killed" : "Failed to kill");
+        if (rc == PROCESS_KILL_STILL_THERE)
+            snprintf(json_resp, sizeof(json_resp), "{\"ok\":false,\"message\":\"Still there, state %s\",\"state\":\"%s\"}", state, state);
+        else
+            snprintf(json_resp, sizeof(json_resp), "{\"ok\":%s,\"message\":\"%s\"}",
+                     rc == PROCESS_KILL_OK ? "true" : "false", rc == PROCESS_KILL_OK ? "Killed" : "Failed to kill");
         resp = create_buffer_response(strlen(json_resp), (void *)json_resp, MHD_RESPMEM_MUST_COPY);
         add_response_header(resp, "Content-Type", "application/json");
 
-        return send_response(conn, rc == 0 ? MHD_HTTP_OK : MHD_HTTP_INTERNAL_SERVER_ERROR, resp);
+        return send_response(conn, rc == PROCESS_KILL_OK ? MHD_HTTP_OK : rc == PROCESS_KILL_STILL_THERE ? MHD_HTTP_CONFLICT : MHD_HTTP_INTERNAL_SERVER_ERROR, resp);
     } else if (strcmp(url, ROUTE_REPO_CACHE_CLEAR) == 0) {
         int result = sources_clear_cache();
         const char *body = result ? "{\"ok\":false}" : "{\"ok\":true}";

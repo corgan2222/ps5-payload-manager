@@ -539,5 +539,7 @@
   "footer.catalog_count": "Пейлоадів: {{n}}",
   "footer.catalog_fetched": "Завантажено PS5: {{date}}",
   "footer.catalog_failed_retry": "Останнє завантаження не вдалося; наступна спроба {{time}}",
-  "footer.catalog_failed": "Останнє завантаження не вдалося"
+  "footer.catalog_failed": "Останнє завантаження не вдалося",
+  "process.still_there": "{{name}} не завершився: досі є, стан {{state}}",
+  "process.stopped": "зупинено"
 }

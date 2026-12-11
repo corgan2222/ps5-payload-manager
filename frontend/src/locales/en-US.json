@@ -535,5 +535,7 @@
   "footer.catalog_count": "Payloads: {{n}}",
   "footer.catalog_fetched": "Fetched by the PS5: {{date}}",
   "footer.catalog_failed_retry": "Last fetch failed; next attempt {{time}}",
-  "footer.catalog_failed": "Last fetch failed"
+  "footer.catalog_failed": "Last fetch failed",
+  "process.still_there": "{{name}} did not end: still there, state {{state}}",
+  "process.stopped": "stopped"
 }

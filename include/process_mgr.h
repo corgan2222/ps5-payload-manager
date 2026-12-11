@@ -37,7 +37,17 @@ int process_name_matches_file(const char *proc, const char *file);
 typedef int (*ProcessNameLookup)(const char *proc_name);
 void process_set_name_lookup(ProcessNameLookup lookup);
 
-/* Kill a process by PID. Returns 0 on success, -1 on failure. */
+/* Kill a process by PID: SIGTERM, up to 1.5 s, then SIGKILL and up to 1.5 s more.
+ * PROCESS_KILL_OK only when it is gone (not in the process table, or a zombie);
+ * PROCESS_KILL_STILL_THERE when it outlived SIGKILL, with its state name ("stop") in state;
+ * PROCESS_KILL_FAILED for no such process, a forbidden PID or a refused signal. */
+enum { PROCESS_KILL_OK = 0, PROCESS_KILL_FAILED = -1, PROCESS_KILL_STILL_THERE = -2 };
+int process_kill_ex(int pid, char *state, size_t size);
 int process_kill(int pid);
+
+/* Whether a process is still there and its state: 1 with the state name copied, 0 when it is gone
+ * or a zombie. The default reads the process table; tests can set their own (NULL: the default). */
+typedef int (*ProcessStateLookup)(pid_t pid, char *state, size_t size);
+void process_set_state_lookup(ProcessStateLookup lookup);
 
 #endif

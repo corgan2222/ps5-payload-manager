@@ -537,5 +537,7 @@
   "footer.catalog_count": "Payload-uri: {{n}}",
   "footer.catalog_fetched": "Preluată de PS5: {{date}}",
   "footer.catalog_failed_retry": "Ultima preluare a eșuat; următoarea încercare {{time}}",
-  "footer.catalog_failed": "Ultima preluare a eșuat"
+  "footer.catalog_failed": "Ultima preluare a eșuat",
+  "process.still_there": "{{name}} nu s-a încheiat: încă prezent, stare {{state}}",
+  "process.stopped": "oprit"
 }

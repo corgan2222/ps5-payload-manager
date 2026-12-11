@@ -48,6 +48,7 @@ import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
 import { runningPayloads, runningCards, norm, assignPorts, declaredProcessOwner, ambiguousFiles, processIdentities } from './utils/processPayload'
 import { conflictPartners } from './utils/conflicts'
+import { killProcess, killErrorText } from './utils/processKill'
 import { catalogByChecksum, recognisedEntry, localCardFacts } from './utils/localPayload'
 import { formatClockTime } from './utils/syncTime'
 import LocalPayloadDialog from './components/ui/LocalPayloadDialog'
@@ -1298,9 +1299,15 @@ function App() {
             const runningItems = ordered.filter(runOf)
             const installedItems = ordered.filter((d) => !d.isUsb && !runOf(d))
             const usbItems = ordered.filter((d) => d.isUsb && !runOf(d))
+            // Each process of the payload; "stopped" only when all of them are gone.
             const killPayload = async (name, run) => {
-              for (const pid of run.pids) await mutationFetch(`/process_kill?pid=${pid}`).catch(() => { })
-              addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
+              const failed = []
+              for (const pid of run.pids) {
+                const result = await killProcess(pid, mutationFetch).catch(() => ({ ok: false, state: '' }))
+                if (!result.ok) failed.push(result)
+              }
+              if (failed.length) addToast(killErrorText(t, name, failed.find((f) => f.state) || failed[0]), 'error')
+              else addToast(t("app.dashboard.stopped", "{{name}} stopped", { name }))
               setTimeout(refreshProcesses, 1000)
             }
             // Running payloads Payload Manager did not install (another store, a loader of its own):
@@ -1321,7 +1328,8 @@ function App() {
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false} isRunning port={run.port} note={entry ? '' : note}
                   version={entry?.version || null}
                   hint={run.candidates?.length > 1 ? t("running.may_be", "May be: {{list}}",
-                    { list: `${run.candidates.slice(0, -1).join(', ')} ${t("running.or", "or")} ${run.candidates[run.candidates.length - 1]}` }) : undefined}
+                    { list: `${run.candidates.slice(0, -1).join(', ')} ${t("running.or", "or")} ${run.candidates[run.candidates.length - 1]}` })
+                    : run.states?.length && run.states.every((s) => s === 'stop') ? t("process.stopped", "stopped") : undefined}
                   onStop={stoppable ? () => stopPayload(name, run) : null} />
               )
             }
@@ -1457,7 +1465,8 @@ function App() {
                   port={run?.port || localPort || 0}
                   onInfo={showInfo && !isFavoriteEditMode && !isManageMode ? showInfo : undefined}
                   infoLabel={t("local_info.button", "Details")}
-                  hint={!run && maybeRunning.has(norm(itemObj.filename)) ? t("running.maybe", "A payload with this process name is running") : undefined}
+                  hint={run?.states?.length && run.states.every((s) => s === 'stop') ? t("process.stopped", "stopped")
+                    : !run && maybeRunning.has(norm(itemObj.filename)) ? t("running.maybe", "A payload with this process name is running") : undefined}
                   installedVersion={installedCopy?.version || null}
                   installedNewer={Boolean(isUsb && installedCopy?.version && version && compareVersions(installedCopy.version, version) > 0)}
                   repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}

@@ -537,5 +537,7 @@
   "footer.catalog_count": "Payloads: {{n}}",
   "footer.catalog_fetched": "Obtida pelo PS5: {{date}}",
   "footer.catalog_failed_retry": "Última busca falhou; próxima tentativa {{time}}",
-  "footer.catalog_failed": "Última busca falhou"
+  "footer.catalog_failed": "Última busca falhou",
+  "process.still_there": "{{name}} não terminou: ainda presente, estado {{state}}",
+  "process.stopped": "parado"
 }

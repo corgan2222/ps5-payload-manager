@@ -539,5 +539,7 @@
   "footer.catalog_count": "Payloady: {{n}}",
   "footer.catalog_fetched": "Pobrana przez PS5: {{date}}",
   "footer.catalog_failed_retry": "Ostatnie pobieranie nieudane; następna próba {{time}}",
-  "footer.catalog_failed": "Ostatnie pobieranie nieudane"
+  "footer.catalog_failed": "Ostatnie pobieranie nieudane",
+  "process.still_there": "{{name}} nie zakończył się: nadal działa, stan {{state}}",
+  "process.stopped": "zatrzymany"
 }

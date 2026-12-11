@@ -185,6 +185,8 @@ export function runningPayloads(processes = [], entries = [], history = [], decl
     info.pids.push(proc.pid);
     info.names.push(proc.name);
     info.starts.push(proc.start || 0);
+    // "stop": a process stopped right after its start or later; shown as such, it does nothing.
+    info.states = [...(info.states || []), proc.state || ''];
     info.launched = info.launched || Boolean(match?.launched);
     // Found by the name heuristics alone: neither the file Payload Manager sent nor a declared name.
     info.guessed = info.guessed || (!match?.launched && !owner);

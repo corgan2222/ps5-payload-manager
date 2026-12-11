@@ -535,5 +535,7 @@
   "footer.catalog_count": "Aantal payloads: {{n}}",
   "footer.catalog_fetched": "Opgehaald door de PS5: {{date}}",
   "footer.catalog_failed_retry": "Laatste ophaalpoging mislukt; volgende poging {{time}}",
-  "footer.catalog_failed": "Laatste ophaalpoging mislukt"
+  "footer.catalog_failed": "Laatste ophaalpoging mislukt",
+  "process.still_there": "{{name}} is niet beëindigd: nog aanwezig, status {{state}}",
+  "process.stopped": "gestopt"
 }
