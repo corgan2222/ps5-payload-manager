@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { slug, compareVersions } from '../utils/versions';
 import { getBaseName } from '../utils/helpers';
+import { portBorrower, repoOf, fileKey } from '../utils/portBorrow';
 import { createRepositoryIconCache } from '../utils/repositoryIcons';
 import { normalizeUrl } from '../utils/payloadStatus';
 
@@ -100,7 +101,6 @@ export const RepositoryProvider = ({ children }) => {
     if (Array.isArray(repoData.sources)) {
       // Payloads without an icon borrow one from another catalog listing the same
       // GitHub repository, else show the owner's GitHub avatar (as GitHub sources do).
-      const repoOf = (p) => (/github\.com\/([^/]+)\/([^/#?]+)/i.exec(p.source || p.source_direct || p.url || '') || []).slice(1, 3);
       const iconByRepo = new Map();
       for (const src of repoData.sources) for (const p of src.payloads || []) {
         const [owner, repo] = repoOf(p);
@@ -112,18 +112,14 @@ export const RepositoryProvider = ({ children }) => {
         if (!owner) return null;
         return iconByRepo.get(`${owner}/${repo}`.toLowerCase()) || `https://avatars.githubusercontent.com/${encodeURIComponent(owner)}?s=96`;
       };
-      // A catalog without a "port" for a payload borrows it from another catalog listing the same file of
-      // the same repository. Per file, not per repository: one repository can ship several payloads, and
-      // the port of one is not the port of the others.
-      const portByFile = new Map();
+      // Port, its protocol and the further ports: borrowed per file, see portBorrower.
+      const borrowPorts = portBorrower(repoData.sources.flatMap((src) => src.payloads || []));
       const starsByRepo = new Map(); // same borrowing for GitHub stars
       const starsById = new Map(); // for entries hosted outside GitHub: the same payload id in another catalog
       // ... and for the firmware range, per file: one repository can ship builds for different firmware
       const fwByFile = new Map();
-      const fileKey = (p) => `${repoOf(p).join('/').toLowerCase()}|${getBaseName(p.filename)}`;
       for (const src of repoData.sources) for (const p of src.payloads || []) {
         const key = repoOf(p).join('/').toLowerCase();
-        if (p.port > 0 && key && !portByFile.has(fileKey(p))) portByFile.set(fileKey(p), p.port);
         if (p.stars >= 0 && key && !starsByRepo.has(key)) starsByRepo.set(key, p.stars);
         if (p.stars >= 0 && p.id && !starsById.has(p.id)) starsById.set(p.id, p.stars);
         if ((p.fw_min > 0 || p.fw_max > 0) && key && !fwByFile.has(fileKey(p))) fwByFile.set(fileKey(p), p);
@@ -144,7 +140,7 @@ export const RepositoryProvider = ({ children }) => {
               ...p,
               id: p.id || slug(p.name || p.filename),
               icon: iconOf(p),
-              port: p.port > 0 ? p.port : (repoOf(p).length && portByFile.get(fileKey(p))) || 0,
+              ...borrowPorts(p),
               stars: p.stars >= 0 ? p.stars : starsByRepo.get(repoOf(p).join('/').toLowerCase()) ?? (repoOf(p).length ? -1 : starsById.get(p.id) ?? -1),
               fw_min: p.fw_min > 0 || p.fw_max > 0 ? p.fw_min : fwByFile.get(fileKey(p))?.fw_min || 0,
               fw_max: p.fw_min > 0 || p.fw_max > 0 ? p.fw_max : fwByFile.get(fileKey(p))?.fw_max || 0,
