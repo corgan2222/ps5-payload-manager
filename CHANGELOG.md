@@ -31,6 +31,8 @@
 * Translations for all new texts in the 20 languages (machine-translated).
 
 ### 🛠️ Bug Fixes
+* **Running payloads stay listed after Payload Manager updates itself**: Payloads whose process is not called "<name>.elf" (Free Radio FM, HomeScreenManager, and names the PS5 cuts at 19 characters such as `ps5-export-bridge.e`) disappeared from "Running" once the Payload Manager that started them was replaced. They now count by their name: a ".elf" name cut by the PS5, the file of an installed or USB payload, or a name a catalog declares. Apps and system processes stay out.
+* **Right card and port for a running payload**: A process that matches an installed payload and a USB file marks the installed one, and the copy in the autoload sequence before any other. Another process never gets Payload Manager's own port (8084) because its name resembles the page title "Payload Manager".
 * **Old page after a new build**: The PS5 browser keeps the page in its application cache and loads it again only when the cache manifest changes. A build made without the release script left the manifest unchanged, so the browser went on showing the old page and title. The manifest now carries a hash of the embedded page, its title and the icons on every build path, is never taken from the HTTP cache, and the page reloads itself once into the new version.
 * **Page title on a Windows checkout**: The version in the page title no longer ends in a line-break character.
 
