@@ -4,11 +4,13 @@
 
 ### 🔄 Updates apply at once
 
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/self-update-restarting.png" width="440" /> <img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/self-update-failed.png" width="440" /></p>
+
 * **No PS5 restart**: after the download Payload Manager restarts itself into the new version. The page shows "Restarting into v0.7.8…" and reloads by itself once the new version answers.
 * **Payloads keep running**: the restart does not run autoload again, so nothing starts twice. The list of which file started which process stays.
 * **When it fails**: if the ELF loader does not take the new version, the running one stays, says so and offers "Try again". The same happens after 60 seconds without an answer.
 * **Downloaded earlier**: an update that is downloaded but not running yet shows "Restart now to apply vX" on the dashboard and in its details.
-* **Still on 0.7.5 to 0.7.7?** Your version still applies the update on the next start of Payload Manager. From 0.7.8 on it restarts by itself.
+* **Still on 0.7.5 to 0.7.7?** Your version applies this update on the next start of Payload Manager, for example after the next PS5 restart. From 0.7.8 on it restarts by itself.
 * Translations for the new texts in the 20 languages (machine-translated).
 
 ### 🛠️ Bug Fixes
