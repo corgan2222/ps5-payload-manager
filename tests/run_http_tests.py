@@ -223,7 +223,7 @@ def security_tests(port, storage, legacy=False):
               "/manage:delete?slot=local/test", "/loadpayload:missing.elf",
               "/set_config", "/sources_set", "/manage:upload?filename=policy.elf",
               "/api/v1/update?id=test", "/api/v1/launch?slot=local%2Ftest",
-              "/package_install", "/package_remove", "/shutdown"]
+              "/package_install", "/package_remove", "/self_update_restart", "/shutdown"]
     for route in routes:
         for method, headers, expected in [
             ("GET", {}, 405), ("GET", {"Origin": own}, 405),

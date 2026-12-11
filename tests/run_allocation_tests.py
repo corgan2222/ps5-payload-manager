@@ -44,7 +44,7 @@ def main():
             subprocess.run(common + flags + ["-include", "tests/allocation_hooks.h", "-c", source, "-o", str(obj)], cwd=ROOT, check=True)
             objects.append(str(obj))
         binary = build / "allocation_tests"
-        subprocess.run(common + objects + ["src/utils.c", "src/sha256.c", "src/config.c", "tests/allocation_driver.c",
+        subprocess.run(common + objects + ["src/utils.c", "src/sha256.c", "src/config.c", "src/self_restart.c", "tests/allocation_driver.c",
                         "-Wl,--gc-sections", "-lcurl", "-o", str(binary)], cwd=ROOT, check=True)
         header = (ROOT / "include/pldmgr.h").read_text()
         url = re.search(r'#define REPOSITORY_SOURCE_URL\s*\\?\s*"([^"]+)"', header)[1]

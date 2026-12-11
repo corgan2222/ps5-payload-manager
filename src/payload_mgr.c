@@ -24,6 +24,7 @@ static unsigned kernel_get_fw_version(void) { return 0; }
 #include "autoload.h"
 #include "utils.h"
 #include "collection_helpers.h"
+#include "self_restart.h"
 #include <errno.h>
 
 #ifndef PLDMGR_USB_ROOT_FORMAT
@@ -167,8 +168,9 @@ size_t payload_mgr_list_json(char *json_buf, size_t buf_size) {
     json_escape_checked(&jb, pending ? pending_version : "", pending_e, sizeof(pending_e));
     /* System firmware as "10.01": the SDK reports it BCD-coded in the two top bytes. */
     unsigned fw = kernel_get_fw_version();
-    json_append(&jb, "{\n  \"self\":{\"id\":\"pldmgr\",\"running_version\":\"%s\",\"pending_version\":\"%s\",\"firmware\":\"%x.%02x\"},\n",
-                MENU_VERSION, pending_e, fw >> 24, (fw >> 16) & 0xff);
+    /* restart: "" idle, "restarting" while a pending update is handed off, "failed" when the loader refused it. */
+    json_append(&jb, "{\n  \"self\":{\"id\":\"pldmgr\",\"running_version\":\"%s\",\"pending_version\":\"%s\",\"firmware\":\"%x.%02x\",\"restart\":\"%s\"},\n",
+                MENU_VERSION, pending_e, fw >> 24, (fw >> 16) & 0xff, self_restart_state());
     json_append(&jb, "  \"items\": [\n");
 
     for (size_t i = 0; i < slot_count; i++) {

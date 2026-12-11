@@ -59,6 +59,7 @@
 #define ROUTE_PACKAGE_REMOVE "/package_remove"
 #define ROUTE_PAYLOAD_INFO "/payload_info"
 #define ROUTE_PAYLOAD_META "/payload_meta"
+#define ROUTE_SELF_UPDATE_RESTART "/self_update_restart"
 
 #define MENU_VERSION "0.7.7"
 /* Set by the Makefile: empty for the release build, " DEV <build time>" for every other

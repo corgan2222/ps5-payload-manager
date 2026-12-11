@@ -261,6 +261,8 @@ static int unit_tests(int ownership_only, int oom_only) {
         {"/set_config", "POST", 400, {{0}}},
         {"/sources_set", "POST", 400, {{0}}},
         {"/manage:upload", "POST", 400, {{0}}},
+        {"/self_update_restart", "GET", 405, {{0}}},
+        {"/self_update_restart", "POST", 200, {{0}}},
         {"/shutdown", "POST", 200, {{0}}},
     };
     for (size_t i = 0; i < sizeof(requests) / sizeof(requests[0]); i++) {

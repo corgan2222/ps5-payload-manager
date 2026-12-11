@@ -15,6 +15,7 @@
 #include "log_server.h"
 #include "payload_api.h"
 #include "package.h"
+#include "self_restart.h"
 
 int test_json_failure;
 _Atomic unsigned int test_mutation_calls, test_active_calls;
@@ -127,6 +128,10 @@ size_t process_list_json(char *out, size_t size) { return json(out, size, "{\"pr
 size_t process_list_json_ex(char *out, size_t size, int probe_ports) { (void)probe_ports; return process_list_json(out, size); }
 size_t web_ports_json(char *out, size_t size) { return json(out, size, "{\"ports\":[]}"); }
 size_t web_ports_json_ex(char *out, size_t size, int rescan) { (void)rescan; return web_ports_json(out, size); }
+int self_restart_request(char *out, size_t size) {
+    test_mutation_calls++;
+    return snprintf(out, size, "{\"ok\":true,\"version\":\"9.9.9\"}") > 0 ? 200 : 500;
+}
 int process_kill(int pid) { test_mutation_calls++; return pid == 123 ? 0 : -1; }
 int process_kill_ex(int pid, char *state, size_t size) {
     test_mutation_calls++;

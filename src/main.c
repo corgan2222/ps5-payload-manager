@@ -31,7 +31,9 @@
 #include "autoload_conflicts.h"
 #include "payload_names.h"
 #include "history_mgr.h"
+#include "self_restart.h"
 #include <sys/time.h>
+#include <time.h>
 
 #define DEFAULT_PORT MENU_PORT
 
@@ -114,7 +116,10 @@ int main(int argc, char *argv[]) {
     /* Payload processes whose name lacks ".elf" stay listed after their parent exits. */
     process_set_name_lookup(payload_names_known);
     /* Which file started which process survives a restart of Payload Manager, within one boot. */
-    pldmgr_log("[PLDMGR] Launch records kept from this boot: %d\n", history_mgr_load(boot_time()));
+    long boot = boot_time();
+    pldmgr_log("[PLDMGR] Launch records kept from this boot: %d\n", history_mgr_load(boot));
+    /* POST /self_update_restart hands a pending update to the loader; a successful transfer ends the main loop. */
+    self_restart_init(boot, &http_keep_running, ps5_launch_self_update);
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
@@ -197,8 +202,13 @@ int main(int argc, char *argv[]) {
     }
 
 #ifndef PLDMGR_DEV /* payloads were already loaded by the installed Payload Manager */
-    /* Start Autoload Sequence (if config exists) */
-    pldmgr_autoload_start();
+    /* Started by a running Payload Manager that applied an update in this boot: its payloads
+     * already run, a second autoload would start them twice. */
+    if (self_restart_marker_consume(boot, (long)time(NULL)))
+        pldmgr_log("[PLDMGR] Restarted after a self-update; autoload already ran in this boot, skipped.\n");
+    else
+        /* Start Autoload Sequence (if config exists) */
+        pldmgr_autoload_start();
 #endif
 
     if (cfg.auto_browser_open) {
