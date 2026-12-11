@@ -59,7 +59,7 @@
 #define ROUTE_PAYLOAD_INFO "/payload_info"
 #define ROUTE_PAYLOAD_META "/payload_meta"
 
-#define MENU_VERSION "0.7.5"
+#define MENU_VERSION "0.7.6"
 #define AUTOLOAD_CONFIG_PATH PLDMGR_DATA_DIR "/autoload.txt"
 #define FAVORITES_CONFIG_PATH PLDMGR_DATA_DIR "/favorites.txt"
 #define USB_BLACKLIST_PATH PLDMGR_DATA_DIR "/usb_blacklist.txt"
