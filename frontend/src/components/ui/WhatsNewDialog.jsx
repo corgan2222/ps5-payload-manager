@@ -6,10 +6,12 @@ import { fetchReleasesSince } from '../../utils/releaseNotes';
 import { createRequestScope } from '../../utils/requestScope';
 import { parseMarkdown } from '../../utils/markdown';
 import PayloadIcon from './PayloadIcon';
+import { formatLocal } from '../../utils/syncTime';
 
 // A leading "# Title" mostly repeats the payload name and version the header already shows.
 const withoutTitle = (body) => body.replace(/^\s*#\s[^\n]*\n+/, '');
-const day = (iso) => (iso ? new Date(iso).toLocaleDateString() : '');
+// The PS5's local day (its browser formats in UTC), see syncTime.js.
+const day = (iso) => (iso && Date.parse(iso) ? formatLocal(Date.parse(iso), undefined, { year: 'numeric', month: '2-digit', day: '2-digit' }) : '');
 
 // What an update brings: the GitHub release notes between the installed and the offered version.
 export default function WhatsNewDialog({ update, busy, onClose, onUpdate, onIgnore, onOpenLink }) {

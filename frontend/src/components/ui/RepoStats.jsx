@@ -3,6 +3,7 @@ import { Star, GitFork, CircleDot, Clock, Scale, Archive } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { fetchRepoStats } from '../../utils/releaseNotes';
 import { createRequestScope } from '../../utils/requestScope';
+import { formatLocal } from '../../utils/syncTime';
 
 export default function RepoStats({ repoUrl }) {
   const { t, i18n } = useTranslation();
@@ -30,7 +31,7 @@ export default function RepoStats({ repoUrl }) {
       {item(GitFork, stats.forks.toLocaleString(i18n.resolvedLanguage), t('payload_detail.forks', 'Forks'))}
       {item(CircleDot, stats.issues.toLocaleString(i18n.resolvedLanguage), t('payload_detail.open_issues', 'Open issues'))}
       {pushed && !isNaN(pushed) && item(Clock,
-        t('payload_detail.last_commit', 'Last commit {{date}}', { date: pushed.toLocaleDateString(i18n.resolvedLanguage) }))}
+        t('payload_detail.last_commit', 'Last commit {{date}}', { date: formatLocal(pushed.getTime(), i18n.resolvedLanguage, { year: 'numeric', month: '2-digit', day: '2-digit' }) }))}
       {stats.license && item(Scale, stats.license, t('payload_detail.license', 'License'))}
       {stats.archived && item(Archive, t('payload_detail.archived', 'Archived'))}
     </div>

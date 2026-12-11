@@ -39,7 +39,7 @@ static const char param_json_text[] =
     "    \"localizedParameters\": {\n"
     "        \"defaultLanguage\": \"en-US\",\n"
     "        \"en-US\": {\n"
-    "            \"titleName\": \"Payload Manager NG v" MENU_VERSION "\"\n"
+    "            \"titleName\": \"Payload Manager NG v" MENU_VERSION PLDMGR_TILE_LABEL "\"\n"
     "        }\n"
     "    }\n"
     "}\n";

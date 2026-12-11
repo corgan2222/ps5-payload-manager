@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-config-') as temp:
     flags = shlex.split(os.environ.get('HOST_CC', 'clang')) + ['-std=c11', '-D_DEFAULT_SOURCE', '-g', '-O1', '-Wall', '-Wextra', '-pthread', '-ffunction-sections', '-fdata-sections', '-I'+str(build), '-Iinclude']
     flags += ['-fsanitize=thread' if args.thread_sanitize else '-fsanitize=address,undefined', '-fno-omit-frame-pointer']
     objects = []
-    for name in ['config', 'sources', 'history_mgr', 'json_helpers', 'utils', 'sha256', 'slot', 'repository', 'github_source']:
+    for name in ['config', 'sources', 'history_mgr', 'json_helpers', 'utils', 'sha256', 'slot', 'repository', 'github_source', 'autoload_conflicts']:
         obj = build / (name+'.o')
         source = f'src/{name}.c'
         extra = ['-include', 'tests/config_hooks.h'] if name == 'json_helpers' else []
@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-config-') as temp:
     binary = build / 'config_tests'
     gc = '-Wl,-dead_strip' if sys.platform == 'darwin' else '-Wl,--gc-sections'
     subprocess.run(flags+objects+['tests/config_driver.c', gc, '-lcurl', '-o', str(binary)], cwd=ROOT, check=True)
-    cases = ['history'] if args.legacy_history else (['scalar'] if args.legacy else (['settings', 'history', 'sources'] if args.thread_sanitize else ['scalar','validation','atomic','settings','history','sources']))
+    cases = ['history'] if args.legacy_history else (['scalar'] if args.legacy else (['settings', 'history', 'sources'] if args.thread_sanitize else ['scalar','validation','atomic','settings','history','sources','conflicts','launches','catalog-updated']))
     for case in cases:
         # Independent clean storage for each scenario.
         for path in storage.iterdir():
@@ -78,5 +78,5 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-config-') as temp:
                 assert len(sources)==13 and len({s['id'] for s in sources})==13
                 assert all(s['name']=='Fíxture' for s in sources[1:])
                 assert {s['url'] for s in sources[1:]} == {f'fixture://source-{i}' for i in range(12)}
-        print('\n'.join(line for line in result.stdout.splitlines() if line.startswith(('Config','Atomic','History','Source'))))
+        print('\n'.join(line for line in result.stdout.splitlines() if line.startswith(('Config','Atomic','History','Source','Autoload','Launch','Catalog'))))
     print('Config/history/source checks passed'+(' under ThreadSanitizer' if args.thread_sanitize else ''))

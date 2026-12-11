@@ -721,7 +721,7 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
         FILE *tf = fopen(ts_path, "r");
         if (tf) { fscanf(tf, "%ld", &last_update); fclose(tf); }
 
-        RepoPayload *items = NULL; size_t count = 0; char icons_revision[65] = "";
+        RepoPayload *items = NULL; size_t count = 0; char icons_revision[65] = "", catalog_updated[40] = "";
         int have_catalog = fetch_ok || access(cache_path, F_OK) == 0;
         if (have_catalog) {
             char *cached = NULL;
@@ -740,6 +740,7 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
             }
 
             update_source_catalog_name(&sources[si], cached, cached_size);
+            repository_catalog_updated(cached, cached_size, catalog_updated, sizeof(catalog_updated));
 
             ensure_icons(sources[si].url, cached, items, count, icons_revision);
             free(cached);
@@ -750,8 +751,10 @@ static size_t repository_list_locked(char *buf, size_t size, int force_refresh) 
         json_escape_checked(&jb, sources[si].name, name_e, sizeof(name_e));
         json_escape_checked(&jb, sources[si].url, url_e, sizeof(url_e));
 
-        if (json_append(&jb, "  {\"id\":\"%s\",\"name\":\"%s\",\"url\":\"%s\",\"last_update\":%ld,\"error\":%s,\"stale\":%s,\"retry_at\":%ld,\"icons_revision\":\"%s\",\"payloads\":[\n",
-            id_e, name_e, url_e, last_update, fetch_ok ? "false" : "true",
+        /* updated: when the list's content last changed, as the catalog says ("" = unknown). Only
+         * [0-9A-Za-z:+.-] pass the check, so it needs no escaping. */
+        if (json_append(&jb, "  {\"id\":\"%s\",\"name\":\"%s\",\"url\":\"%s\",\"last_update\":%ld,\"updated\":\"%s\",\"error\":%s,\"stale\":%s,\"retry_at\":%ld,\"icons_revision\":\"%s\",\"payloads\":[\n",
+            id_e, name_e, url_e, last_update, catalog_updated, fetch_ok ? "false" : "true",
             !fetch_ok && have_catalog ? "true" : "false", retry_at, icons_revision) != 0) {
             free(items); break;
         }
@@ -1326,4 +1329,86 @@ int sources_catalog_lookup(const char *url, const char *id, int refresh, Sources
     free(items); free(cached);
     pthread_mutex_unlock(&repository_cache_mutex);
     return result;
+}
+
+typedef struct {
+    const char *const *ids;
+    size_t count, from;
+    void (*pair)(size_t a, size_t b, void *context);
+    void *context;
+} ConflictScan;
+
+static int conflict_target(const char *id, void *context) {
+    ConflictScan *scan = context;
+    for (size_t j = 0; j < scan->count; j++)
+        if (j != scan->from && !strcmp(scan->ids[j], id)) scan->pair(scan->from, j, scan->context);
+    return 0;
+}
+
+long sources_cache_stamp(void) {
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int total = 0;
+    long stamp = 0;
+    if (!load_sources(sources, &total)) {
+        for (int si = 0; si < total; si++) {
+            char cache_path[512], ts_path[512];
+            get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+            struct stat st;
+            stamp = stamp * 31 + (stat(cache_path, &st) ? -1 - si : (long)st.st_mtime + (long)st.st_size);
+        }
+        stamp = stamp * 31 + total;
+    }
+    free(sources);
+    return stamp;
+}
+
+int sources_declared_process_names(void (*found)(const char *name, void *context), void *context) {
+    if (!found) return 0;
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int total = 0;
+    if (load_sources(sources, &total)) { free(sources); return -1; }
+    pthread_mutex_lock(&repository_cache_mutex);
+    for (int si = 0; si < total; si++) {
+        char cache_path[512], ts_path[512];
+        get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+        char *cached = NULL; size_t size = 0;
+        RepoPayload *items = NULL; size_t n = 0;
+        if (!read_file_text(cache_path, &cached, &size) && cached && !parse_repository_payloads(cached, &items, &n))
+            for (size_t k = 0; k < n; k++) repository_process_names(&items[k], found, context);
+        free(items); free(cached);
+    }
+    pthread_mutex_unlock(&repository_cache_mutex);
+    free(sources);
+    return 0;
+}
+
+int sources_conflict_pairs(const char *const *ids, size_t count,
+                           void (*pair)(size_t a, size_t b, void *context), void *context) {
+    if (!ids || !count || !pair) return 0;
+    SourceEntry *sources = calloc(MAX_SOURCES, sizeof(SourceEntry));
+    if (!sources) return -1;
+    int total = 0;
+    if (load_sources(sources, &total)) { free(sources); return -1; }
+    pthread_mutex_lock(&repository_cache_mutex);
+    for (int si = 0; si < total; si++) {
+        char cache_path[512], ts_path[512];
+        get_cache_paths(sources[si].url, cache_path, sizeof(cache_path), ts_path, sizeof(ts_path));
+        char *cached = NULL; size_t size = 0;
+        RepoPayload *items = NULL; size_t n = 0;
+        if (!read_file_text(cache_path, &cached, &size) && cached && !parse_repository_payloads(cached, &items, &n)) {
+            for (size_t k = 0; k < n; k++) {
+                for (size_t i = 0; i < count; i++) {
+                    if (strcmp(items[k].id, ids[i])) continue;
+                    ConflictScan scan = { ids, count, i, pair, context };
+                    repository_conflict_ids(&items[k], conflict_target, &scan);
+                }
+            }
+        }
+        free(items); free(cached);
+    }
+    pthread_mutex_unlock(&repository_cache_mutex);
+    free(sources);
+    return 0;
 }

@@ -486,6 +486,14 @@ static void request_tests(void) {
         expect(queued_status == 500, "backend save failure is propagated");
         finish(&transaction, MHD_REQUEST_TERMINATED_COMPLETED_OK);
 
+        if (!sources) {
+            transaction = begin(post);
+            invoke(&transaction, "conflict_test", 13);
+            invoke(&transaction, "", 0);
+            expect(queued_status == 409, "a refused conflicting autoload pair answers 409");
+            finish(&transaction, MHD_REQUEST_TERMINATED_COMPLETED_OK);
+        }
+
         transaction = begin(post);
         invoke(&transaction, "partial", 7);
         fail_realloc = 1;

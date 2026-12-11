@@ -2,6 +2,7 @@
 #define PROCESS_MGR_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <sys/types.h>
 
 /* Build a JSON list of all running processes.
@@ -20,6 +21,21 @@ int web_page_title(const char *answer, size_t length, char *title, size_t size);
 /* Match the process name used by startup, excluding self/nonpositive PIDs.
  * Returns a matching PID, or -1 on no match/query/record failure. */
 pid_t process_find_pid(const char *name);
+
+/* Whether a running process is a payload ("is_daemon" in the list). app_id must be 0. Then:
+ * a ".elf" name except mini-syscore.elf; or, for a process with a parent and a name not
+ * starting with "Sce": started by a payload process (parents[]), a ".elf" name cut at the
+ * PS5's 19-character limit, or a name the lookup knows. */
+int process_is_payload(const char *name, uint32_t app_id, pid_t ppid, const pid_t *parents, size_t parent_count);
+
+/* 1 when a process name stands for this file: the same name with or without ".elf"/".bin"
+ * (any letter case), or the file name cut at 19 characters. file may be a path. */
+int process_name_matches_file(const char *proc, const char *file);
+
+/* Names of payloads the manager knows, asked for processes without a ".elf" name. Returns 1
+ * for an exact match (see process_name_matches_file) only. Set once at startup. */
+typedef int (*ProcessNameLookup)(const char *proc_name);
+void process_set_name_lookup(ProcessNameLookup lookup);
 
 /* Kill a process by PID. Returns 0 on success, -1 on failure. */
 int process_kill(int pid);

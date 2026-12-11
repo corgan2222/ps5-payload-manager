@@ -38,12 +38,16 @@ import CardMenu from './components/ui/CardMenu'
 import ExternalLinkModal from './components/ui/ExternalLinkModal'
 import CleanupModal from './components/ui/CleanupModal'
 import UpdatesSection from './components/ui/UpdatesSection'
+import UpdateAllDialog from './components/ui/UpdateAllDialog'
 import Section from './components/ui/Section'
-import { listUpdates, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
+import { listUpdates, listUsbUpdates, updatesSectionState, loadIgnored, IGNORED_KEY, updateKey } from './utils/updates'
+import { setCollapsed } from './utils/sections'
+import { catalogFooter, footerFormats } from './utils/catalogFooter'
 import { cleanupCandidates } from './utils/cleanup'
 import { resolvePack, withPackGroup } from './utils/starterPacks'
 import { parseGroups, serializeGroups, cleanGroupName } from './utils/autoloadGroups'
-import { runningPayloads, runningCards, norm, portByTitle } from './utils/processPayload'
+import { runningPayloads, runningCards, norm, assignPorts, declaredProcessOwner, ambiguousFiles, processIdentities } from './utils/processPayload'
+import { conflictPartners } from './utils/conflicts'
 import { catalogByChecksum, recognisedEntry, localCardFacts } from './utils/localPayload'
 import { formatClockTime } from './utils/syncTime'
 import LocalPayloadDialog from './components/ui/LocalPayloadDialog'
@@ -74,7 +78,7 @@ import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNaviga
 let toastSeq = 0
 
 function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getRepoEntry, findRepoEntryById, findRepoEntryByBaseName, fetchRemote, clearCache, sources } = useRepository()
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
@@ -166,6 +170,8 @@ function App() {
     return null
   })
   const [storageScrollTarget, setStorageScrollTarget] = useState(null)
+  const [dashScrollTarget, setDashScrollTarget] = useState(null)
+  const [updateRun, setUpdateRun] = useState(null)
   const [showLogs, setShowLogs] = useState(false)
   const payloadMeta = useMemo(() => ({}), [])
 
@@ -323,11 +329,27 @@ function App() {
   const [localInfo, setLocalInfo] = useState(null)
   // A running payload with no known port takes the web port whose page title matches its name.
   const webPorts = useWebPorts(view === 'dashboard')
+  // Catalog entries that declare their process names are matched by them too.
+  // What the autoload sequence starts: the base list and the groups loaded at startup.
+  const autoloadKeys = useMemo(() => [...String(config.AUTOLOAD_LIST || '').split(','),
+    ...parseGroups(config.AUTOLOAD_GROUPS).filter((g) => g.autostart).flatMap((g) => g.entries)]
+    .map((k) => k.trim()).filter(Boolean), [config.AUTOLOAD_LIST, config.AUTOLOAD_GROUPS])
+  // Catalog ids in it: a repository slot by its id, a USB file by its base name.
+  const autoloadIds = useMemo(() => new Set(autoloadKeys.map((key) => {
+    const it = items.find((i) => i.slot === key)
+    return it ? (it.kind === 'repo' ? it.id : null) : key.startsWith('/mnt/usb') ? findRepoEntryByBaseName(key.split('/').pop())?.id : null
+  }).filter(Boolean)), [autoloadKeys, items, findRepoEntryByBaseName])
+  // Of several entries declaring a process name, the one the autoload sequence holds started it.
+  const declaredOwner = useMemo(() => declaredProcessOwner(catalog, (e) => autoloadIds.has(e.id)), [catalog, autoloadIds])
   const running = useMemo(() => {
-    const map = runningPayloads(dashProcesses, processEntries, launchHistory)
-    for (const run of map.values()) if (!run.port) run.port = portByTitle(run.names, webPorts)
-    return map
-  }, [dashProcesses, processEntries, launchHistory, webPorts])
+    const map = runningPayloads(dashProcesses, processEntries, launchHistory, declaredOwner)
+    // Payload Manager's own port (its page title starts with "Payload Manager") never goes to another process.
+    return assignPorts(map, webPorts, Number(window.location.port) || 8084)
+  }, [dashProcesses, processEntries, launchHistory, webPorts, declaredOwner])
+  // Files that may run: a process several entries declare runs (neutral hint, never "running").
+  const maybeRunning = useMemo(() => ambiguousFiles(running), [running])
+  const runState = useCallback((entry) => (!entry?.filename ? false
+    : running.has(norm(entry.filename)) ? 'yes' : maybeRunning.has(norm(entry.filename)) ? 'maybe' : false), [running, maybeRunning])
   const catalogByNorm = useMemo(() => {
     const map = new Map()
     for (const entry of catalog) if (!map.has(norm(entry.filename))) map.set(norm(entry.filename), entry)
@@ -346,10 +368,30 @@ function App() {
   const askDependencies = (entry, plan) => new Promise((resolve) => setDepRequest({ entry, plan, resolve }))
   const closeDependencies = (choice) => { depRequest?.resolve(choice); setDepRequest(null) }
   const confirmResolveRef = useRef(null)
-  const askConfirm = (title, message) => new Promise((resolve) => {
+  // options: confirmLabel replaces "Confirm"; defaultCancel puts the focus on Cancel.
+  const askConfirm = (title, message, options = {}) => new Promise((resolve) => {
     confirmResolveRef.current = resolve
-    setConfirmModal({ show: true, title, message, onConfirm: () => { confirmResolveRef.current = null; setConfirmModal({ show: false }); resolve(true) } })
+    setConfirmModal({ show: true, title, message, ...options, onConfirm: () => { confirmResolveRef.current = null; setConfirmModal({ show: false }); resolve(true) } })
   })
+  // The catalog entry of an autoload key: an installed slot, or a USB path by its file name.
+  const entryOfKey = useCallback((key) => {
+    const it = items.find((i) => i.slot === key)
+    if (it) return catalogEntryOf(it)
+    return String(key || '').startsWith('/mnt/usb') ? findRepoEntryByBaseName(String(key).split('/').pop()) : null
+  }, [items, catalogEntryOf, findRepoEntryByBaseName])
+  const keyLabel = useCallback((key) => {
+    const it = items.find((i) => i.slot === key)
+    return entryOfKey(key)?.name || it?.display_name || it?.name || parsePayloadName(String(key || '').split('/').pop()).displayName || key
+  }, [items, entryOfKey])
+  // "A and B must not run together": Replace (the caller swaps B for A) or Cancel, Cancel focused.
+  const askReplaceConflict = (key, partners) => askConfirm(
+    t("conflicts.title", "Payloads that exclude each other"),
+    <>
+      {t("conflicts.message", "{{name}} and {{other}} must not run together, so they cannot be in the same autoload sequence.",
+        { name: keyLabel(key), other: partners.map((p) => keyLabel(p.key)).join(', ') })}
+      {partners.filter((p) => p.note).map((p) => <span key={p.key} className="block mt-2 text-base text-zinc-400 italic">{p.note}</span>)}
+    </>,
+    { defaultCancel: true, confirmLabel: t("conflicts.replace", "Replace {{other}}", { other: partners.map((p) => keyLabel(p.key)).join(', ') }) })
   useEffect(() => {
     if (!confirmModal.show && confirmResolveRef.current) { confirmResolveRef.current(false); confirmResolveRef.current = null }
   }, [confirmModal.show])
@@ -431,6 +473,15 @@ function App() {
 
     return list
   }, [items, usbPayloads, isBlockedUsb])
+
+  // The footer line with the state of the app's own payload list.
+  const catalogLine = useMemo(() => catalogFooter(sources, t, footerFormats(i18n.language)), [sources, t, i18n.language])
+
+  // Who each running process is, decided once for the dashboard and Active Processes alike.
+  const identify = useCallback((processes) => processIdentities(processes, {
+    entries: processEntries, history: launchHistory, declared: declaredOwner,
+    items: dashboardItems, autoload: autoloadKeys, entryOf: catalogEntryOf,
+  }), [processEntries, launchHistory, declaredOwner, dashboardItems, autoloadKeys, catalogEntryOf])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
@@ -530,6 +581,13 @@ function App() {
   const loadPayload = async (slotOrPath, presentation = {}) => {
     if (!slotOrPath) return
     const name = presentation.name || slotOrPath.split('/').pop().replace(/\.(elf|bin)$/i, '').replace(/_/g, ' ')
+    // A payload that must not run together with one that runs now: ask first, Cancel focused.
+    const entry = entryOfKey(slotOrPath)
+    const busy = entry ? conflictPartners(entry, catalog).filter((p) => runState(p.entry)) : []
+    if (busy.length && !await askConfirm(t("conflicts.start_title", "Start anyway?"),
+      t("conflicts.start_message", "{{other}} is running, and {{name}} must not run together with it. Stop {{other}} first.",
+        { name, other: busy.map((p) => p.entry.name).join(', ') }),
+      { defaultCancel: true, confirmLabel: t("conflicts.start_anyway", "Start anyway") })) return
     setLoading(true)
     setActiveLoadingPayload({ ...presentation, key: slotOrPath, name, path: presentation.path || slotOrPath })
     try {
@@ -730,6 +788,11 @@ function App() {
     return {
       plan: resolvePlan(entry, { sources, items, firmware: selfUpdate?.firmware }).filter((it) => it.depth === 1),
       neededBy: entry.id ? neededBy(entry, sources) : [],
+      // Either way round; with each partner's state on this PS5.
+      conflicts: conflictPartners(entry, catalog).map(({ entry: other, note }) => ({
+        entry: other, note, running: runState(other),
+        installed: items.some((it) => it?.slot && ((it.kind === 'repo' && it.id === other.id) || norm(it.filename) === norm(other.filename))),
+      })),
     }
   }
 
@@ -743,12 +806,48 @@ function App() {
       : items
     return listUpdates(sources, view, selfUpdate, ignoredUpdates)
   }, [sources, items, selfUpdate, ignoredUpdates, demoUpdates])
-  const updateAllListed = async () => {
-    // One after another: the daemon installs one payload at a time.
-    for (const { payload, src } of updates) await installWithDeps(payload, src.id, src.url)
+  // USB files with a newer catalog version; the USB cards' "Newer" hint comes from this list too.
+  const usbUpdates = useMemo(
+    () => listUsbUpdates(usbPayloads.filter((p) => !isBlockedUsb(p)), findRepoEntryByBaseName, items, catalogEntryOf),
+    [usbPayloads, isBlockedUsb, findRepoEntryByBaseName, items, catalogEntryOf])
+  const usbUpdateByPath = useMemo(() => new Map(usbUpdates.map((u) => [u.path, u])), [usbUpdates])
+
+  // "Update all": the dialog lists what changes, then runs the installed updates one after another
+  // (the daemon installs one payload at a time). A failure is noted and the rest goes on.
+  const updateAllListed = () => setUpdateRun({ list: updates, status: {}, phase: 'confirm' })
+  const startUpdateAll = async () => {
+    const list = updateRun?.list || []
+    const mark = (key, state) => setUpdateRun((run) => run && { ...run, status: { ...run.status, [key]: state } })
+    setUpdateRun((run) => run && { ...run, phase: 'running', status: Object.fromEntries(list.map((u) => [u.key, 'waiting'])) })
+    for (const { payload, src, key } of list) {
+      mark(key, 'running')
+      let ok = false
+      try { ok = Boolean(await installWithDeps(payload, src.id, src.url)) } catch { ok = false }
+      mark(key, ok ? 'ok' : 'failed')
+    }
+    setUpdateRun((run) => run && { ...run, phase: 'done' })
   }
-  // Every update notice leads to Get Payloads, filtered to the payloads with an update.
+  // Dashboard "Show in Get Payloads": the catalog entries with an update, for their details.
   const showUpdatesInStorage = () => { setStorageScrollTarget('updates'); navigate('storage') }
+  // Get Payloads "Show updates": the dashboard's updates section, opened, with focus on its first button.
+  const showUpdatesOnDashboard = () => { setCollapsed('dash-updates', false); setDashScrollTarget('dash-updates'); navigate('dashboard') }
+  useEffect(() => {
+    if (view !== 'dashboard' || !dashScrollTarget) return undefined
+    // The section appears once the payload list has loaded: look for it for a few seconds.
+    let tries = 0
+    const timer = setInterval(() => {
+      const section = document.getElementById(dashScrollTarget)
+      if (!section && ++tries < 20) return
+      clearInterval(timer)
+      setDashScrollTarget(null)
+      if (!section) return
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      // The PS5 controller continues from here.
+      const first = section.querySelector('[data-focus-first]') || section.querySelector('button')
+      first?.focus?.({ preventScroll: true })
+    }, 250)
+    return () => clearInterval(timer)
+  }, [view, dashScrollTarget])
   // A USB file with a newer catalog version: open that catalog entry's details.
   const showCatalogEntry = (entry) => {
     navigate('storage')
@@ -766,9 +865,22 @@ function App() {
   // Starter pack: install what is missing, then collect the pack in an autoload group
   // of its name. A new group is never loaded at startup; that stays the user's choice.
   const installPack = async (pack, name) => {
+    // A pack payload that conflicts with an installed one outside the pack: say so first. The
+    // installed one stays installed (nothing is removed) but does not go into the pack's group.
+    const packIds = new Set(pack.list.map((x) => x.entry.id))
+    const installedEntries = items.map((it) => it?.slot && catalogEntryOf(it)).filter((e) => e && !packIds.has(e.id))
+    const clashes = pack.list.flatMap((x) => conflictPartners(x.entry, installedEntries).map((p) => ({ member: x.entry, other: p.entry })))
+    if (clashes.length && !await askConfirm(t("conflicts.pack_title", "Conflicts in this pack"),
+      <>{clashes.map((c) => (
+        <span key={`${c.member.id}|${c.other.id}`} className="block mb-2">
+          {t("conflicts.pack_message", "{{other}} is installed and must not run together with {{member}}. It stays installed but is not put into the autoload group.", { other: c.other.name, member: c.member.name })}
+        </span>
+      ))}</>,
+      { confirmLabel: t("conflicts.pack_continue", "Continue") })) return
     for (const entry of pack.missing) await installWithDeps(entry, entry.source_id, entry.source_url)
     const [list, current] = await Promise.all([api('/list_payloads'), api('/get_config')])
     const installedNow = list?.items || []
+    const entryNow = (key) => { const it = installedNow.find((i) => i.slot === key); return it ? catalogEntryOf(it) : entryOfKey(key) }
     const resolved = resolvePack(pack, findRepoEntryById, installedNow, selfUpdate?.firmware).list.filter((x) => x.slot)
     let slots = resolved.map((x) => x.slot)
     if (!slots.length || !current) return
@@ -780,7 +892,7 @@ function App() {
         { deps: [...new Set(extra.map((d) => d.name))].join(', '), group: name }))) {
       for (const d of extra) slots = placeInGroup(slots, d.of, [d])
     }
-    await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots)) })
+    await handleSaveConfig({ AUTOLOAD_GROUPS: serializeGroups(withPackGroup(parseGroups(current.AUTOLOAD_GROUPS), cleanGroupName(name), slots, entryNow)) })
     addToast(t("starter.group_ready", "Autoload group \"{{name}}\" is ready", { name }))
   }
 
@@ -805,19 +917,25 @@ function App() {
   }
 
   const handleSaveConfig = async (newConfig) => {
-    const success = await api('/set_config', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newConfig),
-      keepalive: true,
-    })
-    if (success) {
+    let response = null
+    try {
+      response = await mutationFetch('/set_config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newConfig),
+        keepalive: true,
+      })
+    } catch { response = null }
+    if (response?.ok) {
       refreshConfig()
       return true
-    } else {
-      addToast(t("app.toasts.save_failed", "Save failed"), "error")
-      return false
     }
+    // 409: the daemon refuses a new pair of conflicting payloads in the autoload sequence.
+    const refused = response?.status === 409 ? await response.json().catch(() => null) : null
+    addToast(refused?.conflict
+      ? t("conflicts.save_refused", "Not saved: {{a}} and {{b}} must not run together.", { a: findRepoEntryById(refused.conflict[0])?.name || refused.conflict[0], b: findRepoEntryById(refused.conflict[1])?.name || refused.conflict[1] })
+      : t("app.toasts.save_failed", "Save failed"), "error")
+    return false
   }
 
   useEffect(() => {
@@ -837,7 +955,7 @@ function App() {
       try {
         const verRes = await apiFetch('/version', { signal: controller.signal }).then(r => r.text())
         if (verRes.toLowerCase().includes('<!doctype')) offline = true
-        else if (!controller.aborted) setAppVersion(verRes.trim())
+        else if (!controller.aborted) setAppVersion(verRes.replace(/\s+/g, ' ').trim())
       } catch {
         offline = true
       }
@@ -936,8 +1054,10 @@ function App() {
         ))}
       </div>
 
-      {/* Modals */}
-      <Modal show={downloadModal.show} title={t("app.modals.installing.title", "Installing Payload")} onClose={() => { }}>
+      {/* Modals. "Update all" comes first, so the install progress and the dependency dialog it opens lie on top. */}
+      <UpdateAllDialog run={updateRun} onStart={startUpdateAll} onClose={() => setUpdateRun(null)} />
+      {/* During "Update all" its own list shows the progress; this one would cover it. */}
+      <Modal show={downloadModal.show && updateRun?.phase !== 'running'} title={t("app.modals.installing.title", "Installing Payload")} onClose={() => { }}>
         <div className="space-y-6">
           <div className="flex justify-between items-end">
             <span className="text-ps-blue font-black uppercase italic tracking-tighter text-2xl">{downloadModal.name}</span>
@@ -970,8 +1090,8 @@ function App() {
         onClose={() => setConfirmModal({ show: false })}
         footer={
           <>
-            <button onClick={() => setConfirmModal({ show: false })} className="flex-1 px-8 py-5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all uppercase tracking-tight">{t("app.buttons.cancel", "Cancel")}</button>
-            <button onClick={confirmModal.onConfirm} className="flex-1 px-8 py-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all uppercase tracking-tight">{t("app.buttons.confirm", "Confirm")}</button>
+            <button autoFocus={Boolean(confirmModal.defaultCancel)} onClick={() => setConfirmModal({ show: false })} className="flex-1 px-8 py-5 rounded-2xl bg-white/5 hover:bg-white/10 text-white font-bold transition-all uppercase tracking-tight focus:outline-none focus:ring-2 focus:ring-ps-blue">{t("app.buttons.cancel", "Cancel")}</button>
+            <button onClick={confirmModal.onConfirm} className="flex-1 px-8 py-5 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all uppercase tracking-tight focus:outline-none focus:ring-2 focus:ring-white">{confirmModal.confirmLabel || t("app.buttons.confirm", "Confirm")}</button>
           </>
         }
       >
@@ -1076,15 +1196,31 @@ function App() {
                 className={cn("block pb-3 text-xs font-mono text-zinc-500 hover:text-ps-blue hover:underline underline-offset-2", sidebarExpanded ? "px-4" : "text-center text-[10px]")}
                 title={`Payload Manager NG v${appVersion}`}
               >
-                v{appVersion}
+                {/* A local build answers "0.7.6 DEV 2026-12-11 11:52 UTC": the label gets its own line. */}
+                v{appVersion.split(' ')[0]}
+                {appVersion.includes(' ') && (
+                  <span className="block text-amber-400/80">{appVersion.slice(appVersion.indexOf(' ') + 1)}</span>
+                )}
+              </a>
+            )}
+            {/* The state of the app's own payload list; opens the lists in Get Payloads. */}
+            {catalogLine && (
+              <button type="button" onClick={() => { setStorageScrollTarget('cloud-repository'); navigate('storage') }} title={catalogLine.title}
+                className={cn("block w-full -mt-2 pb-3 text-left text-xs font-mono hover:text-ps-blue hover:underline underline-offset-2 focus:outline-none focus:text-ps-blue",
+                  catalogLine.stale ? "text-amber-400/80" : "text-zinc-500", sidebarExpanded ? "px-4" : "text-center text-[10px]")}>
+                {sidebarExpanded ? catalogLine.text : catalogLine.compact}
+              </button>
+            )}
+            {(selfUpdate?.firmware && selfUpdate.firmware !== '0.00') || (ip && ip !== '0.0.0.0') ? (
+              <div className={cn("-mt-2 pb-3 text-xs font-mono", sidebarExpanded ? "px-4" : "text-center text-[10px]")}>
                 {selfUpdate?.firmware && selfUpdate.firmware !== '0.00' && (
                   <span className="block text-zinc-600" title={t("app.firmware", "PS5 system firmware")}>FW {selfUpdate.firmware}</span>
                 )}
                 {ip && ip !== '0.0.0.0' && (
-                  <span className="block text-zinc-600 select-all" title={t("app.address", "Address of this page in the network")}>{ip}:{window.location.port || 8084}</span>
+                  <span className="block text-zinc-600 select-all break-all" title={t("app.address", "Address of this page in the network")}>{ip}:{window.location.port || 8084}</span>
                 )}
-              </a>
-            )}
+              </div>
+            ) : null}
             <NavButton
               sidebar
               sidebarExpanded={sidebarExpanded}
@@ -1151,7 +1287,8 @@ function App() {
             // Catalog entry and running processes of a dashboard item (repo, local or USB).
             const entryOf = (d) => (d.kind === 'repo' && (getRepoEntry(d.source_url, d.id) || findRepoEntryById(d.id))) ||
               (d.kind === 'local' && recognisedEntry(d, byChecksum)) || catalogByNorm.get(norm(d.filename)) || null
-            const runCards = runningCards(dashboardItems, running, launchHistory)
+            // A copy in the autoload sequence (base list and groups loaded at startup) is the one that runs.
+            const runCards = runningCards(dashboardItems, running, launchHistory, autoloadKeys, catalogEntryOf)
             const runOf = (d) => runCards.get(d.key) || null
             const dashCategories = [...new Set(dashboardItems.map((d) => entryOf(d)?.category).filter(Boolean))].sort()
             const all = [...activeFavoriteItems, ...unfavorited]
@@ -1183,6 +1320,8 @@ function App() {
                 <PayloadButton key={`run:${key}`} path={run.names[0]} displayName={name} icon={entry?.icon || null}
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false} isRunning port={run.port} note={entry ? '' : note}
                   version={entry?.version || null}
+                  hint={run.candidates?.length > 1 ? t("running.may_be", "May be: {{list}}",
+                    { list: `${run.candidates.slice(0, -1).join(', ')} ${t("running.or", "or")} ${run.candidates[run.candidates.length - 1]}` }) : undefined}
                   onStop={stoppable ? () => stopPayload(name, run) : null} />
               )
             }
@@ -1229,13 +1368,16 @@ function App() {
               if (isUsb) {
                 const parsed = parsePayloadName(itemObj.filename)
                 // Known payload? Use the catalog's name, icon and author; flag a newer catalog version.
-                const match = findRepoEntryByBaseName(itemObj.filename)
+                // The updates section's USB group knows which entry is meant when several share the file name.
+                const offer = usbUpdateByPath.get(itemObj.path)
+                const match = offer?.entry || findRepoEntryByBaseName(itemObj.filename)
                 updateEntry = match
                 displayName = match?.name || parsed.displayName
                 version = parsed.version
                 icon = match?.icon || null
                 author = match?.author || null
-                if (match?.version && version && compareVersions(match.version, version) > 0) updateHint = match.version
+                // Same rule as the updates section's USB group: an installed copy makes it information only.
+                if (offer && !offer.installed) updateHint = offer.entry.version
               } else if (itemObj.kind === 'local') {
                 // Uploaded by hand: the user's name and icon, else the catalog entry with the same checksum.
                 const recognised = recognisedEntry(itemObj, byChecksum)
@@ -1265,7 +1407,8 @@ function App() {
               const run = runOf(itemObj)
               const entry = entryOf(itemObj)
               // A USB file whose payload is also installed from a repository: show that version.
-              const installedCopy = isUsb ? items.find((it) => it.kind === 'repo' && norm(it.filename) === norm(itemObj.filename)) : null
+              const installedCopy = isUsb ? (usbUpdateByPath.get(itemObj.path)?.installed ||
+                items.find((it) => it.kind === 'repo' && norm(it.filename) === norm(itemObj.filename))) : null
               const start = () => loadPayload(itemObj.isUsb ? itemObj.path : (itemObj.slot || itemObj.key || itemObj.path || ''), {
                 name: displayName, path: itemObj.path || itemObj.filename || '', version, icon, sourceName,
               })
@@ -1314,7 +1457,9 @@ function App() {
                   port={run?.port || localPort || 0}
                   onInfo={showInfo && !isFavoriteEditMode && !isManageMode ? showInfo : undefined}
                   infoLabel={t("local_info.button", "Details")}
+                  hint={!run && maybeRunning.has(norm(itemObj.filename)) ? t("running.maybe", "A payload with this process name is running") : undefined}
                   installedVersion={installedCopy?.version || null}
+                  installedNewer={Boolean(isUsb && installedCopy?.version && version && compareVersions(installedCopy.version, version) > 0)}
                   repoUrl={/^https?:\/\/(www\.)?github\.com\//i.test(getRepoUrl(entry) || '') ? getRepoUrl(entry) : null}
                   onOpenRepo={setExternalLinkUrl}
                   onStart={start}
@@ -1434,10 +1579,12 @@ function App() {
                     {!isFavoriteEditMode && !isManageMode && (
                       <UpdatesSection
                         updates={updates}
+                        usbUpdates={usbUpdates}
                         installingId={installingPayloadId}
                         ignoredCount={Object.keys(ignoredUpdates).length}
                         onUpdate={(p, src) => handleInstall(p, src.id, src.url)}
                         onUpdateAll={updateAllListed}
+                        onInstallUsb={(entry) => handleInstall(entry, entry.source_id, entry.source_url)}
                         onIgnore={(src, p) => saveIgnored({ ...ignoredUpdates, [updateKey(src, p)]: p.version })}
                         onResetIgnored={() => saveIgnored({})}
                         onOpenRepo={setExternalLinkUrl}
@@ -1449,7 +1596,7 @@ function App() {
                       .filter(([, , cards]) => cards.length > 0)
                       .map(([id, title, cards], index) => (
                         <Section key={id} id={id} title={title} count={cards.length}
-                          className={(index > 0 || updates.length > 0) && "border-t border-white/10 pt-8 md:pt-12"}>
+                          className={(index > 0 || updatesSectionState(updates, usbUpdates, Object.keys(ignoredUpdates).length).show) && "border-t border-white/10 pt-8 md:pt-12"}>
                           <div className={gridCols}>
                             {cards}
                           </div>
@@ -1471,8 +1618,9 @@ function App() {
               onInstallPack={installPack}
               dependencyInfo={dependencyInfo}
               sourceName={sourceName}
-              isRunning={(entry) => running.has(norm(entry.filename))}
-              ignoredUpdates={ignoredUpdates}
+              isRunning={runState}
+              pendingUpdates={updates.length}
+              onShowUpdates={showUpdatesOnDashboard}
               onDelete={handleDelete}
               onUpload={handleUpload}
               onImportFromUsb={handleImportFromUsb}
@@ -1512,6 +1660,9 @@ function App() {
             // Slightly less than a window high, so the groups heading below peeks in.
             <div className="h-[calc(100%-5.5rem)] min-h-[24rem] shrink-0 flex flex-col">
             <AutoloadView
+              entryOf={entryOfKey}
+              keyLabel={keyLabel}
+              askReplaceConflict={askReplaceConflict}
               items={items}
               payloads={visiblePayloads}
               config={config}
@@ -1528,13 +1679,18 @@ function App() {
           )}
           {view === 'autoload' && (
             <AutoloadGroups
+              entryOf={entryOfKey}
+              keyLabel={keyLabel}
+              askReplaceConflict={askReplaceConflict}
               config={config}
               onSaveConfig={handleSaveConfig}
               options={dashboardItems.map((d) => {
-                const entry = catalogEntryOf(d)
+                // A USB file follows the updates section's USB group, so both name the same newer version.
+                const offer = d.isUsb ? usbUpdateByPath.get(d.path) : null
+                const entry = offer?.entry || catalogEntryOf(d)
                 const installed = d.isUsb ? parsePayloadName(d.filename).version : d.version
                 return { key: d.isUsb ? d.path : d.slot, label: d.name || d.filename, version: installed || '', catalogVersion: entry?.version || '',
-                  newer: Boolean(installed && entry?.version && compareVersions(entry.version, installed) > 0) }
+                  newer: d.isUsb ? Boolean(offer && !offer.installed) : Boolean(installed && entry?.version && compareVersions(entry.version, installed) > 0) }
               })}
               dependenciesOf={(slot) => {
                 const it = items.find((i) => i.slot === slot)
@@ -1574,6 +1730,7 @@ function App() {
               ip={ip}
               items={items}
               launchHistory={launchHistory}
+              identify={identify}
               addToast={addToast}
               showConfirm={showConfirm}
             />

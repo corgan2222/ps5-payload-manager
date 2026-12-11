@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory(prefix='pldmgr-self-') as temp:
         '-std=c11', '-D_DEFAULT_SOURCE', '-g', '-O1', '-Wall', '-Wextra', '-pthread',
         '-ffunction-sections', '-fdata-sections', '-fsanitize=address,undefined',
         '-fno-omit-frame-pointer', '-I'+str(build), '-Iinclude',
+        # Built like a local build: the DEV label must not reach running_version or any
+        # version comparison, which all use the bare MENU_VERSION.
+        '-DPLDMGR_BUILD_LABEL=" DEV 2026-12-11 11:52 UTC"', '-DPLDMGR_TILE_LABEL=" DEV"',
         '-DPLDMGR_USB_ROOT_FORMAT="'+str(build / 'usb%d')+'"']
     objects = []
     for name in ['repository', 'sources', 'slot', 'utils', 'json_helpers', 'sha256', 'config', 'payload_mgr', 'ps5_launcher', 'github_source']:

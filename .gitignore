@@ -5,6 +5,7 @@
 
 # Generated Asset Headers
 include/assets_*.h
+include/assets_page_title.txt
 
 # Frontend build artifacts
 frontend/dist/

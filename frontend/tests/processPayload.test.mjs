@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle } from '../src/utils/processPayload.js';
+import { resolveProcessPayload, payloadPort, portHref, runningPayloads, runningCards, norm, webCandidates, webInterfaces, portByTitle, assignPorts, declaredProcessOwner } from '../src/utils/processPayload.js';
 
 const entries = [
   { name: 'ftpsrv', filename: 'ftpsrv_v0.20.elf' },
@@ -77,17 +77,92 @@ test('only one card per running payload: last launched, else installed before US
     { key: 'repo/ftpsrv@x', path: '/data/p/ftpsrv.elf', filename: 'ftpsrv.elf' },
   ];
   assert.deepEqual([...runningCards(items, running).keys()], ['repo/shadowmountplus@x']);
-  assert.deepEqual([...runningCards(items, running, ['repo/ftpsrv@x', '/mnt/usb0/shadowmountplus.elf']).keys()], ['/mnt/usb0/shadowmountplus.elf']);
+  // An installed copy wins over a USB file launched more recently; the history only decides between equals.
+  assert.deepEqual([...runningCards(items, running, ['repo/ftpsrv@x', '/mnt/usb0/shadowmountplus.elf']).keys()], ['repo/shadowmountplus@x']);
+  assert.deepEqual([...runningCards(items, running, ['local/shadowmountplus']).keys()], ['local/shadowmountplus']);
+});
+
+test('kstuff.elf runs: the installed copy in the autoload sequence wins over a USB file of the same base name', () => {
+  const running = new Map([[norm('kstuff.elf'), { pids: [9], names: ['kstuff.elf'], file: 'kstuff-1.15-dr-test3-stable.elf' }]]);
+  const items = [
+    { key: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', path: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', filename: 'kstuff-1.15-dr-test3-stable.elf', isUsb: true },
+    { key: 'repo/kstuff-lite@x', path: '/data/p/kstuff-lite/kstuff.elf', filename: 'kstuff.elf' },
+    { key: 'repo/kstuff-ng@x', path: '/data/p/kstuff-ng/kstuff.elf', filename: 'kstuff.elf' },
+  ];
+  // The USB file was launched last, kstuff-ng is in the autoload list.
+  const history = ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', 'repo/kstuff-lite@x'];
+  assert.deepEqual([...runningCards(items, running, history, ['repo/kstuff-ng@x']).keys()], ['repo/kstuff-ng@x']);
+  assert.deepEqual([...runningCards(items, running, history).keys()], ['repo/kstuff-lite@x']);
+  // Only the file Payload Manager itself sent for this process beats the autoload sequence.
+  const sent = new Map([[norm('kstuff.elf'), { pids: [9], launched: true, file: 'kstuff-1.15-dr-test3-stable.elf' }]]);
+  assert.deepEqual([...runningCards(items, sent, history, ['repo/kstuff-ng@x']).keys()], ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf']);
+});
+
+test('PS5 state: kstuff.elf runs, kstuff-ng_v1.04.elf is installed and in the autoload list, two USB kstuff files', () => {
+  const ng = { id: 'kstuff-ng', name: 'kstuff-ng', filename: 'kstuff.elf', version: 'v1.04' };
+  const lite = { id: 'kstuff-lite', name: 'kstuff-lite', filename: 'kstuff.elf', version: 'v1.11' };
+  const catalog = [ng, lite];
+  const items = [
+    { key: 'repo/kstuff-ng@e8cce5d1', slot: 'repo/kstuff-ng@e8cce5d1', path: '/data/pldmgr/payloads/repo/kstuff-ng@e8cce5d1/kstuff-ng_v1.04.elf', filename: 'kstuff-ng_v1.04.elf', kind: 'repo', id: 'kstuff-ng' },
+    { key: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', path: '/mnt/usb0/kstuff-1.15-dr-test3-stable.elf', filename: 'kstuff-1.15-dr-test3-stable.elf', isUsb: true },
+    { key: '/mnt/usb0/kstuff-ng_1.03.elf', path: '/mnt/usb0/kstuff-ng_1.03.elf', filename: 'kstuff-ng_1.03.elf', isUsb: true },
+  ];
+  const entryOf = (d) => (d.kind === 'repo' ? catalog.find((e) => e.id === d.id) : d.filename.startsWith('kstuff-1.15') ? lite : null);
+  // No launch record; the USB file was started once, long ago, so the name resolves to it first.
+  const history = ['/mnt/usb0/kstuff-1.15-dr-test3-stable.elf'];
+  const running = runningPayloads([{ pid: 9, name: 'kstuff.elf', is_daemon: true, ppid: 1 }], catalog, history);
+  const cards = runningCards(items, running, history, ['repo/kstuff-ng@e8cce5d1'], entryOf);
+  assert.deepEqual([...cards.keys()], ['repo/kstuff-ng@e8cce5d1']);
+  // Not in the autoload list: still the installed copy before the USB files.
+  assert.deepEqual([...runningCards(items, running, history, [], entryOf).keys()], ['repo/kstuff-ng@e8cce5d1']);
+});
+
+test('several entries declare a process name: the one in the autoload sequence started it, else neutral', () => {
+  const custom = { id: 'ps5-mvfg-custom', name: 'ps5-mvfg custom (for Free Radio FM)', filename: 'auto-mvfg120_custom_0.10.elf', process_names: ['auto-ps5-mvfg.elf', 'ps5-mvfg.elf'] };
+  const upstream = { id: 'ps5-mvfg-auto-mvfg120', name: 'ps5-mvfg (auto-mvfg120.elf)', filename: 'auto-mvfg120.elf', process_names: ['auto-ps5-mvfg.elf', 'ps5-mvfg.elf'] };
+  const procs = [{ pid: 1, name: 'auto-ps5-mvfg.elf', is_daemon: true }, { pid: 2, name: 'ps5-mvfg.elf', is_daemon: true }];
+  const items = [{ key: 'repo/ps5-mvfg-custom@x', filename: custom.filename, kind: 'repo', id: custom.id },
+    { key: 'repo/ps5-mvfg-auto-mvfg120@x', filename: upstream.filename, kind: 'repo', id: upstream.id }];
+  const entryOf = (d) => [custom, upstream].find((e) => e.id === d.id);
+  // Exactly one in the sequence: both processes belong to it.
+  let run = runningPayloads(procs, [custom, upstream], [], declaredProcessOwner([custom, upstream], (e) => e.id === custom.id));
+  assert.deepEqual(run.get(norm(custom.filename)).names, ['auto-ps5-mvfg.elf', 'ps5-mvfg.elf']);
+  assert.deepEqual([...runningCards(items, run, [], ['repo/ps5-mvfg-custom@x'], entryOf).keys()], ['repo/ps5-mvfg-custom@x']);
+  // None or both in it: neutral, the process cards name both, no installed card is marked.
+  for (const inSequence of [() => false, () => true]) {
+    run = runningPayloads(procs, [custom, upstream], [], declaredProcessOwner([custom, upstream], inSequence));
+    assert.ok(!run.has(norm(custom.filename)) && !run.has(norm(upstream.filename)));
+    assert.deepEqual(run.get(norm('ps5-mvfg.elf')).candidates, [custom.name, upstream.name]);
+    assert.equal(runningCards(items, run, [], [], entryOf).size, 0);
+  }
+});
+
+test('a foreign process never gets the own port of Payload Manager', () => {
+  const ports = [{ port: 8084, title: 'Payload Manager - NG - v0.7.6 - by PLK' }, { port: 9797, title: 'Home Screen Manager' }];
+  // Two payload.elf processes: "payload" is the start of the manager's page title.
+  const running = new Map([[norm('payload.elf'), { pids: [5, 6], names: ['payload.elf', 'payload.elf'], port: 0 }],
+    ['homescreenmanager', { pids: [7], names: ['HomeScreenManager'], port: 0 }],
+    ['other', { pids: [8], names: ['other.elf'], port: 8084 }],
+    ['pldmgr', { pids: [1], names: ['pldmgr.elf'], port: 8084 }]]);
+  assignPorts(running, ports, 8084);
+  assert.equal(running.get(norm('payload.elf')).port, 0);
+  assert.equal(running.get('homescreenmanager').port, 9797);
+  assert.equal(running.get('other').port, 0, 'a port from elsewhere is dropped too');
+  assert.equal(running.get('pldmgr').port, 8084, 'the manager keeps its own');
+  assert.equal(portByTitle(['payload.elf'], ports), 8084, 'without ownPort the old match is reproduced');
 });
 
 test('web interfaces: scanned ports named by a known payload, else by the page title, else by the port', () => {
   const ports = [{ port: 9797, title: 'Home Screen Manager' }, { port: 10101, title: '' }, { port: 7000, title: '' },
     { port: 2121, title: 'ftp?' }, { port: 'x' }];
-  const candidates = [{ port: 10101, name: 'ShadowMountPlus', payload: { icon: 'i' } }];
+  // 9180: a running payload with a known web port the port search did not report. 9021: never a link.
+  const candidates = [{ port: 10101, name: 'ShadowMountPlus', payload: { icon: 'i' } },
+    { port: 9180, name: 'Free Radio FM', payload: { icon: 'r' } }, { port: 9021, name: 'elfldr', payload: null }];
   assert.deepEqual(webInterfaces(ports, candidates, 'ps5').map((w) => [w.port, w.name, w.url, Boolean(w.payload)]), [
     [9797, 'Home Screen Manager', 'http://ps5:9797', false],
     [10101, 'ShadowMountPlus', 'http://ps5:10101', true],
     [7000, 'Port 7000', 'http://ps5:7000', false],
+    [9180, 'Free Radio FM', 'http://ps5:9180', true],
   ]);
 });
 

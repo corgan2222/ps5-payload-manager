@@ -10,10 +10,9 @@ import GithubIcon from '../ui/GithubIcon';
 
 const btn = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl font-extrabold text-xs uppercase whitespace-nowrap transition-all disabled:opacity-50';
 
-const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpenRepo, onGroup }) => {
+/** Install, update, remove or setup guide for an app: on its tile and in its details. */
+export const PackageActions = ({ pkg, state, installing, busy, onInstall, onRemove, onOpenRepo }) => {
   const { t } = useTranslation();
-  const author = pkg.author || (/github\.com\/([^/]+)/i.exec(pkg.source || '') || [])[1];
-  const repoUrl = /^https:\/\/github\.com\//i.test(pkg.source || '') ? pkg.source.replace(/\/releases\/?$/i, '') : null;
   let action;
   if (installing) {
     action = <span className={cn(btn, 'bg-ps-blue/20 text-ps-blue')}><Loader2 className="w-4 h-4 animate-spin" />{t('packages.installing', 'Installing...')}</span>;
@@ -56,30 +55,52 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
       </button>
     );
   }
+  return action;
+};
 
+/** Download and disk size, title ID and stars of an app: on its tile and in its details. */
+export const PackageFacts = ({ pkg }) => {
+  const { t } = useTranslation();
+  return (
+    <>
+      {pkg.size > 0 && <span>↓ {formatBytes(pkg.size)}</span>}
+      {pkg.installed_size > 0 && <span>{t('packages.installed_size', '{{size}} installed', { size: formatBytes(pkg.installed_size) })}</span>}
+      {pkg.title_id && <span>{pkg.title_id}</span>}
+      {pkg.stars >= 0 && <span className="inline-flex items-center gap-1"><Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />{pkg.stars}</span>}
+    </>
+  );
+};
+
+const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpenRepo, onGroup, onOpen }) => {
+  const { t } = useTranslation();
+  const author = pkg.author || (/github\.com\/([^/]+)/i.exec(pkg.source || '') || [])[1];
+  const repoUrl = /^https:\/\/github\.com\//i.test(pkg.source || '') ? pkg.source.replace(/\/releases\/?$/i, '') : null;
+
+  // The icon and the texts open the details (click, or the controller's confirm button); the
+  // repository link, the group chip and the actions stay separate buttons.
   return (
     <div className={cn('glass-card flex gap-4 p-4 sm:p-5 rounded-ps-2xl',
       state.state === 'installed' || state.state === 'update' ? 'border-emerald-500/40' : 'border-white/10')}>
-      <PayloadIcon icon={pkg.icon} name={pkg.name} className="w-14 h-14 sm:w-16 sm:h-16 text-xl shrink-0" />
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-base sm:text-lg text-white font-extrabold leading-tight break-words min-w-0">{pkg.name}</span>
+        <button type="button" onClick={() => onOpen?.(pkg)} title={t('local_info.button', 'Details')}
+          className="w-full flex gap-4 text-left rounded-xl -m-1 p-1 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-ps-blue">
+          <PayloadIcon icon={pkg.icon} name={pkg.name} className="w-14 h-14 sm:w-16 sm:h-16 text-xl shrink-0" />
+          <span className="flex-1 min-w-0">
+            <span className="block text-base sm:text-lg text-white font-extrabold leading-tight break-words">{pkg.name}</span>
+            <span className="block text-[11px] text-zinc-500">{[pkg.version, author].filter(Boolean).join(' · ')}</span>
+            <span className="block text-xs sm:text-sm text-zinc-400 line-clamp-2 mt-1 break-words">
+              {pkg.description || t('storage_hub.no_description', 'No description available')}
+            </span>
+          </span>
+        </button>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] font-mono text-zinc-500">
+          <PackageFacts pkg={pkg} />
           {repoUrl && (
             <a href={repoUrl} target="_blank" rel="noopener noreferrer" title={repoUrl} aria-label={repoUrl}
               className="shrink-0 p-1 rounded-md text-zinc-500 hover:text-ps-blue hover:bg-white/5">
               <GithubIcon className="w-4 h-4" />
             </a>
           )}
-        </div>
-        <div className="text-[11px] text-zinc-500">{[pkg.version, author].filter(Boolean).join(' · ')}</div>
-        <p className="text-xs sm:text-sm text-zinc-400 line-clamp-2 mt-1 break-words">
-          {pkg.description || t('storage_hub.no_description', 'No description available')}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] font-mono text-zinc-500">
-          {pkg.size > 0 && <span>↓ {formatBytes(pkg.size)}</span>}
-          {pkg.installed_size > 0 && <span>{t('packages.installed_size', '{{size}} installed', { size: formatBytes(pkg.installed_size) })}</span>}
-          {pkg.title_id && <span>{pkg.title_id}</span>}
-          {pkg.stars >= 0 && <span className="inline-flex items-center gap-1"><Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />{pkg.stars}</span>}
           {pkg.group && (
             <button type="button" onClick={() => onGroup(groupOf(pkg))}
               className="font-sans px-2 rounded-full border border-ps-blue/35 text-ps-blue hover:bg-ps-blue/10">
@@ -88,14 +109,16 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
           )}
         </div>
       </div>
-      <div className="flex flex-col items-end justify-center gap-2 shrink-0">{action}</div>
+      <div className="flex flex-col items-end justify-center gap-2 shrink-0">
+        <PackageActions pkg={pkg} state={state} installing={installing} busy={busy} onInstall={onInstall} onRemove={onRemove} onOpenRepo={onOpenRepo} />
+      </div>
     </div>
   );
 };
 
 /** The "Apps" tab of Get Payloads: homebrew apps from ZIP releases. */
 const PackagesView = ({
-  apps, loading, error, onRetry, installed, smpRunning, onStartSmp, job, onInstall, onRemove, onOpenRepo,
+  apps, loading, error, onRetry, installed, smpRunning, onStartSmp, job, onInstall, onRemove, onOpenRepo, onOpen,
   search = '', sortMode = 'name',
 }) => {
   const { t } = useTranslation();
@@ -170,6 +193,7 @@ const PackagesView = ({
               onRemove={onRemove}
               onOpenRepo={onOpenRepo}
               onGroup={setGroup}
+              onOpen={onOpen}
             />
           ))}
         </div>

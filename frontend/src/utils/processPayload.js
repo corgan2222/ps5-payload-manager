@@ -95,21 +95,29 @@ export function webCandidates(processes = [], describe, host) {
 // use the port gives its name and icon, else the page title, else the port number names it.
 export function webInterfaces(ports = [], candidates = [], host) {
   const byPort = new Map(candidates.map((c) => [c.port, c]));
-  return ports
+  const found = ports
     .filter((p) => Number.isInteger(p?.port) && p.port > 0 && portHref(p.port, host)?.startsWith('http:'))
     .map((p) => {
       const known = byPort.get(p.port);
       return { port: p.port, url: `http://${host}:${p.port}`, name: known?.name || p.title || `Port ${p.port}`, title: p.title || '', payload: known?.payload || null };
     });
+  // A running payload with a known web port that the console's port search did not report is
+  // listed too: the search asks each port once on loopback and can miss a page.
+  const seen = new Set(found.map((w) => w.port));
+  const known = candidates.filter((c) => c.port > 0 && !seen.has(c.port) && portHref(c.port, host)?.startsWith('http:'))
+    .map((c) => ({ port: c.port, url: `http://${host}:${c.port}`, name: c.name || `Port ${c.port}`, title: '', payload: c.payload || null }));
+  return [...found, ...known];
 }
 
 // The console does not say which process owns a port, so a running payload without a known port takes
 // the web port whose page title matches its name: "HomeScreenManager" and "Home Screen Manager".
 // Letters and digits only, at least five of them, one name the start of the other. 0 when none matches.
-export function portByTitle(names = [], webPorts = []) {
+// ownPort: Payload Manager's own port; its page ("Payload Manager - NG ...") never names another process.
+export function portByTitle(names = [], webPorts = [], ownPort = 0) {
   const key = (text) => String(text || '').toLowerCase().replace(/\.(elf|bin)$/, '').replace(/[^a-z0-9]/g, '');
   for (const name of names.map(key).filter((n) => n.length >= 5)) {
     const hit = webPorts.find((p) => {
+      if (ownPort && p?.port === ownPort) return false;
       const title = key(p?.title);
       return title.length >= 5 && (title.startsWith(name) || name.startsWith(title));
     });
@@ -118,18 +126,55 @@ export function portByTitle(names = [], webPorts = []) {
   return 0;
 }
 
+/**
+ * Catalog entries can declare the names their processes run under (`process_names`), for
+ * payloads whose processes are not named like their file (an auto-launcher and the payload it
+ * starts). Returns a lookup: process name -> { entry } when one entry declares it;
+ * { ambiguous: [entries] } when several declare it; null when none declares it.
+ * Which copy is installed does not decide between several: a build sent to the loader from
+ * outside runs under the same names, so the installed one would be claimed running wrongly.
+ * A process Payload Manager started itself is matched by its file before this is asked.
+ * The autoload sequence does decide: when exactly one of the entries is in it (inSequence),
+ * the sequence started that one. None or several in it: ambiguous.
+ */
+export function declaredProcessOwner(catalog = [], inSequence = () => false) {
+  const owners = catalog.filter((e) => e?.id && Array.isArray(e.process_names) && e.process_names.length);
+  return (procName) => {
+    const hits = [];
+    for (const e of owners) {
+      if (e.process_names.some((n) => typeof n === 'string' && processNameMatches(procName, n)) && !hits.some((h) => h.id === e.id)) hits.push(e);
+    }
+    if (!hits.length) return null;
+    if (hits.length === 1) return { entry: hits[0] };
+    const started = hits.filter(inSequence);
+    return started.length === 1 ? { entry: started[0] } : { ambiguous: hits };
+  };
+}
+
 // Which dashboard files are running: key = normalized payload file, value = pids and port.
-export function runningPayloads(processes = [], entries = [], history = []) {
+// `declared` (from declaredProcessOwner) is asked after the file Payload Manager sent and before
+// the name heuristics. A process several entries declare stays under its own name, with
+// `ambiguous` listing the files it may belong to (see ambiguousFiles).
+export function runningPayloads(processes = [], entries = [], history = [], declared = () => null) {
   const map = new Map();
   for (const proc of processes) {
     if (!proc.is_daemon) continue;
-    const match = resolveProcessPayload(proc.name, entries, history, proc.launched_path);
+    let match = proc.launched_path ? resolveProcessPayload(proc.name, entries, history, proc.launched_path) : null;
+    const owner = match ? null : declared(proc.name);
+    if (owner?.entry) match = { payload: owner.entry, file: owner.entry.filename, name: owner.entry.name };
+    if (!match && !owner) match = resolveProcessPayload(proc.name, entries, history, proc.launched_path);
     const key = norm(match?.file || proc.name);
     const info = map.get(key) || { pids: [], names: [], starts: [], port: 0, launched: false, file: '' };
+    if (owner?.ambiguous) {
+      info.ambiguous = [...new Set([...(info.ambiguous || []), ...owner.ambiguous.map((e) => e.filename)])];
+      info.candidates = [...new Set([...(info.candidates || []), ...owner.ambiguous.map((e) => e.name || e.id)])];
+    }
     info.pids.push(proc.pid);
     info.names.push(proc.name);
     info.starts.push(proc.start || 0);
     info.launched = info.launched || Boolean(match?.launched);
+    // Found by the name heuristics alone: neither the file Payload Manager sent nor a declared name.
+    info.guessed = info.guessed || (!match?.launched && !owner);
     info.file = info.file || match?.file || '';
     info.port = info.port || payloadPort(proc, match?.payload);
     map.set(key, info);
@@ -137,21 +182,100 @@ export function runningPayloads(processes = [], entries = [], history = []) {
   return map;
 }
 
-// A process only has a name, so an installed copy and a USB copy of the same payload
-// both match it. Mark one card per running payload: the one launched last (history,
-// most recent first), else the installed one, else the USB file. Key = item key.
-export function runningCards(items = [], running = new Map(), history = []) {
-  const rank = (d) => {
+// Ports for the running payloads that have none: a web port whose title matches the name. Payload
+// Manager's own port stays with Payload Manager, whichever way another process came to it.
+export function assignPorts(running = new Map(), webPorts = [], ownPort = 0) {
+  for (const run of running.values()) {
+    if (!run.port) run.port = portByTitle(run.names, webPorts, ownPort);
+    if (ownPort && run.port === ownPort && !run.names.some((n) => /^pldmgr/i.test(n))) run.port = 0;
+  }
+  return running;
+}
+
+// Files that may be running, because a process with a name several catalog entries declare
+// runs: normalized file -> process names. Shown as a neutral hint, never as "running".
+export function ambiguousFiles(running = new Map()) {
+  const out = new Map();
+  for (const run of running.values()) {
+    for (const file of run.ambiguous || []) out.set(norm(file), [...new Set([...(out.get(norm(file)) || []), ...run.names])]);
+  }
+  return out;
+}
+
+// Whether a dashboard item can be the payload of a running one (`run` from runningPayloads,
+// `key` its map key): the same normalized file, a process name that is the item's file name
+// (with or without ".elf", or cut at 19), or the same for the item's catalog entry (its
+// `filename`, its `process_names`). An installed "kstuff-ng_v1.04.elf" runs as "kstuff.elf",
+// the filename of its catalog entry.
+function itemMatchesRun(d, run, key, entry, inAutoload = false) {
+  if (norm(d.filename) === key) return true;
+  const names = run.names || [];
+  if (names.some((n) => processNameMatches(n, d.filename))) return true;
+  // A guessed run names a family, not a file ("kstuff.elf": kstuff-ng, kstuff-lite, a USB test
+  // build). An item of that family in the autoload sequence is a candidate: the sequence ran it.
+  if (run.guessed && inAutoload && names.some((n) => {
+    const token = getBaseName(n).split(/[^a-z0-9]+/)[0] || '';
+    return token.length >= 4 && norm(d.filename).startsWith(token);
+  })) return true;
+  // A process several entries declare is not claimed through a catalog entry (neutral hint).
+  if (!entry || run.ambiguous) return false;
+  if (entry.filename && (norm(entry.filename) === key || names.some((n) => processNameMatches(n, entry.filename)))) return true;
+  return Array.isArray(entry.process_names) && names.some((n) => entry.process_names.some((p) => typeof p === 'string' && processNameMatches(n, p)));
+}
+
+// A process only has a name, so several dashboard items can match it: an installed copy, a
+// USB file of the same payload, a USB file of a variant with the same base name. For each
+// running payload all matching items are candidates, and one card is marked, in this order:
+// the file Payload Manager sent for that process (certain); a copy in the autoload sequence
+// (`autoload`: keys of the base list and the groups loaded at startup); an installed copy
+// before a USB file; the one launched last (history, most recent first). Each item marks
+// at most one running payload. entryOf(item) gives its catalog entry. Key = item key.
+export function runningCards(items = [], running = new Map(), history = [], autoload = [], entryOf = () => null) {
+  const recency = (d) => {
     const i = history.findIndex((h) => h === d.key || h === d.path);
-    return i < 0 ? history.length + (d.isUsb ? 1 : 0) : i;
+    return i < 0 ? history.length : i;
   };
+  const base = (file) => String(file || '').split('/').pop();
+  const rank = (d, run) => [run.launched && run.file && run.file === base(d.filename) ? 0 : 1,
+    autoload.includes(d.key) || autoload.includes(d.path) ? 0 : 1, d.isUsb ? 1 : 0, recency(d)];
+  const before = (x, y) => { for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
+  const entries = new Map(items.map((d) => [d.key, entryOf(d)]));
+  const inAutoload = (d) => autoload.includes(d.key) || autoload.includes(d.path);
   const cards = new Map();
-  const taken = new Set();
-  for (const d of [...items].sort((a, b) => rank(a) - rank(b))) {
-    const key = norm(d.filename);
-    if (!running.has(key) || taken.has(key)) continue;
-    taken.add(key);
-    cards.set(d.key, running.get(key));
+  // A certain match (the file sent) is placed first, so a guess cannot take its item.
+  const runs = [...running.entries()].sort(([, a], [, b]) => (b.launched ? 1 : 0) - (a.launched ? 1 : 0));
+  for (const [key, run] of runs) {
+    let best = null, bestRank = null;
+    for (const d of items) {
+      if (cards.has(d.key) || !itemMatchesRun(d, run, key, entries.get(d.key), inAutoload(d))) continue;
+      const r = rank(d, run);
+      if (!best || before(r, bestRank)) { best = d; bestRank = r; }
+    }
+    if (best) cards.set(best.key, run);
   }
   return cards;
+}
+
+/**
+ * Who each running process is, the way the dashboard decides it: pid -> { item, entry, name,
+ * candidates }. The same runningPayloads and runningCards the dashboard uses, so Active
+ * Processes and the dashboard can never disagree. `item` is the dashboard item the process
+ * marks (installed or USB), `entry` its catalog entry (or the catalog entry the process was
+ * resolved to without an item), `candidates` the names of several entries a process name may
+ * belong to (neutral). ctx: { entries, history, declared, items, autoload, entryOf }.
+ */
+export function processIdentities(processes = [], ctx = {}) {
+  const { entries = [], history = [], declared = () => null, items = [], autoload = [], entryOf = () => null } = ctx;
+  const running = runningPayloads(processes, entries, history, declared);
+  const cards = runningCards(items, running, history, autoload, entryOf);
+  const itemOfRun = new Map([...cards].map(([key, run]) => [run, items.find((d) => d.key === key)]));
+  const out = new Map();
+  for (const [key, run] of running) {
+    const item = itemOfRun.get(run) || null;
+    const entry = (item && entryOf(item)) || (run.file ? entries.find((e) => e.filename === run.file) : null) ||
+      entries.find((e) => norm(e.filename) === key) || null;
+    const name = run.candidates?.length > 1 ? '' : entry?.name || item?.display_name || item?.name || '';
+    for (const pid of run.pids) out.set(pid, { item, entry, name, candidates: run.candidates?.length > 1 ? run.candidates : null });
+  }
+  return out;
 }

@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <pthread.h>
 #include <stdatomic.h>
+#include <time.h>
 #include "config.h"
 #include "json_helpers.h"
 #include "history_mgr.h"
@@ -13,6 +14,8 @@
 #include "pldmgr.h"
 #include "slot.h"
 #include "sha256.h"
+#include "autoload_conflicts.h"
+#include "repository.h"
 
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL %d: %s\n",__LINE__,#x); exit(1); } } while (0)
 static const char *fault_name;
@@ -216,8 +219,89 @@ static void parallel_sources(void) {
     for(int i=0;i<12;i++) { char msg[128]; CHECK(!sources_remove(1,msg,sizeof(msg))); }
     CHECK(!sources_list_json(json,sizeof(json))); CHECK(!strstr(json,"fixture://")); puts("Source concurrency: 12 simultaneous validations/adds retained; removals passed");
 }
+/* Conflicts: "mvfg-a" names "mvfg-b" (the real check reads this from the cached catalogs). */
+static void fake_pairs(const char *const *ids,size_t count,void (*pair)(size_t,size_t,void *),void *context) {
+    for(size_t i=0;i<count;i++) for(size_t j=0;j<count;j++)
+        if(!strcmp(ids[i],"mvfg-a")&&!strcmp(ids[j],"mvfg-b")) pair(i,j,context);
+}
+static int fake_check(const char *nl,const char *ng,const char *ol,const char *og,char *a,char *b,size_t size) {
+    return autoload_conflict_new_pair(nl,ng,ol,og,fake_pairs,a,b,size);
+}
+/* Launch records: written on every launch, read back by the next Payload Manager of the same boot. */
+static void launches(void) {
+    const char *file=PLDMGR_DATA_DIR "/launch_history.txt";
+    long now=(long)time(NULL);
+    history_mgr_add("/data/pldmgr/payloads/local/gta6-statlog/gta6-statlog.elf");
+    history_mgr_add("/data/pldmgr/payloads/repo/noupdate@x/NoUpdate_v1.0.0.elf");
+    /* A new manager: only the file is left. */
+    CHECK(history_mgr_load(now-100)==2);
+    LaunchRecord r[20]; CHECK(history_mgr_launches(r,20)==2);
+    CHECK(!strcmp(r[0].path,"/data/pldmgr/payloads/repo/noupdate@x/NoUpdate_v1.0.0.elf") && r[0].at>=now && r[1].at>=now);
+    CHECK(!strcmp(r[1].path,"/data/pldmgr/payloads/local/gta6-statlog/gta6-statlog.elf"));
+    /* Booted after the launches: none of them can name a process of this boot. */
+    CHECK(history_mgr_load(now+100)==0 && history_mgr_launches(r,20)==0);
+    CHECK(history_mgr_load(0)==0);
+    /* Only lines of this boot, well formed, each path once; at most 20. */
+    FILE *f=fopen(file,"w"); CHECK(f);
+    fprintf(f,"%ld\t/a.elf\n%ld\t/old.elf\nnot a line\n%ld\n%ldx\t/bad.elf\n%ld\t\n%ld\t/a.elf\n",now,now-5000,now,now,now,now-1);
+    for(int i=0;i<25;i++) fprintf(f,"%ld\t/n%d.elf\n",now-2,i);
+    fclose(f);
+    CHECK(history_mgr_load(now-1000)==20);
+    CHECK(history_mgr_launches(r,20)==20 && !strcmp(r[0].path,"/a.elf") && r[0].at==now && !strcmp(r[1].path,"/n0.elf"));
+    /* Garbage and an empty file load as nothing; a launch then writes a fresh file. */
+    f=fopen(file,"w"); CHECK(f); fputs("\x01\x02garbage\n\t\t\n",f); fclose(f);
+    CHECK(history_mgr_load(now-1000)==0);
+    f=fopen(file,"w"); CHECK(f); fclose(f);
+    CHECK(history_mgr_load(now-1000)==0);
+    history_mgr_add("/x.elf");
+    CHECK(history_mgr_load(now-1000)==1);
+    puts("Launch records: written, reloaded, earlier boots and broken lines dropped, 20 kept");
+}
+/* The catalog's top-level "updated": valid, missing, malformed, nested only in an entry. */
+static void catalog_updated(void) {
+    char out[40];
+    const char *ok="{\"name\":\"L\",\"icons_url\":\"i.json\",\"updated\":\"2026-12-11T13:43:00Z\",\"payloads\":[]}";
+    CHECK(repository_catalog_updated(ok,strlen(ok),out,sizeof(out)) && !strcmp(out,"2026-12-11T13:43:00Z"));
+    const char *offset=" {\"updated\":\"2026-12-11T14:43:00.5+01:00\",\"payloads\":[]}";
+    CHECK(repository_catalog_updated(offset,strlen(offset),out,sizeof(out)) && !strcmp(out,"2026-12-11T14:43:00.5+01:00"));
+    const char *bad[]={"{\"payloads\":[]}","[{\"id\":\"x\"}]","{\"updated\":\"yesterday\"}","{\"updated\":\"2026-12-11 13:43\"}",
+        "{\"updated\":12}","{\"updated\":\"2026-12-11T13:43:00Z<script>\"}","{\"payloads\":[{\"updated\":\"2026-12-11T13:43:00Z\"}]}",""};
+    for(size_t i=0;i<sizeof(bad)/sizeof(bad[0]);i++) { strcpy(out,"x"); CHECK(!repository_catalog_updated(bad[i],strlen(bad[i]),out,sizeof(out)) && !out[0]); }
+    puts("Catalog updated: valid ISO times kept, missing, malformed and nested ones ignored");
+}
+static int collect_id(const char *id,void *context) { strcat(context,id); strcat(context,","); return 0; }
+static void conflicts(void) {
+    char a[128],b[128];
+    config_set_conflict_check(fake_check);
+    CHECK(!config_handle_set_json("{\"AUTOLOAD_LIST\":\"repo/radio@1,repo/mvfg-b@1\"}"));
+    /* Adding the partner to the list, or to a group loaded at startup, is refused and changes nothing. */
+    CHECK(config_handle_set_json_checked("{\"AUTOLOAD_LIST\":\"repo/radio@1,repo/mvfg-b@1,repo/mvfg-a@2\"}",a,b,sizeof(a))==CONFIG_CONFLICT);
+    CHECK((!strcmp(a,"mvfg-b")&&!strcmp(b,"mvfg-a"))||(!strcmp(a,"mvfg-a")&&!strcmp(b,"mvfg-b")));
+    expect_text(AUTOLOAD_CONFIG_PATH,"repo/radio@1\nrepo/mvfg-b@1\n");
+    CHECK(config_handle_set_json("{\"AUTOLOAD_GROUPS\":\"[Radio]*,repo/mvfg-a@2\"}")==CONFIG_CONFLICT);
+    /* A group loaded by hand runs on its own: no pair with the base list. */
+    CHECK(!config_handle_set_json("{\"AUTOLOAD_GROUPS\":\"[Radio],repo/mvfg-a@2\"}"));
+    /* A replace in one request is fine. */
+    CHECK(!config_handle_set_json("{\"AUTOLOAD_LIST\":\"repo/radio@1,repo/mvfg-a@2\"}"));
+    /* A pair stored before this check: it loads, and saves that keep it or change other things pass. */
+    FILE *f=fopen(AUTOLOAD_CONFIG_PATH,"w"); CHECK(f); fputs("repo/mvfg-a@2\nrepo/mvfg-b@1\n",f); fclose(f);
+    char csv[256]; CHECK(!config_get_autoload_groups_csv(csv,sizeof(csv)));
+    CHECK(!config_handle_set_json("{\"AUTOLOAD_LIST\":\"repo/mvfg-b@1,repo/mvfg-a@2,repo/radio@1\"}"));
+    CHECK(!config_handle_set_json("{\"FAVORITES\":\"repo/radio@1\"}"));
+    /* Delays, local slots and USB paths carry no catalog id. */
+    CHECK(!config_handle_set_json("{\"AUTOLOAD_GROUPS\":\"[X]*,!2000,local/a,/mnt/usb0/x.elf\"}"));
+    config_set_conflict_check(NULL);
+    /* The ids a catalog entry's conflicts name, read back from its stored members. */
+    RepoPayload entry; memset(&entry,0,sizeof(entry)); strcpy(entry.id,"mvfg-a");
+    strcpy(entry.deps,",\"requires\":[{\"order\":\"before\",\"id\":\"req\"}],\"conflicts\":[{\"id\":\"mvfg-b\",\"note\":\"a ] b\"},{\"repo\":\"o/n\"},{\"id\":\"mvfg-c\"}]");
+    char seen[128]=""; CHECK(!repository_conflict_ids(&entry,collect_id,seen)); CHECK(!strcmp(seen,"mvfg-b,mvfg-c,"));
+    puts("Autoload conflicts: new pairs refused without a write, startup groups count, stored pairs keep loading and saving");
+}
 int main(int argc,char **argv) {
     CHECK(argc==2); CHECK(!ensure_dir_recursive(BASE_DATA_DIR));
+    if(!strcmp(argv[1],"conflicts")) { conflicts(); return 0; }
+    if(!strcmp(argv[1],"catalog-updated")) { catalog_updated(); return 0; }
+    if(!strcmp(argv[1],"launches")) { launches(); return 0; }
     if(!strcmp(argv[1],"scalar"))scalar(); else if(!strcmp(argv[1],"validation"))validation();
     else if(!strcmp(argv[1],"atomic"))atomic_files(); else if(!strcmp(argv[1],"settings"))parallel_settings();
     else if(!strcmp(argv[1],"history"))parallel_history(); else if(!strcmp(argv[1],"sources"))parallel_sources(); else return 2;

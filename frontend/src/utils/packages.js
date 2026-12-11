@@ -79,6 +79,25 @@ export function packageState(pkg, installed) {
 }
 
 /**
+ * An app as the payload details view shows it: name, icon, version, author, description, the
+ * repository (its README and releases) and the title ID in place of a file name. The details
+ * view knows it installed when the app is on the PS5 in any form; an update shows as such.
+ */
+export function appDetail(pkg, installed) {
+  const state = packageState(pkg, installed);
+  return {
+    payload: {
+      id: pkg.id, name: pkg.name, icon: pkg.icon || null, version: pkg.version || '', author: pkg.author || '',
+      description: pkg.description || '', category: pkg.category || '', source: pkg.source || '',
+      filename: pkg.title_id || '', last_update: pkg.last_update || '',
+    },
+    state,
+    isInstalled: state.state === 'installed' || state.state === 'on_ps5',
+    isUpdate: state.state === 'update',
+  };
+}
+
+/**
  * Packages of kind "payloads" as payload-list entries: one per ELF, named like
  * the payload catalog names multi-asset repositories ("Name (file.elf)").
  */

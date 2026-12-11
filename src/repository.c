@@ -217,10 +217,15 @@ static int dependency_value(const char *start, const char *end, void *context) {
     if (pldmgr_json_escape(file, file_e, sizeof(file_e)) || pldmgr_json_escape(note, note_e, sizeof(note_e))) {
         dep_drop(c, "malformed field"); return 0;
     }
+    /* A conflict has no load order and no minimum version: it names the other entry and a note. */
+    int conflict = !strcmp(c->level, "conflicts");
+    if (conflict) min_version[0] = 0;
     size_t mark = c->used;
-    int failed = dep_append(c, "%s{\"order\":\"%s\"", c->written ? "," : "", order[0] ? order : "before");
-    if (!failed && id[0]) failed = dep_append(c, ",\"id\":\"%s\"", id);
-    if (!failed && repo[0]) failed = dep_append(c, ",\"repo\":\"%s\"", repo);
+    int failed = dep_append(c, "%s{", c->written ? "," : "");
+    const char *sep = "";
+    if (!failed && !conflict) { failed = dep_append(c, "\"order\":\"%s\"", order[0] ? order : "before"); sep = ","; }
+    if (!failed && id[0]) { failed = dep_append(c, "%s\"id\":\"%s\"", sep, id); sep = ","; }
+    if (!failed && repo[0]) { failed = dep_append(c, "%s\"repo\":\"%s\"", sep, repo); sep = ","; }
     if (!failed && file[0]) failed = dep_append(c, ",\"file\":\"%s\"", file_e);
     if (!failed && min_version[0]) failed = dep_append(c, ",\"min_version\":\"%s\"", min_version);
     if (!failed && note[0]) failed = dep_append(c, ",\"note\":\"%s\"", note_e);
@@ -244,6 +249,33 @@ static int dependency_member(const char *key, const char *start, const char *end
     return 0;
 }
 
+/* "process_names": names the entry's processes run under when they differ from its file name
+ * (an auto-launcher and the payload it starts). Kernel process names: letters, digits, ._-,
+ * at most 31 characters; at most 8 names. Malformed names are dropped one by one. */
+static int process_name_value(const char *start, const char *end, void *context) {
+    DepContext *c = context;
+    char name[64];
+    if (json_decode_string(start, end, name, sizeof(name)) || !dep_chars(name, 31, "._-")) { dep_drop(c, "invalid process name"); return 0; }
+    if (c->count >= REPOSITORY_MAX_DEPENDENCIES) { dep_drop(c, "more than 8"); return 0; }
+    if (dep_append(c, "%s\"%s\"", c->written ? "," : "", name)) { dep_drop(c, "no room left"); return 0; }
+    c->count++;
+    c->written++;
+    return 0;
+}
+
+static int process_names_member(const char *key, const char *start, const char *end, void *context) {
+    DepContext *c = context;
+    if (strcmp(key, "process_names") || c->seen) return 0;
+    c->seen = 1;
+    if (*start != '[') { dep_drop(c, "not an array"); return 0; }
+    size_t mark = c->used;
+    if (dep_append(c, ",\"process_names\":[")) return 0;
+    c->written = 0;
+    json_visit_array(start, end, process_name_value, c);
+    if (!c->written || dep_append(c, "]")) { c->used = mark; c->item->deps[mark] = 0; }
+    return 0;
+}
+
 static void parse_dependencies(const char *start, const char *end, RepoPayload *item) {
     DepContext c = { item, "requires", 0, 0, 0, 0 };
     item->deps[0] = 0;
@@ -251,6 +283,87 @@ static void parse_dependencies(const char *start, const char *end, RepoPayload *
     c.level = "recommends";
     c.seen = 0;
     json_visit_object(start, end, dependency_member, &c);
+    /* Conflicts and process names have limits of their own. */
+    c.level = "conflicts";
+    c.seen = 0;
+    c.count = 0;
+    json_visit_object(start, end, dependency_member, &c);
+    c.level = "process_names";
+    c.seen = 0;
+    c.count = 0;
+    json_visit_object(start, end, process_names_member, &c);
+}
+
+typedef struct {
+    int (*found)(const char *id, void *context);
+    void *context;
+    int stop;
+} ConflictVisit;
+
+static int conflict_value(const char *start, const char *end, void *context) {
+    ConflictVisit *v = context;
+    char id[128];
+    if (!v->stop && json_extract_string(start, end, "id", id, sizeof(id)) == JSON_STRING_OK && id[0])
+        v->stop = v->found(id, v->context);
+    return 0;
+}
+
+static int conflict_member(const char *key, const char *start, const char *end, void *context) {
+    if (!strcmp(key, "conflicts") && *start == '[') json_visit_array(start, end, conflict_value, context);
+    return 0;
+}
+
+int repository_catalog_updated(const char *json, size_t size, char *out, size_t out_size) {
+    if (!out || out_size < 2) return 0;
+    out[0] = 0;
+    if (!json || !size) return 0;
+    const char *p = json, *end = json + size;
+    while (p < end && (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')) p++;
+    if (p >= end || *p != '{') return 0;
+    char value[64];
+    if (json_extract_string(p, end, "updated", value, sizeof(value)) != JSON_STRING_OK) return 0;
+    /* An ISO 8601 time: "2026-12-11T13:43:00Z", with seconds, fractions or an offset. */
+    size_t n = strlen(value);
+    if (n < 10 || n > 35 || n >= out_size || value[4] != '-' || value[7] != '-') return 0;
+    for (size_t i = 0; i < n; i++)
+        if (!isdigit((unsigned char)value[i]) && !strchr("-:T.Z+", value[i])) return 0;
+    memcpy(out, value, n + 1);
+    return 1;
+}
+
+typedef struct {
+    void (*found)(const char *name, void *context);
+    void *context;
+} NameVisit;
+
+static int process_name_item(const char *start, const char *end, void *context) {
+    NameVisit *v = context;
+    char name[64];
+    if (!json_decode_string(start, end, name, sizeof(name)) && name[0]) v->found(name, v->context);
+    return 0;
+}
+
+static int process_names_list(const char *key, const char *start, const char *end, void *context) {
+    if (!strcmp(key, "process_names") && *start == '[') json_visit_array(start, end, process_name_item, context);
+    return 0;
+}
+
+void repository_process_names(const RepoPayload *item, void (*found)(const char *name, void *context), void *context) {
+    if (!item || !item->deps[0] || !found) return;
+    char text[sizeof(item->deps) + 2];
+    snprintf(text, sizeof(text), "{%s}", item->deps + 1);
+    NameVisit v = { found, context };
+    json_visit_object(text, text + strlen(text), process_names_list, &v);
+}
+
+int repository_conflict_ids(const RepoPayload *item, int (*found)(const char *id, void *context), void *context) {
+    if (!item || !item->deps[0] || !found) return 0;
+    /* deps holds members with a leading comma: wrap them into an object and read it back. */
+    char text[sizeof(item->deps) + 2];
+    snprintf(text, sizeof(text), "{%s}", item->deps + 1);
+    ConflictVisit v = { found, context, 0 };
+    json_visit_object(text, text + strlen(text), conflict_member, &v);
+    return v.stop;
 }
 
 int repository_checksum_valid(const char *checksum) {

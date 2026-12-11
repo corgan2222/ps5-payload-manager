@@ -9,6 +9,9 @@
  */
 size_t payload_mgr_list_json(char *json_buf, size_t buf_size);
 
+/* The USB payload paths the list shows (caller frees each and the array). 0, or -1. */
+int payload_mgr_usb_paths(char ***out_paths, size_t *out_count);
+
 /* Delete payload by slot key or filename */
 int payload_mgr_delete_payload(const char *slot_or_filename);
 

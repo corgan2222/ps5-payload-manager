@@ -24,7 +24,7 @@ export function dependenciesOf(entry) {
   return list;
 }
 
-const githubRepo = (entry) => {
+export const githubRepo = (entry) => {
   for (const url of [entry?.source, entry?.source_direct, entry?.url]) {
     const m = /github\.com\/([^/#?]+)\/([^/#?]+)/i.exec(url || '');
     if (m) return `${m[1]}/${m[2].replace(/\.git$/i, '')}`.toLowerCase();

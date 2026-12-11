@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   categoryLabel, categoryCounts, groupCounts, groupOf, packageState, packagePayloads, downloadProgress,
-  installStep, installRequest, needsSetupGuide, loadPackageCatalog, filterPackages, sortPackages,
+  installStep, installRequest, needsSetupGuide, loadPackageCatalog, filterPackages, sortPackages, appDetail,
 } from '../src/utils/packages.js';
 
 test('title-ID categories show the game name, everything else stays', () => {
@@ -110,4 +110,16 @@ test('apps follow the search box and the sort menu of Get Payloads', () => {
   assert.deepEqual(sortPackages(items, 'category').map((p) => p.name), ['Alpha', 'beta', 'gamma']);
   assert.deepEqual(sortPackages(items, 'update_time').map((p) => p.name), ['gamma', 'beta', 'Alpha']);
   assert.deepEqual(sortPackages(items, 'stars').map((p) => p.name), ['Alpha', 'gamma', 'beta']);
+});
+
+test('an app opens the payload details with what its entry has', () => {
+  const pkg = { id: 'media-box', kind: 'app', name: 'Media Box', title_id: 'PPSA90002', version: 'v1.13.0', author: 'mock-media',
+    description: 'Plays videos.', source: 'https://github.com/mock-media/media-box/releases', icon: 'data:x', category: 'Media', size: 5 };
+  const fresh = appDetail(pkg, { apps: [], homebrew: [] });
+  assert.deepEqual(fresh.payload, { id: 'media-box', name: 'Media Box', icon: 'data:x', version: 'v1.13.0', author: 'mock-media',
+    description: 'Plays videos.', category: 'Media', source: 'https://github.com/mock-media/media-box/releases', filename: 'PPSA90002', last_update: '' });
+  assert.equal(fresh.isInstalled, false);
+  const old = appDetail(pkg, { apps: [{ title_id: 'PPSA90002', version: 'v1.12.0' }] });
+  assert.ok(old.isUpdate && !old.isInstalled && old.state.from === 'v1.12.0');
+  assert.ok(appDetail(pkg, { homebrew: ['PPSA90002'] }).isInstalled, 'a folder on the PS5 counts as installed');
 });

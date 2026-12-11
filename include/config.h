@@ -45,6 +45,18 @@ enum { CONFIG_INVALID = -2 };
  * I/O failure may retain earlier publications. */
 int config_handle_set_json(const char *json_data);
 
+/* Checks a change of AUTOLOAD_LIST or AUTOLOAD_GROUPS before it is written: given the
+ * new and the stored list and groups (CSV or one entry per line), returns nonzero and
+ * names the two catalog ids when the change puts payloads that conflict into one
+ * sequence. Set once at startup; without it nothing is checked. */
+typedef int (*ConfigConflictCheck)(const char *new_list, const char *new_groups,
+                                   const char *old_list, const char *old_groups,
+                                   char *a, char *b, size_t size);
+void config_set_conflict_check(ConfigConflictCheck check);
+enum { CONFIG_CONFLICT = -3 };
+/* config_handle_set_json that also returns CONFIG_CONFLICT with the pair in a and b. */
+int config_handle_set_json_checked(const char *json_data, char *a, char *b, size_t size);
+
 /* Upsert a single key=value line in the config file.
  * Returns 0 on success, -1 on failure. */
 int config_upsert_value(const char *key, const char *value);

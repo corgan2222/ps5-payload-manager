@@ -59,8 +59,12 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
                   const copy = items.find((i) => i.slot === slot);
                   const have = copy ? copy.version || parsePayloadName(copy.filename).version || '' : '';
                   const newer = Boolean(have && entry.version && compareVersions(entry.version, have) > 0);
-                  // Sent to the ELF loader directly: runs, but the manager has no copy of it.
-                  const runsLoose = !installed && isRunning(entry);
+                  // 'yes': runs (installed, or sent to the ELF loader directly without a copy here);
+                  // 'maybe': a process runs whose name several catalog entries declare.
+                  const run = isRunning(entry);
+                  const runText = run === 'maybe' ? t("running.maybe", "A payload with this process name is running")
+                    : run && installed ? t("starter.running", "Running")
+                    : run ? t("starter.running_not_installed", "Running, not installed") : '';
                   return (
                   <li key={entry.id} className="flex items-center gap-1">
                     <button type="button" onClick={() => onSelect(entry)} title={entry.description}
@@ -71,8 +75,8 @@ export default function StarterPacks({ findEntry, items, firmware, groupNames = 
                           <span className="text-sm text-white font-bold truncate">{entry.name}</span>
                           <VersionLine installed={have} catalog={entry.version} newer={newer} />
                         </span>
-                        {runsLoose
-                          ? <span className="block text-[11px] text-amber-300 truncate">{t("starter.running_not_installed", "Running, not installed")}</span>
+                        {runText
+                          ? <span className={cn("block text-[11px] truncate", run === 'yes' && installed ? "text-emerald-300" : "text-amber-300")}>{runText}</span>
                           : <span className="block text-[11px] text-zinc-500 truncate">{entry.description}</span>}
                       </span>
                       {installed && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}

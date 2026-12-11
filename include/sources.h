@@ -81,4 +81,17 @@ enum { SOURCES_LOOKUP_FOUND = 0, SOURCES_LOOKUP_MISSING = 1, SOURCES_LOOKUP_UNAV
  * (when the cache is older than REPOSITORY_REFRESH_INTERVAL_SEC). */
 int sources_catalog_lookup(const char *url, const char *id, int refresh, SourcesCatalogLookup *out);
 
+/* A number that changes when a configured source or its cached catalog changes. */
+long sources_cache_stamp(void);
+
+/* Calls found(name) for each "process_names" item of every configured source's cached
+ * catalog. Never downloads. Returns 0, or -1 when the sources can't be read. */
+int sources_declared_process_names(void (*found)(const char *name, void *context), void *context);
+
+/* For the catalog ids in ids[]: calls pair(a, b) when the cached catalog entry ids[a]
+ * names ids[b] under "conflicts", in any configured source. Never downloads. The same
+ * pair may be reported more than once. Returns 0, or -1 when the sources can't be read. */
+int sources_conflict_pairs(const char *const *ids, size_t count,
+                           void (*pair)(size_t a, size_t b, void *context), void *context);
+
 #endif

@@ -83,25 +83,26 @@ createRoot(document.getElementById('root')).render(
 )
 
 if (typeof window !== 'undefined' && window.applicationCache) {
-  try {
-    window.applicationCache.addEventListener(
-      'updateready',
-      () => {
-        try {
-          if (window.applicationCache.status === window.applicationCache.UPDATEREADY) {
-            window.applicationCache.swapCache();
-            const lastReload = Number(sessionStorage.getItem('last_appcache_reload') || 0);
-            if (Date.now() - lastReload > 8000) {
-              sessionStorage.setItem('last_appcache_reload', String(Date.now()));
-              window.location.reload();
-            }
-          }
-        } catch (e) {
-          console.warn('applicationCache swapCache failed:', e);
+  // A new build changes the manifest; the browser then downloads the new page and reports
+  // "updateready". Reload once into it; the time guard stops a reload loop.
+  const switchToNewBuild = () => {
+    try {
+      if (window.applicationCache.status === window.applicationCache.UPDATEREADY) {
+        window.applicationCache.swapCache();
+        const lastReload = Number(sessionStorage.getItem('last_appcache_reload') || 0);
+        if (Date.now() - lastReload > 8000) {
+          sessionStorage.setItem('last_appcache_reload', String(Date.now()));
+          window.location.reload();
         }
-      },
-      false
-    );
+      }
+    } catch (e) {
+      console.warn('applicationCache swapCache failed:', e);
+    }
+  };
+  try {
+    window.applicationCache.addEventListener('updateready', switchToNewBuild, false);
+    // The download can finish before this script runs; the event has then passed already.
+    switchToNewBuild();
   } catch (e) {
     console.warn('applicationCache listener registration failed:', e);
   }

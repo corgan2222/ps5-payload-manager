@@ -112,6 +112,14 @@ int sysctl(const int *, unsigned int, void *, size_t *, const void *, size_t);
         daemons = {e['name']: e['is_daemon'] for e in json.loads(result.stdout)['data']['processes']}
         assert daemons == {'elfldr.elf': True, 'HomeScreenManager': True, 'intr': False, 'eboot.bin': False}, daemons
         print('Process records: payload started by a payload passed')
+        result = subprocess.run([str(binary), 'classify'], capture_output=True, text=True, timeout=5)
+        assert result.returncode == 0 and json.loads(result.stdout) == {'classify': True}, result.stderr
+        result = subprocess.run([str(binary), 'reparented'], capture_output=True, text=True, timeout=5)
+        assert result.returncode == 0, 'reparented: ' + result.stderr
+        daemons = {e['name']: e['is_daemon'] for e in json.loads(result.stdout)['data']['processes']}
+        assert daemons == {'gta6-free-radio-fm': True, 'ps5-export-bridge.e': True, 'HomeScreenManager': True,
+                           'SceShellCore': False, 'intr': False, 'eboot.bin': False}, daemons
+        print('Process records: payloads handed to pid 1 stay payloads; system processes and apps stay out')
         result = subprocess.run([str(binary), 'web-title'], capture_output=True, text=True, timeout=5)
         assert result.returncode == 0 and json.loads(result.stdout) == {'web_title': True}, result.stderr
         print('Web ports: status and title parsing passed')

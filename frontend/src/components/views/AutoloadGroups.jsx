@@ -1,14 +1,16 @@
 import React, { useMemo, useState } from 'react'
-import { Layers, Play, Plus, Trash2, X, Zap, Loader2, ChevronUp, ChevronDown } from 'lucide-react'
+import { Layers, Play, Plus, Trash2, X, Zap, Loader2, ChevronUp, ChevronDown, AlertTriangle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../utils/helpers'
 import { parseGroups, serializeGroups, cleanGroupName } from '../../utils/autoloadGroups'
 import { placeInGroup } from '../../utils/dependencies'
 import { VersionLine } from '../ui/DependencyDialog'
+import { sequenceConflicts, conflictsWithKey } from '../../utils/conflicts'
 
 // Named payload groups on top of the base autoload list. A group marked
 // "load at startup" runs after the base list; any group can be loaded by hand.
-const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGroup, dependenciesOf = () => [] }) => {
+const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGroup, dependenciesOf = () => [],
+  entryOf = () => null, keyLabel = (key) => key, askReplaceConflict = async () => false }) => {
   const { t } = useTranslation()
   const groups = useMemo(() => parseGroups(config.AUTOLOAD_GROUPS), [config.AUTOLOAD_GROUPS])
   const [newName, setNewName] = useState('')
@@ -16,9 +18,35 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
   const optionOf = useMemo(() => new Map(options.map((o) => [o.key, o])), [options])
   // After adding a payload: its installed dependencies not yet in the group, offered once.
   const [offer, setOffer] = useState(null)
-  const addEntry = (index, slot) => {
-    const entries = [...groups[index].entries, slot]
-    update(index, { entries })
+  // What runs together with a group: its own entries; for a group loaded at startup also the
+  // base list and the other startup groups.
+  const baseList = useMemo(() => String(config.AUTOLOAD_LIST || '').split(',').map((s) => s.trim()).filter(Boolean), [config.AUTOLOAD_LIST])
+  const companions = (index) => (groups[index].autostart
+    ? [...baseList, ...groups.flatMap((g, i) => (i !== index && g.autostart ? g.entries : []))] : [])
+  // Per group: row key -> names of the payloads it must not run together with.
+  const clashes = useMemo(() => groups.map((group, index) => {
+    const map = new Map()
+    const others = group.autostart ? [...baseList, ...groups.flatMap((g, i) => (i !== index && g.autostart ? g.entries : []))] : []
+    for (const { a, b } of sequenceConflicts([...group.entries, ...others], entryOf)) {
+      if (group.entries.includes(a)) map.set(a, [...(map.get(a) || []), keyLabel(b)])
+      if (group.entries.includes(b)) map.set(b, [...(map.get(b) || []), keyLabel(a)])
+    }
+    return map
+  }), [groups, baseList, entryOf, keyLabel])
+  const addEntry = async (index, slot) => {
+    let entries = [...groups[index].entries, slot]
+    const partners = conflictsWithKey(slot, [...groups[index].entries, ...companions(index)], entryOf)
+    if (partners.length) {
+      if (!await askReplaceConflict(slot, partners)) return
+      // In place of the first partner in this group; partners in other startup groups leave them.
+      // A partner in the base list stays: the daemon then refuses the save and says which pair.
+      const out = new Set(partners.map((p) => p.key))
+      const own = groups[index].entries
+      const at = own.findIndex((k) => out.has(k))
+      entries = own.filter((k) => !out.has(k))
+      entries.splice(at < 0 ? entries.length : own.slice(0, at).filter((k) => !out.has(k)).length, 0, slot)
+      save(groups.map((g, i) => (i === index ? { ...g, entries } : g.autostart && groups[index].autostart ? { ...g, entries: g.entries.filter((k) => !out.has(k)) } : g)))
+    } else update(index, { entries })
     const deps = dependenciesOf(slot).filter((d) => !entries.includes(d.slot))
     setOffer(deps.length ? { group: groups[index].name, slot, deps } : null)
   }
@@ -105,6 +133,16 @@ const AutoloadGroups = ({ config, onSaveConfig, options = [], onRun, runningGrou
                   {entry.startsWith('!') && <Zap className="w-4 h-4 shrink-0" />}
                   <span className="break-words min-w-0" title={entry}>{entryLabel(entry)}</span>
                   {optionOf.get(entry) && <VersionLine installed={optionOf.get(entry).version} catalog={optionOf.get(entry).catalogVersion} newer={optionOf.get(entry).newer} />}
+                  {clashes[index]?.has(entry) && (
+                    <span role="alert" className="flex flex-wrap items-center gap-2 text-xs text-amber-300">
+                      <AlertTriangle className="w-4 h-4 shrink-0" />
+                      {t("conflicts.row_warning", "Must not run together with {{other}}", { other: clashes[index].get(entry).join(', ') })}
+                      <button type="button" onClick={() => update(index, { entries: group.entries.filter((_, i) => i !== entryIndex) })}
+                        className="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 focus:bg-amber-500/30 text-amber-200 outline-none focus:ring-2 focus:ring-amber-300">
+                        {t("conflicts.remove_this", "Remove this one")}
+                      </button>
+                    </span>
+                  )}
                 </span>
                 <span className="flex items-center gap-2 shrink-0">
                   <button
