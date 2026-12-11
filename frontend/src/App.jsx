@@ -1415,6 +1415,7 @@ function App() {
               let icon = null
               let sourceName = null
               let category = null
+              let description = null
               let repositoryName = null
               let updateHint = null
               let updateEntry = null
@@ -1433,6 +1434,7 @@ function App() {
                 icon = match?.icon || null
                 author = match?.author || null
                 category = cardCategory(match)
+                description = match?.description || null
                 // Same rule as the updates section's USB group: an installed copy makes it information only.
                 if (offer && !offer.installed) updateHint = offer.entry.version
               } else if (itemObj.kind === 'local') {
@@ -1445,6 +1447,7 @@ function App() {
                 localPort = facts.port
                 author = recognised?.author || null
                 category = cardCategory(recognised)
+                description = itemObj.description || recognised?.description || null
                 sourceName = recognised
                   ? t("local_info.recognised_chip", "Recognised: {{name}}", { name: facts.recognised })
                   : t("app.dashboard.other_source_badge", "Other Source")
@@ -1456,6 +1459,7 @@ function App() {
                 author = repoMeta?.author || itemObj.author || null
                 icon = repoMeta?.icon || null
                 category = cardCategory(repoMeta)
+                description = repoMeta?.description || null
                 repositoryName = itemObj.source_name || repoMeta?.source_name || null
                 const isOfficial = isOfficialSource(repositoryName, itemObj.source_url || repoMeta?.source_url)
                 // The list only tells two installed copies of one payload apart; author and category say the rest.
@@ -1512,6 +1516,7 @@ function App() {
                   showIcon={config.SHOW_DASHBOARD_ICONS !== false}
                   author={author}
                   category={category}
+                  description={description}
                   updateHint={updateHint}
                   onShowUpdate={updateHint && updateEntry ? () => showCatalogEntry(updateEntry) : undefined}
                   isRunning={Boolean(run)}

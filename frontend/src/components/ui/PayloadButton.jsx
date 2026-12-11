@@ -21,6 +21,7 @@ const PayloadButton = ({
   showIcon = true,
   author,
   category,
+  description,
   isRunning,
   port,
   installedVersion,
@@ -116,6 +117,10 @@ const PayloadButton = ({
               <span className="truncate max-w-full">{isUsb ? safePath : iconName}</span>
               {note && <span className="shrink-0">{note}</span>}
             </div>
+            {/* Only where there is room: a wide window that is not the PS5 browser. */}
+            {description && !isPS5 && (
+              <p className="max-xl:hidden text-xs text-zinc-400 leading-relaxed line-clamp-2 mt-1.5 break-words">{description}</p>
+            )}
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-auto pt-2">
               {!showIcon && version && <span className={versionClass}>{version}</span>}
               {repoUrl ? (
