@@ -4,6 +4,8 @@
 
 ### ✨ New in the catalog
 
+<p align="center"><img src="https://raw.githubusercontent.com/corgan2222/ps5-payload-manager/main/screenshots/new-badge.png" width="800" /></p>
+
 * **"New" on the card**: payloads and apps that were added to the catalog recently show "New" until you open their details once.
 * **New filter**: "New (N)" next to "Updates" in Get Payloads, and in the Apps tab, shows only those. "Mark all as seen" clears them.
 * **The same on every device**: the PS5 keeps what you have seen, not the browser.
