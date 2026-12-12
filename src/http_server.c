@@ -32,6 +32,7 @@
 #include "package.h"
 #include "payload_info.h"
 #include "self_restart.h"
+#include "catalog_seen.h"
 
 #include "assets_index_html.h"
 #include "assets_cache_appcache.h"
@@ -84,7 +85,8 @@ static int is_mutation_route(const char *url) {
         ROUTE_SET_CONFIG, ROUTE_ABORT, ROUTE_AUTOLOAD_CLEAR, ROUTE_REPO_REFRESH,
         ROUTE_REPO_INSTALL, ROUTE_SOURCES_SET, ROUTE_SOURCES_ADD,
         ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL,
-        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE, ROUTE_PAYLOAD_META, ROUTE_SELF_UPDATE_RESTART };
+        ROUTE_PACKAGE_INSTALL, ROUTE_PACKAGE_REMOVE, ROUTE_PAYLOAD_META, ROUTE_SELF_UPDATE_RESTART,
+        ROUTE_CATALOG_SEEN_SET };
     for (size_t i = 0; i < sizeof(routes)/sizeof(routes[0]); i++)
         if (!strcmp(url, routes[i])) return 1;
     return !strncmp(url, ROUTE_LOAD_PAYLOAD, strlen(ROUTE_LOAD_PAYLOAD));
@@ -483,6 +485,7 @@ static int is_noisy_route(const char *url) {
     if (strcmp(url, ROUTE_UPDATE_CHECK) == 0) return 1;
     if (strcmp(url, "/events") == 0) return 1;
     if (strcmp(url, ROUTE_PACKAGE_STATUS) == 0) return 1;
+    if (strcmp(url, ROUTE_CATALOG_SEEN) == 0) return 1;
     return 0;
 }
 
@@ -543,7 +546,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         int sources = strcmp(url, ROUTE_SOURCES_SET) == 0 && strcmp(method, "POST") == 0;
         /* JSON body in, JSON status and body out: package installs and local payload facts. */
         int package = !strcmp(url, ROUTE_PACKAGE_INSTALL) || !strcmp(url, ROUTE_PACKAGE_REMOVE) ||
-                      !strcmp(url, ROUTE_PAYLOAD_META);
+                      !strcmp(url, ROUTE_PAYLOAD_META) || !strcmp(url, ROUTE_CATALOG_SEEN_SET);
         if (upload || config || sources || mutation) {
             struct RequestContext *request = malloc(sizeof(*request));
             if (!request) {
@@ -603,6 +606,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                 request->finished = 1;
                 pldmgr_log("[PLDMGR] Request: %s %s\n", method, url);
                 char *body;
+                if (!strcmp(url, ROUTE_CATALOG_SEEN_SET)) {
+                    if (!alloc_response_buffer_sized(&body, CATALOG_SEEN_RESPONSE_SIZE))
+                        return send_out_of_memory(conn);
+                    int status = catalog_seen_update(post->data, post->size, body, CATALOG_SEEN_RESPONSE_SIZE);
+                    return send_api_body(conn, (unsigned int)status, body, NULL);
+                }
                 if (!alloc_response_buffer_small(&body))
                     return send_out_of_memory(conn);
                 int status = !strcmp(url, ROUTE_PACKAGE_INSTALL)
@@ -813,6 +822,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         if (!alloc_response_buffer_small(&resp_buf))
             return send_out_of_memory(conn);
         int status = payload_info_json(slot, resp_buf, SMALL_RESPONSE_BUFFER_SIZE);
+        return send_api_body(conn, (unsigned int)status, resp_buf, NULL);
+    } else if (strcmp(url, ROUTE_CATALOG_SEEN) == 0) {
+        char *resp_buf;
+        if (!alloc_response_buffer_sized(&resp_buf, CATALOG_SEEN_RESPONSE_SIZE))
+            return send_out_of_memory(conn);
+        int status = catalog_seen_json(resp_buf, CATALOG_SEEN_RESPONSE_SIZE);
         return send_api_body(conn, (unsigned int)status, resp_buf, NULL);
     } else if (strcmp(url, ROUTE_LIST_PAYLOADS) == 0) {
         char *resp_buf;

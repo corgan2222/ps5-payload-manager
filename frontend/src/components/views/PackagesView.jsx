@@ -5,6 +5,7 @@ import { cn } from '../../utils/helpers';
 import { formatBytes } from '../../utils/externalInstall';
 import { filterPackages, groupCounts, groupOf, groupName, packageState, sortPackages } from '../../utils/packages';
 import PayloadIcon from '../ui/PayloadIcon';
+import { NewChip, NewFilter } from '../ui/NewFilter';
 import GroupChips from '../ui/GroupChips';
 import GithubIcon from '../ui/GithubIcon';
 
@@ -71,7 +72,7 @@ export const PackageFacts = ({ pkg }) => {
   );
 };
 
-const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpenRepo, onGroup, onOpen }) => {
+const PackageCard = ({ pkg, state, isNew, installing, busy, onInstall, onRemove, onOpenRepo, onGroup, onOpen }) => {
   const { t } = useTranslation();
   const author = pkg.author || (/github\.com\/([^/]+)/i.exec(pkg.source || '') || [])[1];
   const repoUrl = /^https:\/\/github\.com\//i.test(pkg.source || '') ? pkg.source.replace(/\/releases\/?$/i, '') : null;
@@ -86,7 +87,7 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
           className="w-full flex gap-4 text-left rounded-xl -m-1 p-1 hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-ps-blue">
           <PayloadIcon icon={pkg.icon} name={pkg.name} className="w-14 h-14 sm:w-16 sm:h-16 text-xl shrink-0" />
           <span className="flex-1 min-w-0">
-            <span className="block text-base sm:text-lg text-white font-extrabold leading-tight break-words">{pkg.name}</span>
+            <span className="block text-base sm:text-lg text-white font-extrabold leading-tight break-words">{pkg.name}{isNew && <NewChip />}</span>
             <span className="block text-[11px] text-zinc-500">{[pkg.version, author].filter(Boolean).join(' · ')}</span>
             <span className="block text-xs sm:text-sm text-zinc-400 line-clamp-2 mt-1 break-words">
               {pkg.description || t('storage_hub.no_description', 'No description available')}
@@ -119,13 +120,13 @@ const PackageCard = ({ pkg, state, installing, busy, onInstall, onRemove, onOpen
 /** The "Apps" tab of Get Payloads: homebrew apps from ZIP releases. */
 const PackagesView = ({
   apps, loading, error, onRetry, installed, smpRunning, onStartSmp, job, onInstall, onRemove, onOpenRepo, onOpen,
-  search = '', sortMode = 'name',
+  search = '', sortMode = 'name', isNew = () => false, newCount = 0, newOnly = false, onToggleNew, onMarkAllSeen,
 }) => {
   const { t } = useTranslation();
   const [group, setGroup] = useState('');
   const groups = useMemo(() => groupCounts(apps), [apps]);
-  const shown = useMemo(() => sortPackages(filterPackages(group ? apps.filter((pkg) => groupOf(pkg) === group) : apps, search), sortMode),
-    [apps, group, search, sortMode]);
+  const shown = useMemo(() => sortPackages(filterPackages(apps.filter((pkg) => (!group || groupOf(pkg) === group) && (!newOnly || isNew(pkg))), search), sortMode),
+    [apps, group, search, sortMode, newOnly, isNew]);
 
   if (loading && apps.length === 0) {
     return (
@@ -153,6 +154,11 @@ const PackagesView = ({
   return (
     <div className="space-y-5">
       <p className="text-sm text-zinc-400">{t('packages.explain', 'Apps get their own tile on the PS5 home screen and open like a game; payloads run in the background without a tile and start from Payload Manager.')}</p>
+      {(newCount > 0 || newOnly) && onToggleNew && (
+        <div className="flex flex-wrap items-center gap-2">
+          <NewFilter count={newCount} active={newOnly} onToggle={onToggleNew} onMarkAll={onMarkAllSeen} />
+        </div>
+      )}
       {groups.length > 1 && (
         <GroupChips groups={groups} value={group} onChange={setGroup}
           allLabel={t('storage_hub.category_all', 'All')} allCount={apps.length} />
@@ -187,6 +193,7 @@ const PackagesView = ({
               key={pkg.id}
               pkg={pkg}
               state={packageState(pkg, installed)}
+              isNew={isNew(pkg)}
               installing={job?.pkg.id === pkg.id}
               busy={Boolean(job)}
               onInstall={onInstall}

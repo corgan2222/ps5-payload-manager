@@ -116,6 +116,7 @@ export function packagePayloads(packages) {
       stars: pkg.stars,
       category: pkg.category,
       group: pkg.group,
+      added: pkg.added,
       source: pkg.source,
       icon: pkg.icon,
       package: pkg,

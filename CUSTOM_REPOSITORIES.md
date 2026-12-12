@@ -59,6 +59,7 @@ To create a repository, you must host a JSON file that conforms to the following
 | **`url`** (item-level) | String | Yes | Direct HTTP or HTTPS link where the payload binary can be downloaded. |
 | **`version`** (item-level) | String | No | Version string used for update checks (e.g. `"v1.0"`). Follows version comparison rules described below. |
 | **`last_update`** (item-level) | String | No | ISO 8601 date (e.g. `"2026-10-11"`). Serves as a tie-breaker when version strings compare equal. |
+| **`added`** (item-level) | String | No | When the entry first appeared in the catalog, ISO 8601 UTC (`"2026-12-12T00:29:17Z"`); not the release date. Payload Manager NG marks the entry "New" in Get Payloads until its details are opened, and offers a "New" filter. Without it, an entry is never new. Package catalogs (Apps) use the same field. |
 | **`description`** (item-level) | String | No | A description of what the payload does, displayed in the dashboard. |
 | **`category`** (item-level) | String | No | The category name used to group payloads in the frontend (e.g. `"Networking"`). Defaults to `"Uncategorized"`. |
 | **`checksum`** (item-level) | String | No | **SHA-256** hash: exactly 64 hexadecimal characters when nonempty. Missing/empty remains optional; malformed supplied values reject the entry. Every download attempt, including retries, is checked when a hash is supplied. If versions are identical but checksum differs, it is flagged as an update. |

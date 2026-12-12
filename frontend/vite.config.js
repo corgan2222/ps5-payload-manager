@@ -62,6 +62,7 @@ export default defineConfig({
       '/package_status': { target: 'http://127.0.0.1:8081', changeOrigin: false },
       '/package_installed': { target: 'http://127.0.0.1:8081', changeOrigin: false },
       '/package_remove': { target: 'http://127.0.0.1:8081', changeOrigin: false },
+      '/catalog_seen': { target: 'http://127.0.0.1:8081', changeOrigin: false },
       '/self_update_restart': { target: 'http://127.0.0.1:8081', changeOrigin: false },
       // Development fixture of the package catalog and its icons (mock-server.js).
       '/package_all.json': { target: 'http://127.0.0.1:8081', changeOrigin: false },
