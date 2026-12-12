@@ -306,6 +306,23 @@ old version still answers, `restart` in the `self` object of `/list_payloads`
 turns to `"failed"` when the loader did not take the file; the old version
 keeps running then. `/repository_install` does not restart by itself.
 
+### `GET /catalog_seen` and `POST /catalog_seen_set`
+
+Added in 0.7.9. Which catalog entries Get Payloads marks "New", kept on the
+PS5 in `catalog_seen.txt` so every browser agrees. An entry is new when its
+catalog `added` time is after `since` and its key (`<source url>|<entry id>`)
+is not in `seen`.
+
+```json
+{"since":"2026-12-05T10:00:00Z","seen":["https://example.com/payloads.json|ftpsrv"]}
+```
+
+Without the file (first start), `since` becomes seven days before now. The
+POST body is `{"seen":[...]}` (replaces the list; at most 400 keys of up to
+512 bytes, no control characters, `"` or `\`) or `{"all":true}` (`since`
+becomes now, the list empty). It answers the new state; invalid input `400`.
+The POST follows the origin rules of every other action.
+
 ### `GET /repository_status`
 
 The state of the shown repository lists without downloading anything, for polling:
@@ -336,6 +353,8 @@ validation rules are in
 `conflicts` items have the same form without `order` and `min_version`;
 `process_names` is an array of strings. Both are described in
 [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#conflicts).
+`added` (when the entry first appeared in the catalog) is passed on only when
+the catalog has it.
 `ports` lists further ports as `[{"port":9162,"name":"screenshots and videos"}]`, see
 [CUSTOM_REPOSITORIES.md](CUSTOM_REPOSITORIES.md#further-ports).
 The web UI resolves and installs dependencies itself, one `/repository_install`

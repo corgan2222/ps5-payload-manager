@@ -1,8 +1,23 @@
-## Unreleased
+## v0.7.9 (Payload Manager NG)
+
+**Update**: Payload Manager NG updates itself: open Get Payloads, find *Payload Manager NG* in the *PS5 Payloads (NG)* source and press Update. New to NG? Send `pldmgr-ng_v0.7.9.elf` to your ELF loader once.
+
+### ✨ New in the catalog
+
+* **"New" on the card**: payloads and apps that were added to the catalog recently show "New" until you open their details once.
+* **New filter**: "New (N)" next to "Updates" in Get Payloads, and in the Apps tab, shows only those. "Mark all as seen" clears them.
+* **The same on every device**: the PS5 keeps what you have seen, not the browser.
+* **First start**: entries added in the last seven days count as new.
+* Translations for the new texts in the 20 languages (machine-translated).
 
 ### 🛠️ Bug Fixes
 
 * A failed network request, for example one a browser extension cancels, no longer shows the error screen "Unhandled Promise Rejection".
+
+### 📝 For developers
+
+* Catalogs: new optional field `added` per entry, see [CUSTOM_REPOSITORIES.md](https://github.com/corgan2222/ps5-payload-manager/blob/main/CUSTOM_REPOSITORIES.md).
+* API: new `GET /catalog_seen` and `POST /catalog_seen_set`. See [PAYLOAD_API.md](https://github.com/corgan2222/ps5-payload-manager/blob/main/PAYLOAD_API.md).
 
 ## v0.7.8 (Payload Manager NG)
 
