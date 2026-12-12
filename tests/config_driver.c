@@ -37,7 +37,8 @@ int pldmgr_autoload_update_config_entry(const char *a,const char *b) { return co
 static _Atomic int downloads;
 int download_to_file_limited(const char *url,const char *path,size_t limit) {
     (void)limit; CHECK(strstr(url,"fixture://") || !strcmp(url, REPOSITORY_SOURCE_URL)); downloads++;
-    const char *json="{\"name\":\"F\\u00edxture\",\"payloads\":[{\"id\":\"safe\",\"name\":\"Safe\",\"filename\":\"safe.elf\",\"url\":\"http://example.invalid/safe.elf\"}]}";
+    const char *json="{\"name\":\"F\\u00edxture\",\"payloads\":[{\"id\":\"safe\",\"name\":\"Safe\",\"filename\":\"safe.elf\",\"url\":\"http://example.invalid/safe.elf\"},"
+        "{\"id\":\"fresh\",\"name\":\"Fresh\",\"filename\":\"fresh.elf\",\"url\":\"http://example.invalid/fresh.elf\",\"added\":\"2026-12-12T00:29:17Z\"}]}";
     FILE *f=fopen(path,"wb"); CHECK(f); CHECK(fwrite(json,1,strlen(json),f)==strlen(json)); CHECK(!fclose(f));
     usleep(1000); return 0;
 }
@@ -119,6 +120,12 @@ static void validation(void) {
     char repolist[16384];
     CHECK(sources_multi_repository_list_json(repolist, sizeof(repolist), 1) > 0);
     CHECK(strstr(repolist, "Fíxture"));
+    /* "added" passes through when the catalog has it, and only then. */
+    { int fresh = 0, added = 0, any = 0;
+      for (const char *a = repolist; (a = strstr(a, "\"id\":\"fresh\"")); a++) fresh++;
+      for (const char *a = repolist; (a = strstr(a, "\"added\":\"2026-12-12T00:29:17Z\"")); a++) added++;
+      for (const char *a = repolist; (a = strstr(a, "\"added\"")); a++) any++;
+      CHECK(fresh > 0 && added == fresh && any == fresh); }
     CHECK(!strstr(repolist, "Old Name"));
     char src_out[4096];
     CHECK(!sources_list_json(src_out, sizeof(src_out)));
