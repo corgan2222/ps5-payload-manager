@@ -63,6 +63,9 @@ try {
 // Groups (second filter row) for the "Servers" category of the fixture.
 const MOCK_GROUPS = { ftpsrv: 'FTP', 'ftpsrv-drakmor': 'FTP', zftpd: 'FTP', nanoDNS: 'DNS' };
 remoteRepository = remoteRepository.map(p => (MOCK_GROUPS[p.name] ? { ...p, group: MOCK_GROUPS[p.name] } : p));
+// "added" (first seen in the catalog): two entries from yesterday show as new, one from last month does not.
+const MOCK_ADDED = { ftpsrv: 1, nanoDNS: 1, zftpd: 40 };
+remoteRepository = remoteRepository.map(p => (MOCK_ADDED[p.name] ? { ...p, added: new Date(Date.now() - MOCK_ADDED[p.name] * 86400000).toISOString().replace(/\.\d{3}Z$/, 'Z') } : p));
 
 // --- Homebrew packages (ZIP releases) ---
 const MB = 1024 * 1024;
@@ -74,7 +77,7 @@ const packageCatalog = {
   name: 'Mock packages',
   icons_url: 'package_icons.json',
   packages: [
-    { id: 'retro-arcade', kind: 'app', name: 'Retro Arcade', title_id: 'PPSA90001', elfs: [], url: 'https://example.com/retro-arcade.zip',
+    { id: 'retro-arcade', added: new Date(Date.now() - 2 * 86400000).toISOString().replace(/\.\d{3}Z$/, 'Z'), kind: 'app', name: 'Retro Arcade', title_id: 'PPSA90001', elfs: [], url: 'https://example.com/retro-arcade.zip',
       size: 36.5 * MB, installed_size: 131 * MB, sha256: null, version: 'v0.11.0', last_update: '2026-12-01',
       description: 'Arcade emulator front end with a home screen tile.', author: 'mock-dev', stars: 512,
       category: 'Games', group: 'Emulators', source: 'https://github.com/mock-dev/retro-arcade', icon_key: 'retro' },
@@ -420,6 +423,17 @@ app.get('/processes_list', (req, res) => res.json({ processes: [
 ] }));
 app.get('/history_list', (req, res) => res.json([]));
 app.post('/process_kill', (req, res) => res.json({ ok: true }));
+// "New" marks: in memory, first start like the PS5 (entries of the last seven days are new).
+const isoSecond = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+let catalogSeen = { since: isoSecond(Date.now() - 7 * 86400000), seen: [] };
+app.get('/catalog_seen', (req, res) => res.json(catalogSeen));
+app.post('/catalog_seen_set', (req, res) => {
+  const body = req.body || {};
+  if (body.all === true) catalogSeen = { since: isoSecond(Date.now()), seen: [] };
+  else if (Array.isArray(body.seen) && body.seen.every((k) => typeof k === 'string' && k)) catalogSeen = { ...catalogSeen, seen: [...new Set(body.seen)] };
+  else return res.status(400).json({ ok: false, message: 'Invalid request' });
+  res.json(catalogSeen);
+});
 // The mock has no downloaded update to restart into.
 app.post('/self_update_restart', (req, res) => res.status(409).json({ ok: false, message: 'No newer Payload Manager is waiting' }));
 app.get('/usb_move_check', (req, res) => res.json({

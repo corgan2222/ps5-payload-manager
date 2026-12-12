@@ -6,8 +6,9 @@ import { getRepoUrl } from '../../utils/payloadStatus';
 import { fwRange, fwSupported } from '../../utils/firmware';
 import PayloadIcon from './PayloadIcon';
 import GithubIcon from './GithubIcon';
+import { NewChip } from './NewFilter';
 
-const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp, groupLabel, onGroupClick }) => {
+const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo, isUpdate: isUpdateProp, isInstalled: isInstalledProp, isNew = false, groupLabel, onGroupClick }) => {
   const { t } = useTranslation();
 
   const isUpdate = statusInfo ? statusInfo.isUpdate : Boolean(isUpdateProp);
@@ -67,6 +68,7 @@ const PayloadCard = ({ payload, onClick, href, onOpenRepo, firmware, statusInfo,
         {/* Title with the ELF file directly below */}
         <div className="text-base sm:text-lg text-white font-extrabold leading-tight break-words">
           {cleanDisplayName(payload.name, payload.version) || parsePayloadName(payload.filename).displayName}
+          {isNew && <NewChip />}
           {releasesUrl && (
             // A span, not <a>: links cannot be nested in the card's <button>.
             <span

@@ -13,6 +13,7 @@ import { parseGroups } from '../../utils/autoloadGroups'
 import StarterPacks from '../ui/StarterPacks'
 import { formatHash } from '../../hooks/useHistoryNavigation'
 import PayloadCard from '../ui/PayloadCard'
+import { NewFilter } from '../ui/NewFilter'
 import PayloadIcon from '../ui/PayloadIcon'
 import PayloadDetailPanel from '../ui/PayloadDetailPanel'
 import ExternalLinkModal from '../ui/ExternalLinkModal'
@@ -21,9 +22,10 @@ import GroupChips from '../ui/GroupChips'
 import PackageInstallDialog from '../ui/PackageInstallDialog'
 import PackagesView, { PackageActions, PackageFacts } from './PackagesView'
 import usePackageInstall from '../../hooks/usePackageInstall'
-import { packageCatalog, packagePayloads, categoryLabel, categoryCounts, groupCounts, groupOf, groupName, appDetail } from '../../utils/packages'
+import { PACKAGE_CATALOG_URL, packageCatalog, packagePayloads, categoryLabel, categoryCounts, groupCounts, groupOf, groupName, appDetail } from '../../utils/packages'
 import { installedPackages, removePackage } from '../../utils/packageApi'
 import { apiFetch } from '../../utils/mutationRequest'
+import { isNew, countNew, newKey, nextSeen, loadSeen, saveSeen } from '../../utils/catalogNew'
 
 // A list whose download failed: the saved copy is shown (stale) or nothing could be loaded,
 // and Payload Manager tries again by itself at retry_at.
@@ -87,6 +89,16 @@ const StorageHub = ({
   const [categoryFilter, setCategoryFilter] = useState('')
   const [groupFilter, setGroupFilter] = useState('')
   const [updatesOnly, setUpdatesOnly] = useState(false)
+  // "New" filter: catalog entries added since the PS5's "new since" time and not opened yet.
+  const [newOnly, setNewOnly] = useState(false)
+  const [seenState, setSeenState] = useState(null) // null until GET /catalog_seen answered
+  const seenRef = useRef(null)
+  const applySeen = useCallback((state) => { seenRef.current = state; setSeenState(state) }, [])
+  useEffect(() => {
+    let live = true
+    loadSeen().then((state) => { if (live && state) applySeen(state) }).catch(() => { /* no marks */ })
+    return () => { live = false }
+  }, [applySeen])
   const [tab, setTab] = useState('payloads')
   const [packages, setPackages] = useState({ list: [], loading: true, error: false })
   const [installedApps, setInstalledApps] = useState(null)
@@ -148,6 +160,7 @@ const StorageHub = ({
         if (!showUpdates) return
         setTab('payloads')
         setUpdatesOnly(true)
+        setNewOnly(false)
         setSearch('')
         setCategoryFilter('')
         setGroupFilter('')
@@ -273,6 +286,27 @@ const StorageHub = ({
 
   const updateCount = useMemo(() => allPayloads.filter((p) => p.isUpdate).length, [allPayloads])
 
+  const payloadGroups = useMemo(() => enrichedSources.map((src) => [src.url, src.payloads]), [enrichedSources])
+  const appGroups = useMemo(() => [[PACKAGE_CATALOG_URL, apps]], [apps])
+  const newCount = useMemo(() => countNew(payloadGroups, seenState), [payloadGroups, seenState])
+  const newAppCount = useMemo(() => countNew(appGroups, seenState), [appGroups, seenState])
+  // Opening an entry's details marks it seen, on the PS5 so every browser agrees.
+  const markSeen = useCallback((srcUrl, entry) => {
+    const state = seenRef.current
+    if (!entry || !isNew(entry, srcUrl, state)) return
+    const seen = nextSeen(state, newKey(srcUrl, entry), [...payloadGroups, ...appGroups])
+    applySeen({ ...state, seen })
+    saveSeen({ seen })
+      .then((saved) => { if (saved && seenRef.current?.seen === seen) applySeen(saved) })
+      .catch(() => { /* stays seen in this window */ })
+  }, [payloadGroups, appGroups, applySeen])
+  const markAllSeen = () => {
+    saveSeen({ all: true })
+      .then((saved) => { if (saved) { applySeen(saved); setNewOnly(false) } })
+      .catch(() => { /* the marks stay */ })
+  }
+  const toggleNewOnly = () => { setNewOnly(!newOnly); setUpdatesOnly(false) }
+
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const resolvedPayloadData = useMemo(() => {
     if (!selectedPayload) return null
@@ -359,6 +393,14 @@ const StorageHub = ({
       ? slug(resolvedPayloadData.payload.name || resolvedPayloadData.payload.filename)
       : null)
   const isDetailInstalling = Boolean(installingPayloadId && currentDetailId === installingPayloadId)
+
+  const seenLoaded = seenState !== null
+  useEffect(() => {
+    if (resolvedPayloadData) markSeen(resolvedPayloadData.srcUrl, resolvedPayloadData.payload)
+  }, [resolvedPayloadData, markSeen, seenLoaded])
+  useEffect(() => {
+    if (selectedApp) markSeen(PACKAGE_CATALOG_URL, selectedApp)
+  }, [selectedApp, markSeen, seenLoaded])
 
   useLayoutEffect(() => {
     const mainEl = document.querySelector('main')
@@ -740,19 +782,24 @@ const StorageHub = ({
           onOpen={openApp}
           search={search}
           sortMode={sortMode}
+          isNew={(pkg) => isNew(pkg, PACKAGE_CATALOG_URL, seenState)}
+          newCount={newAppCount}
+          newOnly={newOnly}
+          onToggleNew={toggleNewOnly}
+          onMarkAllSeen={markAllSeen}
         />
       )}
 
       {tab === 'payloads' && (<>
 
-      {(allCategories.length > 1 || pendingUpdates > 0 || updateCount > 0 || updatesOnly) && (
+      {(allCategories.length > 1 || pendingUpdates > 0 || updateCount > 0 || updatesOnly || newCount > 0 || newOnly) && (
         <div className="space-y-3 -mt-6">
           <div className="flex flex-wrap items-center gap-2">
             {(updateCount > 0 || updatesOnly) && (
               <button
                 id="storage-updates"
                 type="button"
-                onClick={() => setUpdatesOnly(!updatesOnly)}
+                onClick={() => { setUpdatesOnly(!updatesOnly); setNewOnly(false) }}
                 aria-pressed={updatesOnly}
                 className={cn(
                   "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-bold transition-colors border focus:outline-none focus:ring-2 focus:ring-ps-blue",
@@ -766,6 +813,9 @@ const StorageHub = ({
                 {t("storage_hub.updates_filter", "Updates")}
                 <span className="font-semibold opacity-80">{updateCount}</span>
               </button>
+            )}
+            {(newCount > 0 || newOnly) && (
+              <NewFilter count={newCount} active={newOnly} onToggle={toggleNewOnly} onMarkAll={markAllSeen} />
             )}
             {/* Leads to the dashboard's updates section, where "Update all" lists and runs them. Same count as the menu badge. */}
             {pendingUpdates > 0 && onShowUpdates && (
@@ -832,7 +882,7 @@ const StorageHub = ({
         ) : enrichedSources.length > 0 ? (
           /* ===== REPOSITORY CATALOGS ===== */
           <div className="space-y-4">
-            {search.trim() === '' && categoryFilter === '' && !updatesOnly && (
+            {search.trim() === '' && categoryFilter === '' && !updatesOnly && !newOnly && (
               <StarterPacks
                 findEntry={findRepoEntryById}
                 items={items}
@@ -852,7 +902,7 @@ const StorageHub = ({
             {enrichedSources.map((src) => {
               let availablePayloads = src.payloads.filter((p) =>
                 (!categoryFilter || p.category === categoryFilter) && (!groupFilter || groupOf(p) === groupFilter) &&
-                (!updatesOnly || p.isUpdate))
+                (!updatesOnly || p.isUpdate) && (!newOnly || isNew(p, src.url, seenState)))
 
               if (search.trim() !== '') {
                 const q = search.toLowerCase()
@@ -867,7 +917,7 @@ const StorageHub = ({
 
               // Auto-expand if there's only 1 source, otherwise respect state or active search
               // A search or category filter opens every catalog, but each can still be closed by hand.
-              const filtering = search.trim() !== '' || categoryFilter !== '' || updatesOnly
+              const filtering = search.trim() !== '' || categoryFilter !== '' || updatesOnly || newOnly
               // Sources without a match are hidden while searching or filtering.
               if (filtering && availablePayloads.length === 0) return null
               const isExpanded = enrichedSources.length === 1 ||
@@ -983,6 +1033,7 @@ const StorageHub = ({
                                   statusInfo={p.statusInfo}
                                   isUpdate={p.isUpdate}
                                   isInstalled={p.isInstalled}
+                                  isNew={isNew(p, src.url, seenState)}
                                   onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
                                   groupLabel={p.group ? groupName(t, groupOf(p)) : null}
                                   onGroupClick={() => selectCategory(p.category || '', groupOf(p))}
@@ -1011,6 +1062,7 @@ const StorageHub = ({
                               statusInfo={p.statusInfo}
                               isUpdate={p.isUpdate}
                               isInstalled={p.isInstalled}
+                              isNew={isNew(p, src.url, seenState)}
                               onOpenRepo={setExternalLinkUrl} firmware={self?.firmware}
                                   groupLabel={p.group ? groupName(t, groupOf(p)) : null}
                                   onGroupClick={() => selectCategory(p.category || '', groupOf(p))}
