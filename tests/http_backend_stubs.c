@@ -16,6 +16,7 @@
 #include "payload_api.h"
 #include "package.h"
 #include "self_restart.h"
+#include "catalog_seen.h"
 
 int test_json_failure;
 _Atomic unsigned int test_mutation_calls, test_active_calls;
@@ -131,6 +132,12 @@ size_t web_ports_json_ex(char *out, size_t size, int rescan) { (void)rescan; ret
 int self_restart_request(char *out, size_t size) {
     test_mutation_calls++;
     return snprintf(out, size, "{\"ok\":true,\"version\":\"9.9.9\"}") > 0 ? 200 : 500;
+}
+int catalog_seen_json(char *out, size_t size) {
+    json(out, size, "{\"since\":\"2026-12-05T00:00:00Z\",\"seen\":[]}"); return 200;
+}
+int catalog_seen_update(const char *data, size_t len, char *out, size_t size) {
+    test_mutation_calls++; test_post_size = len; (void)data; return catalog_seen_json(out, size);
 }
 int process_kill(int pid) { test_mutation_calls++; return pid == 123 ? 0 : -1; }
 int process_kill_ex(int pid, char *state, size_t size) {

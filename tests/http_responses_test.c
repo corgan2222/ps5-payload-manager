@@ -261,6 +261,8 @@ static int unit_tests(int ownership_only, int oom_only) {
         {"/set_config", "POST", 400, {{0}}},
         {"/sources_set", "POST", 400, {{0}}},
         {"/manage:upload", "POST", 400, {{0}}},
+        {"/catalog_seen", "GET", 200, {{0}}},
+        {"/catalog_seen_set", "GET", 405, {{0}}},
         {"/self_update_restart", "GET", 405, {{0}}},
         {"/self_update_restart", "POST", 200, {{0}}},
         {"/shutdown", "POST", 200, {{0}}},
